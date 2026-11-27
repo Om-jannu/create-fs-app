@@ -59,14 +59,14 @@ If you want to contribute a new template (e.g. Next.js + NestJS + GraphQL varian
 git clone https://github.com/<your-username>/create-fs-app.git
 cd create-fs-app
 
-# 2. Install dependencies
-npm install
+# 2. Install dependencies (pnpm workspace: packages/cli, apps/web)
+pnpm install
 
-# 3. Build (TypeScript → dist/)
-npm run build
+# 3. Build (CLI TypeScript → packages/cli/dist/, website → apps/web/.next/)
+pnpm build
 
-# 4. Link globally so you can run it anywhere
-npm link
+# 4. Link the CLI globally so you can run it anywhere
+cd packages/cli && npm link
 
 # 5. Verify
 create-fs-app --version
@@ -76,18 +76,17 @@ create-fs-app health
 ### Watch mode (auto-rebuild on save)
 
 ```bash
-npm run dev       # if available, or:
-npx tsc --watch
+pnpm --filter create-fs-app dev
 ```
 
-### Point at a local templates repo
+### Point at the local templates
+
+The templates live in `templates/` of this repo.
 
 ```bash
-git clone https://github.com/Om-jannu/create-fs-app-templates.git ../create-fs-app-templates
-
 create-fs-app my-test-app \
   --frontend next.js --backend nest.js --database postgresql --orm prisma \
-  --local-templates ../create-fs-app-templates \
+  --local-templates /path/to/create-fs-app/templates \
   --yes
 ```
 
@@ -96,29 +95,32 @@ create-fs-app my-test-app \
 ## Project Structure
 
 ```
-create-fs-app/
-├── src/
-│   ├── index.ts                  # CLI entry — commands, flags, orchestration
-│   ├── core/
-│   │   ├── template-registry.ts  # In-memory official + contributed registries
-│   │   ├── registry-fetch.ts     # Fetches registry.json from GitHub, manages cache
-│   │   ├── template-list.ts      # list / info display, UUID resolution helpers
-│   │   ├── template-clone.ts     # Clone, customise, git init, install deps
-│   │   ├── scaffold.ts           # Top-level scaffold orchestrator
-│   │   ├── health-check.ts       # Environment checks (Node, Git, Docker, pm)
-│   │   ├── template-cache.ts     # Local file cache (~/.create-fs-app/cache/)
-│   │   └── preset-manager.ts     # Save / load / delete named presets
-│   ├── prompts/
-│   │   └── wizard.ts             # Interactive wizard (Inquirer questions)
-│   ├── types/
-│   │   └── index.ts              # Shared TypeScript types
-│   └── utils/
-│       ├── validation.ts         # Project name, UUID, flag validation
-│       ├── logger.ts             # Chalk-based Logger utility
-│       └── spinner.ts            # Ora spinner helpers
-├── dist/                         # Compiled output (git-ignored)
-├── package.json
-└── tsconfig.json
+create-fs-app/                    # pnpm + Turborepo monorepo
+├── apps/web/                     # Website (Next.js)
+├── templates/                    # registry.json + template projects (not workspace packages)
+└── packages/cli/                 # The create-fs-app npm package
+    ├── src/
+    │   ├── index.ts              # CLI entry — commands, flags, orchestration
+    │   ├── core/
+    │   │   ├── template-registry.ts  # In-memory official + contributed registries
+    │   │   ├── registry-fetch.ts # Fetches registry.json from GitHub, manages cache
+    │   │   ├── template-list.ts  # list / info display, UUID resolution helpers
+    │   │   ├── template-clone.ts # Clone, customise, git init, install deps
+    │   │   ├── scaffold.ts       # Top-level scaffold orchestrator
+    │   │   ├── health-check.ts   # Environment checks (Node, Git, Docker, pm)
+    │   │   ├── template-cache.ts # Local file cache (~/.create-fs-app/cache/)
+    │   │   └── preset-manager.ts # Save / load / delete named presets
+    │   ├── prompts/
+    │   │   └── wizard.ts         # Interactive wizard (Inquirer questions)
+    │   ├── types/
+    │   │   └── index.ts          # Shared TypeScript types
+    │   └── utils/
+    │       ├── validation.ts     # Project name, UUID, flag validation
+    │       ├── logger.ts         # Chalk-based Logger utility
+    │       └── spinner.ts        # Ora spinner helpers
+    ├── dist/                     # Compiled output (git-ignored)
+    ├── package.json
+    └── tsconfig.json
 ```
 
 ### Registry architecture
@@ -140,11 +142,11 @@ The registry is fetched from [`create-fs-app-templates/registry.json`](https://g
 # Create a feature branch
 git checkout -b feature/my-feature
 
-# Make your changes in src/
+# Make your changes in packages/cli/src/
 # ...
 
 # Rebuild
-npm run build
+pnpm build
 
 # Test manually
 create-fs-app my-test-app [flags]
@@ -160,7 +162,7 @@ git commit -m "feat: add support for XYZ"
 
 1. **Fork** the repo and create a branch from `master`
 2. **Make** your changes with tests if applicable
-3. **Ensure** `npm run build` completes without errors
+3. **Ensure** `pnpm build` completes without errors
 4. **Describe** what the PR does and why in the PR description
 5. **Reference** any related issue numbers (`Closes #123`)
 6. **Open** the PR — a maintainer will review it
@@ -175,7 +177,7 @@ git commit -m "feat: add support for XYZ"
 - **Chalk for output** — use `chalk` for coloured terminal output, never raw ANSI codes
 - **`execa` for subprocesses** — always pass `{ cwd }` explicitly; never call `process.chdir()`
 - **`os.tmpdir()` for temp files** — never use `process.cwd()` for temporary scratch space
-- **Existing style** — follow the patterns in nearby files; run `npm run build` to catch type errors
+- **Existing style** — follow the patterns in nearby files; run `pnpm build` to catch type errors
 
 ### Commit message format
 

@@ -43,3 +43,12 @@ temp/
 
 # Claude Code internal
 .claude/
+# Next.js (apps/web)
+.next/
+out/
+.vercel
+next-env.d.ts
+# npm lockfiles (this monorepo uses a single root pnpm-lock.yaml)
+package-lock.json
+# Template projects ship their own .npmrc; keep them tracked despite the .npmrc rule above
+!/templates/templates/*/.npmrc

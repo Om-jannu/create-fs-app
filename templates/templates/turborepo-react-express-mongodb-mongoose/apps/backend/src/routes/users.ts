@@ -1,0 +1,10 @@
+import { Router } from 'express';
+import { z } from 'zod';
+import { User } from '../models/User';
+export const userRouter = Router();
+const CreateSchema = z.object({ name: z.string().min(2), email: z.string().email() });
+userRouter.get('/', async (_req, res) => { res.json(await User.find().sort({ createdAt: -1 })); });
+userRouter.get('/:id', async (req, res) => { const u = await User.findById(req.params.id); if (!u) { res.status(404).json({ message: 'Not found' }); return; } res.json(u); });
+userRouter.post('/', async (req, res) => { res.status(201).json(await User.create(CreateSchema.parse(req.body))); });
+userRouter.patch('/:id', async (req, res) => { const u = await User.findByIdAndUpdate(req.params.id, CreateSchema.partial().parse(req.body), { new: true, runValidators: true }); if (!u) { res.status(404).json({ message: 'Not found' }); return; } res.json(u); });
+userRouter.delete('/:id', async (req, res) => { await User.findByIdAndDelete(req.params.id); res.status(204).send(); });

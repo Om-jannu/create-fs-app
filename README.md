@@ -282,14 +282,14 @@ Cache location: `~/.create-fs-app/`
 git clone https://github.com/Om-jannu/create-fs-app.git
 cd create-fs-app
 
-# 2. Install
-npm install
+# 2. Install (pnpm workspace: packages/cli, apps/web)
+pnpm install
 
-# 3. Build (TypeScript → dist/)
-npm run build
+# 3. Build (CLI TypeScript → packages/cli/dist/, website → apps/web/.next/)
+pnpm build
 
-# 4. Link globally
-npm link
+# 4. Link the CLI globally
+cd packages/cli && npm link
 
 # 5. Test
 create-fs-app my-test-app
@@ -298,18 +298,18 @@ create-fs-app my-test-app
 npm unlink -g create-fs-app
 ```
 
-### Point at a local templates repo
+### Point at the local templates
+
+The templates live in `templates/` of this repo.
 
 ```bash
-git clone https://github.com/Om-jannu/create-fs-app-templates.git ../create-fs-app-templates
-
 create-fs-app my-app \
   --frontend next.js --backend nest.js --database postgresql --orm prisma \
-  --local-templates ../create-fs-app-templates \
+  --local-templates /path/to/create-fs-app/templates \
   --yes
 ```
 
-This skips GitHub entirely and copies the template straight from your local clone.
+This skips GitHub entirely and copies the template straight from your local checkout.
 
 ---
 
