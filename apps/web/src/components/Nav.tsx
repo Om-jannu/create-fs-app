@@ -2,45 +2,43 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Star, ArrowUpRight } from 'lucide-react';
+import BrandMark from './core/BrandMark';
+import styles from './Nav.module.css';
 
-const navLinks = [
-  { href: '/', label: 'home' },
-  { href: '/builder', label: 'builder' },
-  { href: '/templates', label: 'templates' },
-  { href: '/docs', label: 'docs' },
+const links = [
+  { href: '/builder', label: 'Builder' },
+  { href: '/templates', label: 'Templates' },
+  { href: '/docs', label: 'Docs' },
 ];
 
-export default function Nav() {
+export default function Nav({ repoUrl }: { repoUrl: string }) {
   const pathname = usePathname();
-
   return (
-    <nav className="nav">
-      <div className="nav-inner">
-        <Link className="brand" href="/">
-          <span className="prompt">$</span>create-fs-app
-          <span className="ver">v2.0.5</span>
+    <header className={styles.bar}>
+      <nav className={styles.inner} aria-label="Main">
+        <Link className={styles.brand} href="/" aria-current={pathname === '/' ? 'page' : undefined}>
+          <BrandMark />
+          create-fs-app
         </Link>
-        <div className="nav-links">
-          {navLinks.map(({ href, label }) => (
-            <Link
-              key={href}
-              href={href}
-              aria-current={pathname === href ? 'page' : undefined}
-            >
-              {label}
-            </Link>
+        <ul className={styles.links} role="list">
+          {links.map(({ href, label }) => (
+            <li key={href}>
+              <Link
+                className={styles.link}
+                href={href}
+                aria-current={pathname === href ? 'page' : undefined}
+              >
+                {label}
+              </Link>
+            </li>
           ))}
-        </div>
-        <a
-          className="nav-gh"
-          href="https://github.com/Om-jannu/create-fs-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Star size={12} /> github <ArrowUpRight size={12} />
-        </a>
-      </div>
-    </nav>
+          <li>
+            <a className={`${styles.link} ${styles.boxed}`} href={repoUrl}>
+              GitHub
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </header>
   );
 }

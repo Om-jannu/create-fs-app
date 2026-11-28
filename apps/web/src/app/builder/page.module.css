@@ -1,0 +1,30 @@
+.head { border-bottom: var(--rule); }
+
+.headInner {
+  display: grid;
+  gap: var(--space-3);
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: var(--space-6) var(--gutter) var(--space-5);
+}
+
+/* Operate register: a fixed heading size instead of the display clamp. */
+.title { font-size: 2.25rem; }
+
+.intro {
+  max-width: 68ch;
+  font-size: var(--text-body);
+  color: var(--ink-2);
+}
+
+@media (min-width: 1100px) {
+  .headInner {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+    align-items: end;
+    gap: var(--space-7);
+    padding: var(--space-7) var(--gutter) var(--space-5);
+  }
+
+  .title { font-size: 3rem; }
+  .intro { padding-bottom: 4px; }
+}

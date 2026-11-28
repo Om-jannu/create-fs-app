@@ -1,0 +1,137 @@
+.root { container-type: inline-size; }
+
+.log {
+  display: grid;
+  grid-template-columns: var(--scale-w) minmax(0, 1fr);
+  font-family: var(--mono);
+}
+
+.hero {
+  --scale-w: 54px;
+  --core-w: 150px;
+  --core-h: clamp(520px, calc(100svh - 260px), 640px);
+  --path-size: 22px;
+  --meta-size: 13px;
+  --text-pad: 14px 0 10px 22px;
+}
+
+.compact {
+  --scale-w: 34px;
+  --core-w: 72px;
+  --core-h: auto;
+  --unit: 14px;
+  --path-size: 14px;
+  --meta-size: 12px;
+  --text-pad: 8px 0 8px 14px;
+}
+
+/* ── Depth scale ── */
+.scale {
+  position: relative;
+  border-right: var(--rule);
+}
+.scale > span {
+  position: absolute;
+  right: 0;
+  border-top: var(--rule);
+}
+.minor { width: 8px; }
+.major { width: 16px; }
+.hero .minor { width: 10px; }
+.hero .major { width: 20px; }
+.scale em {
+  position: absolute;
+  right: calc(100% + 6px);
+  font-style: normal;
+  font-size: 11px;
+  line-height: 1;
+  color: var(--muted);
+  transform: translateY(-50%);
+  font-variant-numeric: tabular-nums;
+}
+.compact .scale em { font-size: 10px; }
+.scale > span:first-child em { transform: none; }
+.scale > span:last-child em { transform: translateY(-100%); }
+
+/* ── Layers ── */
+.layers {
+  display: flex;
+  flex-direction: column;
+  min-height: var(--core-h);
+  padding: 0;
+  list-style: none;
+}
+
+.layer {
+  display: grid;
+  grid-template-columns: var(--core-w) minmax(0, 1fr);
+}
+.hero .layer { flex: var(--w) 1 0px; }
+.compact .layer {
+  flex: none;
+  min-height: calc(var(--w) * var(--unit));
+}
+
+.band {
+  position: relative;
+  display: block;
+  border-right: var(--rule);
+  overflow: hidden;
+}
+/* Absolutely placed so the SVG's default 150px height never sizes the layer. */
+.band svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.layer:not(:last-child) .band { border-bottom: var(--rule); }
+.compact .layer:first-child .band { border-top: var(--rule); }
+.compact .layer:last-child .band { border-bottom: var(--rule); }
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: var(--text-pad);
+  min-width: 0;
+}
+.layer:not(:last-child) .text { border-bottom: var(--rule-dashed); }
+
+.path {
+  font-size: var(--path-size);
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  font-size: var(--meta-size);
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+.name { color: var(--ink); font-weight: 500; }
+.port {
+  color: var(--ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Phones: the scale and core scale down; the three columns never wrap. */
+@container (max-width: 520px) {
+  .hero .log {
+    --scale-w: 30px;
+    --core-w: 64px;
+    --core-h: 460px;
+    --path-size: 15px;
+    --meta-size: 11.5px;
+    --text-pad: 8px 0 6px 12px;
+  }
+  .compact .log {
+    --scale-w: 26px;
+    --core-w: 44px;
+  }
+  .hero .minor { width: 6px; }
+  .hero .major { width: 12px; }
+  .scale em { font-size: 10px; right: calc(100% + 3px); }
+}

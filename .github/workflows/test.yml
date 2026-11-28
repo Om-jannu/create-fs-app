@@ -395,10 +395,18 @@ jobs:
           cache: 'pnpm'
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile --filter create-fs-app-web
+        run: pnpm install --frozen-lockfile --filter create-fs-app-web --filter create-fs-app...
 
       - name: Build
         run: pnpm --filter create-fs-app-web run build
+
+      - name: Build CLI
+        run: pnpm --filter create-fs-app run build
+
+      # Dry-runs every command the site can show against the built CLI
+      # (apps/web/scripts/verify-commands.mjs; needs Node >= 22.18).
+      - name: Verify site commands
+        run: pnpm --filter create-fs-app-web run verify:commands
 
   templates:
     name: Validate template registry

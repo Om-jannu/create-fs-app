@@ -1,0 +1,43 @@
+.wrap {
+  display: inline-flex;
+  flex: none;
+}
+
+.button {
+  --fg: var(--ink);
+  --bg: var(--ground);
+  min-width: 7.5em;
+  padding: 10px 16px;
+  border: var(--rule-w) solid var(--fg);
+  background: transparent;
+  color: var(--fg);
+  font-family: var(--mono);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  line-height: 1;
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+
+.button[data-tone='ink'] {
+  --fg: var(--on-ink);
+  --bg: var(--ink);
+}
+.button[data-tone='ink']:focus-visible { outline-color: var(--on-ink); }
+
+.button:hover:not(:disabled),
+.button[data-status='copied'] {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+.button:active:not(:disabled) { transform: translateY(1px); }
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}

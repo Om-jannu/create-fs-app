@@ -1,0 +1,583 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-28T13:00:59+00:00",
+  "title": "Design System: create-fs-app",
+  "extensions": {
+    "colorMeta": {
+      "limestone-ground": {
+        "role": "neutral",
+        "displayName": "Limestone Ground",
+        "canonical": "#ece6d6",
+        "oklch": "oklch(92.5% 0.022 89.8)",
+        "purpose": "Page field on every route; text colour on ink.",
+        "tonalRamp": [
+          "#0d0b07",
+          "#27251e",
+          "#454238",
+          "#656155",
+          "#878274",
+          "#aaa598",
+          "#cdc9be",
+          "#f1eee6"
+        ]
+      },
+      "limestone-sunk": {
+        "role": "neutral",
+        "displayName": "Limestone Sunk",
+        "canonical": "#e3dcc9",
+        "oklch": "oklch(89.5% 0.027 90.1)",
+        "purpose": "Hover and pressed wells, session-log sheet, inline-code tint.",
+        "tonalRamp": [
+          "#0d0b07",
+          "#28251d",
+          "#464236",
+          "#666153",
+          "#888271",
+          "#aaa595",
+          "#cec9bc",
+          "#f2eee4"
+        ]
+      },
+      "shale-ink": {
+        "role": "primary",
+        "displayName": "Shale Ink",
+        "canonical": "#23262b",
+        "oklch": "oklch(26.8% 0.010 260.7)",
+        "purpose": "All text, rules, the command bar, selected chips, focus ring.",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#232528",
+          "#404246",
+          "#5e6166",
+          "#7f8289",
+          "#a2a5ab",
+          "#c6c9ce",
+          "#eceff2"
+        ]
+      },
+      "shale-ink-2": {
+        "role": "neutral",
+        "displayName": "Shale Ink 2",
+        "canonical": "#4a4a44",
+        "oklch": "oklch(40.7% 0.010 106.8)",
+        "purpose": "Secondary reading copy and hints.",
+        "tonalRamp": [
+          "#0b0b09",
+          "#252522",
+          "#42423e",
+          "#62625c",
+          "#83837c",
+          "#a5a5a0",
+          "#c9c9c4",
+          "#efefeb"
+        ]
+      },
+      "silt-muted": {
+        "role": "neutral",
+        "displayName": "Silt Muted",
+        "canonical": "#5e5c54",
+        "oklch": "oklch(47.4% 0.013 95.3)",
+        "purpose": "Tracked labels, captions, disabled chip text.",
+        "tonalRamp": [
+          "#0c0b09",
+          "#262521",
+          "#43423d",
+          "#63615a",
+          "#84827a",
+          "#a7a59e",
+          "#cbc9c3",
+          "#f0eee9"
+        ]
+      },
+      "rule-soft": {
+        "role": "neutral",
+        "displayName": "Soft Rule",
+        "canonical": "#9b9584",
+        "oklch": "oklch(67.0% 0.025 90.8)",
+        "purpose": "Dashed dividers and disabled borders; never text.",
+        "tonalRamp": [
+          "#0d0b07",
+          "#28251d",
+          "#464237",
+          "#666153",
+          "#888272",
+          "#aaa596",
+          "#cdc9bc",
+          "#f2eee4"
+        ]
+      },
+      "on-ink": {
+        "role": "neutral",
+        "displayName": "On Ink",
+        "canonical": "#ece6d6",
+        "oklch": "oklch(92.5% 0.022 89.8)",
+        "purpose": "Text on the ink command bar.",
+        "tonalRamp": [
+          "#0d0b07",
+          "#27251e",
+          "#454238",
+          "#656155",
+          "#878274",
+          "#aaa598",
+          "#cdc9be",
+          "#f1eee6"
+        ]
+      },
+      "on-ink-muted": {
+        "role": "neutral",
+        "displayName": "On-Ink Muted",
+        "canonical": "#b9b2a0",
+        "oklch": "oklch(76.4% 0.026 89.2)",
+        "purpose": "Flag lines and notes on ink.",
+        "tonalRamp": [
+          "#0d0b07",
+          "#28251d",
+          "#464237",
+          "#666153",
+          "#888271",
+          "#aba596",
+          "#cec9bc",
+          "#f2eee4"
+        ]
+      },
+      "logo-tan": {
+        "role": "tertiary",
+        "displayName": "Logo Tan",
+        "canonical": "#c2a173",
+        "oklch": "oklch(72.8% 0.073 75.4)",
+        "purpose": "Brand triangle.",
+        "tonalRamp": [
+          "#120901",
+          "#31220c",
+          "#523e20",
+          "#765c36",
+          "#9c7c50",
+          "#bca079",
+          "#ddc5a5",
+          "#feebd2"
+        ]
+      },
+      "logo-orange": {
+        "role": "secondary",
+        "displayName": "Drill Orange",
+        "canonical": "#ff7a52",
+        "oklch": "oklch(72.8% 0.172 37.4)",
+        "purpose": "Backend fill; project name on ink; underline hover.",
+        "tonalRamp": [
+          "#200000",
+          "#490a00",
+          "#752001",
+          "#a43814",
+          "#d4542c",
+          "#f1815f",
+          "#ffad90",
+          "#ffd9c2"
+        ]
+      },
+      "logo-teal": {
+        "role": "tertiary",
+        "displayName": "Logo Teal",
+        "canonical": "#2ec4b6",
+        "oklch": "oklch(74.2% 0.121 185.4)",
+        "purpose": "Brand triangle; ORM wave fill.",
+        "tonalRamp": [
+          "#00110e",
+          "#002f2a",
+          "#005048",
+          "#007469",
+          "#00998c",
+          "#48baae",
+          "#85dcd1",
+          "#bdfef4"
+        ]
+      },
+      "logo-outline": {
+        "role": "tertiary",
+        "displayName": "Logo Outline",
+        "canonical": "#0c0c0d",
+        "oklch": "oklch(15.5% 0.002 286.2)",
+        "purpose": "Brand triangle outline.",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252526",
+          "#424243",
+          "#616162",
+          "#828283",
+          "#a5a5a6",
+          "#c9c9ca",
+          "#eeeeef"
+        ]
+      },
+      "litho-sand": {
+        "role": "tertiary",
+        "displayName": "Lithology Sand",
+        "canonical": "#d9c49a",
+        "oklch": "oklch(82.7% 0.061 84.4)",
+        "purpose": "Frontend stipple fill.",
+        "tonalRamp": [
+          "#100a02",
+          "#2d2411",
+          "#4d4026",
+          "#6f5f3e",
+          "#938058",
+          "#b4a380",
+          "#d6c8aa",
+          "#f9edd6"
+        ]
+      },
+      "litho-sand-dot": {
+        "role": "tertiary",
+        "displayName": "Sand Stipple",
+        "canonical": "#8a5a2b",
+        "oklch": "oklch(51.1% 0.089 62.8)",
+        "purpose": "Frontend stipple dots.",
+        "tonalRamp": [
+          "#150800",
+          "#361f08",
+          "#5a3a1a",
+          "#805730",
+          "#a87648",
+          "#c89b73",
+          "#e7c1a0",
+          "#ffe8ce"
+        ]
+      },
+      "litho-shale": {
+        "role": "tertiary",
+        "displayName": "Lithology Shale",
+        "canonical": "#b9b7aa",
+        "oklch": "oklch(77.7% 0.018 99.7)",
+        "purpose": "Packages dash fill.",
+        "tonalRamp": [
+          "#0c0b08",
+          "#262520",
+          "#43423a",
+          "#636257",
+          "#858377",
+          "#a7a59b",
+          "#cbc9c0",
+          "#f0efe7"
+        ]
+      },
+      "litho-slate": {
+        "role": "tertiary",
+        "displayName": "Bedrock Slate",
+        "canonical": "#3b3f45",
+        "oklch": "oklch(36.6% 0.012 258.4)",
+        "purpose": "Database fill.",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#232528",
+          "#3f4247",
+          "#5e6167",
+          "#7e8389",
+          "#a1a5ab",
+          "#c6c9cf",
+          "#eceff3"
+        ]
+      },
+      "litho-slate-line": {
+        "role": "tertiary",
+        "displayName": "Slate Line",
+        "canonical": "#8a8f86",
+        "oklch": "oklch(64.3% 0.014 130.9)",
+        "purpose": "Database diagonal hatch lines.",
+        "tonalRamp": [
+          "#0a0c09",
+          "#242622",
+          "#40433d",
+          "#5f635b",
+          "#7f847b",
+          "#a2a79f",
+          "#c7cbc4",
+          "#edf0ea"
+        ]
+      },
+      "rust": {
+        "role": "tertiary",
+        "displayName": "Rust",
+        "canonical": "#8a5a2b",
+        "oklch": "oklch(51.1% 0.089 62.8)",
+        "purpose": "Coloured text accent on the ground (4.7:1).",
+        "tonalRamp": [
+          "#150800",
+          "#361f08",
+          "#5a3a1a",
+          "#805730",
+          "#a87648",
+          "#c89b73",
+          "#e7c1a0",
+          "#ffe8ce"
+        ]
+      },
+      "error": {
+        "role": "tertiary",
+        "displayName": "Error",
+        "canonical": "#a33a1c",
+        "oklch": "oklch(49.4% 0.145 36.2)",
+        "purpose": "Invalid input border and message (5.3:1).",
+        "tonalRamp": [
+          "#1d0200",
+          "#441104",
+          "#6f2814",
+          "#9b4129",
+          "#c95e40",
+          "#e7876d",
+          "#ffb19b",
+          "#ffddca"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Home h1 and closing tagline; Barlow Condensed 700."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section h2s in the left column of split sections."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "h3s such as template card titles; docs section h2s."
+      },
+      "lede": {
+        "displayName": "Lede",
+        "purpose": "The one serif paragraph under a heading."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Reading copy; reading columns cap at 68ch."
+      },
+      "command": {
+        "displayName": "Command",
+        "purpose": "Base command on the home command bar."
+      },
+      "code": {
+        "displayName": "Code",
+        "purpose": "Commands, paths, layer meta, log-header values."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Tracked uppercase chip-row legends and footer group names."
+      },
+      "nav": {
+        "displayName": "Nav",
+        "purpose": "Main navigation links."
+      },
+      "page-title": {
+        "displayName": "Page Title",
+        "purpose": "h1 of builder, templates and docs below 1100px."
+      },
+      "page-title-wide": {
+        "displayName": "Page Title Wide",
+        "purpose": "h1 of builder, templates and docs from 1100px."
+      },
+      "brand": {
+        "displayName": "Brand",
+        "purpose": "The create-fs-app wordmark in the nav and footer."
+      },
+      "field": {
+        "displayName": "Field",
+        "purpose": "Project-name input text; home legend layer paths on phones."
+      },
+      "code-compact": {
+        "displayName": "Code Compact",
+        "purpose": "Code on phones: session sheet, command flag lines, docs code blocks."
+      },
+      "micro": {
+        "displayName": "Micro",
+        "purpose": "Log-header field names and depth-scale numbers."
+      }
+    },
+    "shadows": [],
+    "rules": [
+      {
+        "name": "rule",
+        "value": "1.5px solid #23262b",
+        "purpose": "Every border and column rule."
+      },
+      {
+        "name": "rule-dashed",
+        "value": "1.5px dashed #9b9584",
+        "purpose": "Dividers, disabled chips."
+      },
+      {
+        "name": "focus-ring",
+        "value": "outline: 2px solid #23262b; outline-offset: 3px",
+        "purpose": "Keyboard focus; flips to #ece6d6 on ink."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "State transitions and the core drop-in."
+      },
+      {
+        "name": "dur-fast",
+        "value": "160ms",
+        "purpose": "Hover fills on buttons and chips."
+      },
+      {
+        "name": "dur",
+        "value": "420ms",
+        "purpose": "Standard transition."
+      },
+      {
+        "name": "redrill-lift",
+        "value": "240ms cubic-bezier(0.55, 0, 0.8, 0.2)",
+        "purpose": "Old core lifts out of the column."
+      },
+      {
+        "name": "redrill-drop",
+        "value": "620ms cubic-bezier(0.16, 1, 0.3, 1) 170ms",
+        "purpose": "New core drops in; instant under reduced motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "value": "560px"
+      },
+      {
+        "name": "two-column",
+        "value": "1100px"
+      },
+      {
+        "name": "page-max",
+        "value": "1440px"
+      }
+    ],
+    "icons": [
+      {
+        "name": "icon-arrow",
+        "value": "SVG path M0 5h18.4M14 1l4.4 4-4.4 4, 1.5 stroke, used as a CSS mask",
+        "purpose": "The one arrow, after link labels."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Command Bar",
+      "kind": "custom",
+      "refersTo": "command-bar",
+      "description": "Solid ink command with the project name in orange, flag lines muted, and Copy.",
+      "html": "<div class=\"ds-cmd\"><code class=\"ds-cmd-base\">npx create-fs-app@latest <b>my-app</b></code><code class=\"ds-cmd-flags\">--frontend next.js --backend nest.js<br>--database postgresql --orm prisma</code><button class=\"ds-copy-ink\" type=\"button\">Copy</button></div>",
+      "css": ":host{--ground:#ece6d6;--ground-sunk:#e3dcc9;--ink:#23262b;--ink-2:#4a4a44;--muted:#5e5c54;--rule-soft:#9b9584;--on-ink:#ece6d6;--on-ink-muted:#b9b2a0;--orange:#ff7a52;--error:#a33a1c;--mono:\"JetBrains Mono\",ui-monospace,Menlo,monospace;--display:\"Barlow Condensed\",\"Arial Narrow\",sans-serif;--serif:\"Source Serif 4\",Georgia,serif;}.ds-cmd{display:grid;grid-template-columns:1fr auto;gap:14px 24px;align-items:end;padding:24px 30px;background:var(--ink);color:var(--on-ink);font-family:var(--mono)}.ds-cmd-base{grid-column:1/-1;font-size:38px;font-weight:600;line-height:1.1;white-space:nowrap}.ds-cmd-base b{color:var(--orange);font-weight:600}.ds-cmd-flags{font-size:15px;line-height:1.45;color:var(--on-ink-muted)}.ds-copy-ink{min-width:7.5em;padding:10px 16px;border:1.5px solid var(--on-ink);background:transparent;color:var(--on-ink);font:700 14px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;cursor:pointer;transition:background-color 160ms cubic-bezier(.16,1,.3,1),color 160ms cubic-bezier(.16,1,.3,1)}.ds-copy-ink:hover{background:var(--on-ink);color:var(--ink)}.ds-copy-ink:focus-visible{outline:2px solid var(--on-ink);outline-offset:3px}"
+    },
+    {
+      "name": "Copy Button",
+      "kind": "button",
+      "refersTo": "button-copy",
+      "description": "Square outlined mono button on the ground; fills with ink on hover and when copied.",
+      "html": "<button class=\"ds-copy\" type=\"button\">Copy</button>",
+      "css": ":host{--ground:#ece6d6;--ground-sunk:#e3dcc9;--ink:#23262b;--ink-2:#4a4a44;--muted:#5e5c54;--rule-soft:#9b9584;--on-ink:#ece6d6;--on-ink-muted:#b9b2a0;--orange:#ff7a52;--error:#a33a1c;--mono:\"JetBrains Mono\",ui-monospace,Menlo,monospace;--display:\"Barlow Condensed\",\"Arial Narrow\",sans-serif;--serif:\"Source Serif 4\",Georgia,serif;}.ds-copy{min-width:7.5em;padding:10px 16px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font:700 14px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;cursor:pointer;transition:background-color 160ms cubic-bezier(.16,1,.3,1),color 160ms cubic-bezier(.16,1,.3,1)}.ds-copy:hover{background:var(--ink);color:var(--ground)}.ds-copy:active{transform:translateY(1px)}.ds-copy:focus-visible{outline:2px solid var(--ink);outline-offset:3px}.ds-copy:disabled{opacity:.55;cursor:not-allowed}"
+    },
+    {
+      "name": "Stack Chips",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Radio chips: selected solid ink, unselected ink outline, no-template options dashed and disabled.",
+      "html": "<div class=\"ds-chips\" role=\"radiogroup\" aria-label=\"Backend\"><button class=\"ds-chip\" aria-checked=\"true\" role=\"radio\">NestJS</button><button class=\"ds-chip\" aria-checked=\"false\" role=\"radio\">Express</button><button class=\"ds-chip\" aria-disabled=\"true\" role=\"radio\">Hono</button></div>",
+      "css": ":host{--ground:#ece6d6;--ground-sunk:#e3dcc9;--ink:#23262b;--ink-2:#4a4a44;--muted:#5e5c54;--rule-soft:#9b9584;--on-ink:#ece6d6;--on-ink-muted:#b9b2a0;--orange:#ff7a52;--error:#a33a1c;--mono:\"JetBrains Mono\",ui-monospace,Menlo,monospace;--display:\"Barlow Condensed\",\"Arial Narrow\",sans-serif;--serif:\"Source Serif 4\",Georgia,serif;}.ds-chips{display:flex;flex-wrap:wrap;gap:8px}.ds-chip{min-height:34px;padding:6px 12px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font:600 14px/1.2 var(--mono);cursor:pointer;transition:background-color 160ms cubic-bezier(.16,1,.3,1),color 160ms cubic-bezier(.16,1,.3,1)}.ds-chip:hover{background:var(--ground-sunk)}.ds-chip[aria-checked=\"true\"]{background:var(--ink);color:var(--on-ink)}.ds-chip[aria-disabled=\"true\"]{border-style:dashed;border-color:var(--rule-soft);color:var(--muted);cursor:not-allowed;background:transparent}.ds-chip:focus-visible{outline:2px solid var(--ink);outline-offset:3px}"
+    },
+    {
+      "name": "Project Name Input",
+      "kind": "input",
+      "refersTo": "input-text",
+      "description": "Square ink-bordered mono field with an orange caret; dashed error border when invalid.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-label\">Project name</span><input class=\"ds-input\" value=\"my-app\"></label>",
+      "css": ":host{--ground:#ece6d6;--ground-sunk:#e3dcc9;--ink:#23262b;--ink-2:#4a4a44;--muted:#5e5c54;--rule-soft:#9b9584;--on-ink:#ece6d6;--on-ink-muted:#b9b2a0;--orange:#ff7a52;--error:#a33a1c;--mono:\"JetBrains Mono\",ui-monospace,Menlo,monospace;--display:\"Barlow Condensed\",\"Arial Narrow\",sans-serif;--serif:\"Source Serif 4\",Georgia,serif;}.ds-field{display:grid;gap:8px}.ds-label{font:700 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}.ds-input{width:22rem;max-width:100%;min-height:40px;padding:7px 12px;border:1.5px solid var(--ink);border-radius:0;background:var(--ground);color:var(--ink);font:600 16px var(--mono);caret-color:var(--orange)}.ds-input:hover{background:var(--ground-sunk)}.ds-input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}.ds-input[aria-invalid=\"true\"]{border-color:var(--error);border-style:dashed}"
+    },
+    {
+      "name": "Log Header",
+      "kind": "custom",
+      "refersTo": "log-header-cell",
+      "description": "Bordered mono fact row above every core column: template key, layers, Node, package manager.",
+      "html": "<dl class=\"ds-log\"><div><dt>Template</dt><dd><a href=\"#\">turborepo-nextjs-nestjs-postgresql-prisma</a></dd></div><div><dt>Layers</dt><dd>5</dd></div><div><dt>Node</dt><dd>≥20.19</dd></div><div><dt>PM</dt><dd>npm</dd></div></dl>",
+      "css": ":host{--ground:#ece6d6;--ground-sunk:#e3dcc9;--ink:#23262b;--ink-2:#4a4a44;--muted:#5e5c54;--rule-soft:#9b9584;--on-ink:#ece6d6;--on-ink-muted:#b9b2a0;--orange:#ff7a52;--error:#a33a1c;--mono:\"JetBrains Mono\",ui-monospace,Menlo,monospace;--display:\"Barlow Condensed\",\"Arial Narrow\",sans-serif;--serif:\"Source Serif 4\",Georgia,serif;}.ds-log{display:grid;grid-auto-flow:column;grid-template-columns:minmax(0,1fr);margin:0;border:1.5px solid var(--ink);font-family:var(--mono);color:var(--ink);background:var(--ground)}.ds-log>div{padding:8px 12px}.ds-log>div+div{border-left:1.5px solid var(--ink)}.ds-log dt{margin-bottom:3px;font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}.ds-log dd{margin:0;font-size:13px;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}.ds-log a{color:inherit;text-decoration-thickness:1.5px;text-underline-offset:.22em}.ds-log a:hover{text-decoration-color:var(--orange)}"
+    },
+    {
+      "name": "Core Column",
+      "kind": "custom",
+      "refersTo": "core-column",
+      "description": "Signature: depth scale beside hatched layer bands, each with its path, version and port.",
+      "html": "<div class=\"ds-core\"><svg width=\"0\" height=\"0\" style=\"position:absolute\"><defs><pattern id=\"ds-f\" width=\"10\" height=\"10\" patternUnits=\"userSpaceOnUse\"><rect width=\"10\" height=\"10\" fill=\"#d9c49a\"/><circle cx=\"2\" cy=\"3\" r=\"1\" fill=\"#8a5a2b\"/><circle cx=\"7\" cy=\"8\" r=\".9\" fill=\"#8a5a2b\"/></pattern><pattern id=\"ds-p\" width=\"16\" height=\"6\" patternUnits=\"userSpaceOnUse\"><rect width=\"16\" height=\"6\" fill=\"#b9b7aa\"/><path d=\"M0 3h9\" stroke=\"#23262b\"/></pattern><pattern id=\"ds-b\" width=\"24\" height=\"12\" patternUnits=\"userSpaceOnUse\"><rect width=\"24\" height=\"12\" fill=\"#ff7a52\"/><path d=\"M0 0h24M0 6h24M8 0v6M20 6v6\" stroke=\"#23262b\" stroke-width=\"1.2\" fill=\"none\"/></pattern><pattern id=\"ds-o\" width=\"20\" height=\"8\" patternUnits=\"userSpaceOnUse\"><rect width=\"20\" height=\"8\" fill=\"#2ec4b6\"/><path d=\"M0 4q5-4 10 0t10 0\" stroke=\"#23262b\" stroke-width=\"1.1\" fill=\"none\"/></pattern><pattern id=\"ds-d\" width=\"10\" height=\"10\" patternUnits=\"userSpaceOnUse\"><rect width=\"10\" height=\"10\" fill=\"#3b3f45\"/><path d=\"M0 10L10 0M-2 2L2-2M8 12l4-4\" stroke=\"#8a8f86\" stroke-width=\"1.1\"/></pattern></defs></svg><ol class=\"ds-layers\"><li style=\"--w:5\"><svg class=\"ds-band\"><rect width=\"100%\" height=\"100%\" fill=\"url(#ds-f)\"/></svg><span><b>apps/frontend</b>Next.js 16 · :3000</span></li><li style=\"--w:2\"><svg class=\"ds-band\"><rect width=\"100%\" height=\"100%\" fill=\"url(#ds-p)\"/></svg><span><b>packages/*</b>eslint-config · typescript-config</span></li><li style=\"--w:5\"><svg class=\"ds-band\"><rect width=\"100%\" height=\"100%\" fill=\"url(#ds-b)\"/></svg><span><b>apps/backend</b>NestJS 11 · :3001</span></li><li style=\"--w:2\"><svg class=\"ds-band\"><rect width=\"100%\" height=\"100%\" fill=\"url(#ds-o)\"/></svg><span><b>apps/backend/prisma</b>Prisma 7</span></li><li style=\"--w:4\"><svg class=\"ds-band\"><rect width=\"100%\" height=\"100%\" fill=\"url(#ds-d)\"/></svg><span><b>database</b>PostgreSQL 16 · :5432</span></li></ol></div>",
+      "css": ":host{--ground:#ece6d6;--ground-sunk:#e3dcc9;--ink:#23262b;--ink-2:#4a4a44;--muted:#5e5c54;--rule-soft:#9b9584;--on-ink:#ece6d6;--on-ink-muted:#b9b2a0;--orange:#ff7a52;--error:#a33a1c;--mono:\"JetBrains Mono\",ui-monospace,Menlo,monospace;--display:\"Barlow Condensed\",\"Arial Narrow\",sans-serif;--serif:\"Source Serif 4\",Georgia,serif;}.ds-core{padding-left:34px;border-left:0;background:var(--ground);color:var(--ink);font-family:var(--mono)}.ds-layers{display:flex;flex-direction:column;height:300px;margin:0;padding:0;list-style:none;border-left:1.5px solid var(--ink)}.ds-layers li{flex:var(--w) 1 0;display:grid;grid-template-columns:72px 1fr;min-height:0}.ds-band{width:72px;height:100%;border-right:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink)}.ds-layers li span{padding:6px 0 6px 14px;font-size:11px;color:var(--ink-2);border-bottom:1.5px dashed var(--rule-soft)}.ds-layers li span b{display:block;font-size:14px;color:var(--ink)}"
+    },
+    {
+      "name": "Main Navigation",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "Condensed uppercase links over a 1.5px rule; current page underlined; GitHub boxed.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-brand\" href=\"#\">create-fs-app</a><ul><li><a class=\"ds-link\" aria-current=\"page\" href=\"#\">Builder</a></li><li><a class=\"ds-link\" href=\"#\">Templates</a></li><li><a class=\"ds-link\" href=\"#\">Docs</a></li><li><a class=\"ds-link ds-boxed\" href=\"#\">GitHub</a></li></ul></nav>",
+      "css": ":host{--ground:#ece6d6;--ground-sunk:#e3dcc9;--ink:#23262b;--ink-2:#4a4a44;--muted:#5e5c54;--rule-soft:#9b9584;--on-ink:#ece6d6;--on-ink-muted:#b9b2a0;--orange:#ff7a52;--error:#a33a1c;--mono:\"JetBrains Mono\",ui-monospace,Menlo,monospace;--display:\"Barlow Condensed\",\"Arial Narrow\",sans-serif;--serif:\"Source Serif 4\",Georgia,serif;}.ds-nav{display:flex;align-items:center;justify-content:space-between;padding:18px 32px;border-bottom:1.5px solid var(--ink);background:var(--ground);color:var(--ink)}.ds-brand{font:700 22px/1 var(--display);letter-spacing:.01em;color:inherit;text-decoration:none}.ds-nav ul{display:flex;gap:28px;margin:0;padding:0;list-style:none;align-items:center}.ds-link{display:inline-block;padding:7px 0;font:600 17px/1 var(--display);letter-spacing:.08em;text-transform:uppercase;color:inherit;text-decoration:none}.ds-link:hover,.ds-link[aria-current=\"page\"]{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:6px}.ds-link:hover{text-decoration-color:var(--orange)}.ds-link:focus-visible{outline:2px solid var(--ink);outline-offset:3px}.ds-boxed{padding:7px 14px;border:1.5px solid var(--ink)}.ds-boxed:hover{background:var(--ink);color:var(--ground);text-decoration:none}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Drill Core Log",
+    "overview": "The site shows the repo you get as one drilled core sample: a vertical, logged column of real layers drawn like a geologist's borehole log. Limestone paper, shale ink, 1.5px ruled lines and log-header boxes give every page the feel of a measured field record. The logo's tan, orange and teal become the lithology fills, and the database sits at the bottom as slate bedrock.\n\nGeology lives in the drawing only. Every word on the page is plain developer language: \"Template\", file paths, package names, versions and ports. A layer label is always a path such as `apps/backend` or `apps/backend/prisma`, never a rock name. The world rejects the category default of a dark terminal box with a typing animation over a grid of feature cards.\n\nDensity follows the route's job. Home (Persuade) runs the drill at full size with the command bar at display scale. Builder and templates (Operate, catalog) use the compact core and tighter rows. Docs (Read) keeps the ground, rules and type and lets the reading column lead.",
+    "keyCharacteristics": [
+      "Warm limestone ground with shale-ink text, rules and solid ink surfaces; no other surface colours.",
+      "SVG lithology hatching (stipple, dash, brick, wave, diagonal) clipped to each layer band with ink edges.",
+      "1.5px ink rules, dashed soft rules for dividers, square corners everywhere, no shadows.",
+      "Condensed bold display, a reading serif, and monospace for code, paths, data and labels.",
+      "A depth scale beside every core column; every layer states its path, version and port in text.",
+      "One authored motion: the core re-drills when the stack changes."
+    ],
+    "rules": [
+      {
+        "name": "The Core Owns the Colour Rule",
+        "body": "Tan, orange, teal, sand, shale and slate appear inside the core column, its legend swatches, the template strips and the logo. UI chrome is ink on limestone.",
+        "section": "colors"
+      },
+      {
+        "name": "The Orange-On-Ink Rule",
+        "body": "Orange text sits only on the ink command bar (5.9:1). On the ground, orange is a fill or an underline hover, never text.",
+        "section": "colors"
+      },
+      {
+        "name": "The Mono Is Data Rule",
+        "body": "Monospace is for code, paths, package names, versions, ports and log-header fields. Prose links and footer lists use the serif.",
+        "section": "typography"
+      },
+      {
+        "name": "The Plain Words Rule",
+        "body": "Labels are developer words: \"Template\", \"Layers\", \"Node\", \"PM\", \"Docker\". Geology appears only in the drawing.",
+        "section": "typography"
+      },
+      {
+        "name": "The Column Rule Rule",
+        "body": "Two-column sections share one 4fr / 5fr grid so the ink rule between them lines up from the hero to the close.",
+        "section": "layout"
+      },
+      {
+        "name": "The Scale, Never Wrap Rule",
+        "body": "On phones the core column and depth scale shrink to fit; layers never wrap into a second column.",
+        "section": "layout"
+      },
+      {
+        "name": "The Flat Paper Rule",
+        "body": "Surfaces are paper or ink. Separation is a 1.5px rule or a dashed soft rule, never a shadow or blur.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** draw every layer from the registry with its real path, version and port in text beside the hatch.",
+      "**Do** use the shared hatch patterns (stipple frontend, dash packages, brick backend, wave ORM, diagonal slate database) through the one HatchDefs set.",
+      "**Do** keep corners square and borders at 1.5px ink; use the dashed soft rule for dividers and disabled states.",
+      "**Do** keep orange text on ink only.",
+      "**Do** use the drawn arrow icon (the `--icon-arrow` mask) where a link needs an arrow.",
+      "**Do** keep the re-drill as the page's one motion and honour reduced motion."
+    ],
+    "donts": [
+      "**Don't** use geology words in copy or labels (\"borehole\", \"core sample\"); say Template, Layers, file paths and package names.",
+      "**Don't** show a dark terminal box with a typing animation, or a grid of icon feature cards.",
+      "**Don't** add shadows, rounded corners, gradients or blur.",
+      "**Don't** set prose or link lists in monospace.",
+      "**Don't** add tracked labels above headings as kickers.",
+      "**Don't** offer a stack the registry has no template for; show it disabled instead of hiding it."
+    ]
+  }
+}

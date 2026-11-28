@@ -1,0 +1,76 @@
+.bar {
+  border-bottom: var(--rule);
+  background: var(--ground);
+}
+
+.inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 18px var(--gutter);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-family: var(--display);
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.links {
+  display: flex;
+  align-items: center;
+  gap: clamp(var(--space-4), 2.5vw, 36px);
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  display: inline-block;
+  padding: 7px 0;
+  font-family: var(--display);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+.link:hover,
+.link[aria-current='page'] {
+  text-decoration: underline;
+  text-decoration-thickness: var(--rule-w);
+  text-underline-offset: 6px;
+}
+.link:hover { text-decoration-color: var(--orange); }
+
+.boxed {
+  padding: 7px 14px;
+  border: var(--rule);
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+.boxed:hover {
+  background: var(--ink);
+  color: var(--ground);
+  text-decoration: none;
+}
+
+/* Phones: brand on its own row, links spread across the next. */
+@media (max-width: 560px) {
+  .inner { padding-block: 14px; }
+  .links {
+    flex: 1 0 100%;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+  .link { font-size: var(--text-sm); letter-spacing: 0.06em; }
+}
