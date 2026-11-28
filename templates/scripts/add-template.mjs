@@ -24,7 +24,7 @@
  *   - Must follow the pattern: {monorepo}-{frontend}-{backend}-{db}-{orm}-{variant}
  *   - variant suffix describes what makes your template different
  *
- * Requirements: Node ≥ 20.12
+ * Requirements: Node ≥ 20.19
  */
 
 import { randomUUID }      from 'crypto';

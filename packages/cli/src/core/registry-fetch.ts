@@ -24,6 +24,7 @@ import {
   type Registry,
 } from './template-registry.js';
 import { Logger } from '../utils/logger.js';
+import { CliError } from '../utils/cli-error.js';
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -144,7 +145,10 @@ export async function loadLocalRegistry(dir: string): Promise<LoadedRegistry> {
     }
     return { registry: parsed.data, source: 'local', localDir: candidate };
   }
-  throw new Error(`No registry.json found in ${root} or ${path.join(root, 'templates')} (--local-templates).`);
+  throw new CliError(`No registry.json in ${root}`, {
+    reason: `Looked in ${root} and ${path.join(root, 'templates')}.`,
+    fix: '--local-templates <dir that contains registry.json>',
+  });
 }
 
 // ── Public API ────────────────────────────────────────────────────────────────

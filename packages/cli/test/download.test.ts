@@ -98,14 +98,22 @@ describe('downloadTemplate', () => {
     serveTarball();
     const dest = path.join(work, 'out');
     await expect(downloadTemplate({ repoUrl: REPO, ref: 'master', subfolder: 'templates/templates/missing' }, dest))
-      .rejects.toThrow('Folder "templates/templates/missing" not found in acme/starter@master.');
+      .rejects.toMatchObject({
+        message: 'Could not download the template',
+        reason: 'Folder "templates/templates/missing" not found in acme/starter@master.',
+        fix: 'create-fs-app list',
+      });
     expect(fs.readdirSync(work)).toEqual([]);
   });
 
   it('reports HTTP 404', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response('Not Found', { status: 404 })));
     await expect(downloadTemplate({ repoUrl: REPO, ref: 'nope', subfolder: SUBFOLDER }, path.join(work, 'out')))
-      .rejects.toThrow('Template source not found: acme/starter@nope (HTTP 404). If the registry or branch was changed recently, it may not be pushed yet.');
+      .rejects.toMatchObject({
+        message: 'Could not download the template',
+        reason: 'Template source not found: acme/starter@nope (HTTP 404).\nIf the registry or branch was changed recently, it may not be pushed yet.',
+        fix: '--local-templates <dir>',
+      });
   });
 
   it('reports network failures', async () => {
@@ -113,14 +121,18 @@ describe('downloadTemplate', () => {
       throw new TypeError('fetch failed', { cause: new Error('getaddrinfo ENOTFOUND codeload.github.com') });
     }));
     await expect(downloadTemplate({ repoUrl: REPO, ref: 'master', subfolder: SUBFOLDER }, path.join(work, 'out')))
-      .rejects.toThrow('Could not download templates from GitHub (getaddrinfo ENOTFOUND codeload.github.com). Check your connection, or use --local-templates <dir>.');
+      .rejects.toMatchObject({
+        message: 'Could not download the template',
+        reason: 'GitHub could not be reached (getaddrinfo ENOTFOUND codeload.github.com). Check your connection.',
+        fix: '--local-templates <dir>',
+      });
     expect(fs.readdirSync(work)).toEqual([]);
   });
 
   it('reports a corrupt archive', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response('this is not a tarball')));
     await expect(downloadTemplate({ repoUrl: REPO, ref: 'master', subfolder: SUBFOLDER }, path.join(work, 'out')))
-      .rejects.toThrow(/Could not download templates from GitHub|not found in/);
+      .rejects.toThrow('Could not download the template');
     expect(fs.readdirSync(work)).toEqual([]);
   });
 });
@@ -152,9 +164,10 @@ describe('template cache (24 h)', () => {
   it('downloads once, then serves the fresh cache', async () => {
     const spy = serveTarball();
     const first = await getTemplateFromCache(template);
-    expect(first.startsWith(home.home)).toBe(true);
-    expect(listFiles(first)).toContain('package.json');
-    await getTemplateFromCache(template);
+    expect(first.from).toBe('download');
+    expect(first.path.startsWith(home.home)).toBe(true);
+    expect(listFiles(first.path)).toContain('package.json');
+    expect((await getTemplateFromCache(template)).from).toBe('cache');
     expect(spy).toHaveBeenCalledTimes(1);
     expect((await getCacheEntry(template))?.fresh).toBe(true);
   });
@@ -176,20 +189,20 @@ describe('template cache (24 h)', () => {
     vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('fetch failed'); }));
     // Warnings go to stderr
     const log = vi.spyOn(console, 'error').mockImplementation(() => {});
-    expect(await getTemplateFromCache(template)).toBe(cached);
+    expect(await getTemplateFromCache(template)).toEqual({ path: cached.path, from: 'stale-cache' });
     expect(log.mock.calls.flat().join(' ')).toMatch(/Warning: .*Using the cached copy/);
     log.mockRestore();
   });
 
   it('fails without a cached copy when offline', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('fetch failed'); }));
-    await expect(getTemplateFromCache(template)).rejects.toThrow(/Could not download templates/);
+    await expect(getTemplateFromCache(template)).rejects.toThrow('Could not download the template');
   });
 
   it('cloneTemplate with noCache downloads straight to the target and writes no cache', async () => {
     serveTarball();
     const dest = path.join(work, 'app');
-    await cloneTemplate(template, dest, { noCache: true });
+    expect(await cloneTemplate(template, dest, { noCache: true })).toBe('download');
     expect(listFiles(dest)).toContain('package.json');
     expect(fs.existsSync(path.join(home.home, '.create-fs-app', 'cache'))).toBe(false);
   });
@@ -201,7 +214,7 @@ describe('template cache (24 h)', () => {
     fs.mkdirSync(local);
     fs.writeFileSync(path.join(local, 'package.json'), '{}');
     const dest = path.join(work, 'app');
-    await cloneTemplate({ ...template, url: undefined, localPath: local }, dest);
+    expect(await cloneTemplate({ ...template, url: undefined, localPath: local }, dest)).toBe('local');
     expect(listFiles(dest)).toEqual(['package.json']);
     expect(spy).not.toHaveBeenCalled();
   });

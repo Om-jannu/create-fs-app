@@ -3,7 +3,7 @@
  * Verifies that the required tools are installed and at the right version.
  */
 
-import pc from 'picocolors';
+import { detectTheme } from '../utils/theme.js';
 import { run } from '../utils/exec.js';
 
 export interface HealthCheckResult {
@@ -21,7 +21,7 @@ export interface HealthCheckResult {
 export async function runHealthCheck(): Promise<HealthCheckResult> {
   const checks: HealthCheckResult['checks'] = [];
 
-  console.log(pc.bold(pc.cyan('\n🏥 Environment Health Check\n')));
+  console.log(`\n${detectTheme(process.stdout).bold('Environment health check')}\n`);
 
   checks.push(await checkNode());
   checks.push(await checkGit());
@@ -35,25 +35,29 @@ export async function runHealthCheck(): Promise<HealthCheckResult> {
 }
 
 export function displayHealthCheckResults(result: HealthCheckResult): void {
+  const theme = detectTheme(process.stdout);
+  const { glyphs } = theme;
   console.log();
   result.checks.forEach(check => {
-    const icon = check.passed ? pc.green('✓') : check.optional ? pc.yellow('○') : pc.red('✗');
-    console.log(`${icon} ${pc.bold(check.name)}${check.optional ? pc.dim(' (optional)') : ''}`);
-    console.log(pc.gray(`  ${check.message}`));
+    const icon = check.passed
+      ? theme.success(glyphs.check)
+      : check.optional ? theme.warn(glyphs.optional) : theme.error(glyphs.cross);
+    console.log(`${icon} ${theme.bold(check.name)}${check.optional ? theme.dim(' (optional)') : ''}`);
+    console.log(theme.dim(`  ${check.message}`));
     if (!check.passed && check.suggestion) {
-      console.log(pc.yellow(`  💡 ${check.suggestion}`));
+      console.log(`  ${theme.dim('Try:')} ${theme.accent(check.suggestion)}`);
     }
     console.log();
   });
 
   const passedCount = result.checks.filter(c => c.passed).length;
   const totalCount  = result.checks.length;
-  console.log(pc.bold(`Results: ${passedCount}/${totalCount} checks passed\n`));
+  console.log(theme.bold(`Results: ${passedCount}/${totalCount} checks passed\n`));
 
   if (result.passed) {
-    console.log(pc.bold(pc.green('Environment is ready.\n')));
+    console.log(theme.success(theme.bold('Environment is ready.\n')));
   } else {
-    console.log(pc.bold(pc.red('Required tools are missing. See suggestions above.\n')));
+    console.log(theme.error(theme.bold('Required tools are missing. See suggestions above.\n')));
   }
 }
 
@@ -61,13 +65,13 @@ export function displayHealthCheckResults(result: HealthCheckResult): void {
 
 /** The Node.js running the CLI is the one that matters. */
 async function checkNode() {
-  const raw = process.version;                      // e.g. "v20.12.0"
+  const raw = process.version;                      // e.g. "v20.19.0"
   const [major = 0, minor = 0] = raw.slice(1).split('.').map(Number);
-  const ok = major > 20 || (major === 20 && minor >= 12);
+  const ok = major > 20 || (major === 20 && minor >= 19);
   return {
     name:       'Node.js',
     passed:     ok,
-    message:    `${raw} detected${ok ? '' : ' (v20.12+ required)'}`,
+    message:    `${raw} detected${ok ? '' : ' (v20.19+ required)'}`,
     suggestion: ok ? undefined : 'Download from https://nodejs.org (LTS recommended)',
   };
 }

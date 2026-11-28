@@ -116,6 +116,15 @@ describe('customizeTemplate (official)', () => {
     const dir = await scaffold(EXPRESS, { docker: false });
     expect(fs.existsSync(path.join(dir, 'docker-compose.yml'))).toBe(false);
     expect(fs.existsSync(path.join(dir, 'apps/backend/Dockerfile'))).toBe(false);
+    expect(fs.existsSync(path.join(dir, 'apps/frontend/Dockerfile'))).toBe(false);
+    expect(fs.existsSync(path.join(dir, '.dockerignore'))).toBe(false);
+  });
+
+  it('keeps the Docker files by default', async () => {
+    const dir = await scaffold(EXPRESS);
+    for (const rel of ['docker-compose.yml', 'apps/backend/Dockerfile', 'apps/frontend/Dockerfile', '.dockerignore']) {
+      expect(fs.existsSync(path.join(dir, rel)), rel).toBe(true);
+    }
   });
 
   it('pnpm: workspace:* protocol, workspace file and build allow-list', async () => {
@@ -199,6 +208,8 @@ describe('JWT auth', () => {
     expect(env).toContain('DATABASE_URL=');
 
     expect(read(dir, 'README.md')).toContain('## Authentication');
+    expect(read(dir, 'README.md')).toContain('rate limit');
+    expect(read(dir, 'README.md')).toContain('`express-rate-limit`');
     expect(read(dir, 'apps/backend/src/auth/jwt.ts')).not.toMatch(/\bany\b/);
     noChangeMe(dir);
   });
@@ -219,6 +230,8 @@ describe('JWT auth', () => {
     expect(appModule).toMatch(/imports: \[AuthModule, /);
     expect(read(dir, 'apps/backend/src/auth/auth.module.ts')).toContain('secret: getJwtSecret()');
     expect(read(dir, 'apps/backend/.env.example')).toMatch(/^JWT_SECRET=$/m);
+    expect(read(dir, 'README.md')).toContain('rate limit');
+    expect(read(dir, 'README.md')).toContain('`@nestjs/throttler`');
     noChangeMe(dir);
   });
 

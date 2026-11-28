@@ -6,10 +6,11 @@
  * outDir/rootDir settings).
  *
  * Usage:
- *   node scripts/e2e-templates.mjs (--template <key> | --all) [--auth] [--pm npm|pnpm] [--out <file.json>]
+ *   node scripts/e2e-templates.mjs (--template <key> | --all) [--auth] [--pm npm|pnpm|yarn] [--out <file.json>]
  *
  *   --auth   also run the JWT variant (--auth jwt) for backends that support it
- *   --pm     package manager for the generated project (default: npm)
+ *   --pm     package manager for the generated project (default: npm). For yarn,
+ *            `yarn` is used when `yarn --version` works in the project, else `corepack yarn`
  *   --out    write the results as JSON to this file
  *
  * Run `pnpm --filter create-fs-app run build` first. Projects are created in
@@ -30,7 +31,7 @@ const cliEntry = path.join(cliRoot, 'dist/index.js');
 
 // Keep in sync with AUTH_SUPPORT in src/core/auth/jwt.ts.
 const AUTH_SUPPORT = ['nest.js', 'express'];
-const PACKAGE_MANAGERS = ['npm', 'pnpm'];
+const PACKAGE_MANAGERS = ['npm', 'pnpm', 'yarn'];
 const STACK_FIELDS = ['monorepo', 'frontend', 'backend', 'database', 'orm'];
 const STEP_TIMEOUT = 20 * 60 * 1000;
 const PROJECT_NAME = 'e2e-app';
@@ -39,7 +40,7 @@ const FONT_FETCH_ERROR = /Failed to fetch .* from Google Fonts|internal\/font\/g
 
 function usage(message) {
   if (message) console.error(`Error: ${message}`);
-  console.error('Usage: node scripts/e2e-templates.mjs (--template <key> | --all) [--auth] [--pm npm|pnpm] [--out <file.json>]');
+  console.error('Usage: node scripts/e2e-templates.mjs (--template <key> | --all) [--auth] [--pm npm|pnpm|yarn] [--out <file.json>]');
   process.exit(2);
 }
 
@@ -88,6 +89,17 @@ function exec(cmd, args, { cwd, env }) {
       resolve({ code: code ?? -1, output });
     });
   });
+}
+
+/**
+ * Command prefix for the package manager in the scaffolded project. yarn is
+ * probed with cwd = the project (never the repo: corepack refuses yarn there
+ * because the root packageManager is pnpm); when it fails, use `corepack yarn`.
+ */
+async function pmCommand(pm, projectDir, env) {
+  if (pm !== 'yarn') return [pm];
+  const probe = await exec('yarn', ['--version'], { cwd: projectDir, env });
+  return probe.code === 0 ? ['yarn'] : ['corepack', 'yarn'];
 }
 
 function tail(text, lines = 40) {
@@ -150,19 +162,21 @@ async function runOne(key, entry, variant, pm, realHome) {
       return result;
     }
 
+    const [pmBin, ...pmPrefix] = await pmCommand(pm, projectDir, baseEnv);
+    const pmExec = args => exec(pmBin, [...pmPrefix, ...args], { cwd: projectDir, env: baseEnv });
     const installArgs = pm === 'npm' ? ['install', '--no-audit', '--no-fund'] : ['install'];
-    const installed = await exec(pm, installArgs, { cwd: projectDir, env: baseEnv });
+    const installed = await pmExec(installArgs);
     result.install = installed.code === 0;
     if (!result.install) {
       fail(`${pm} install`, installed);
       return result;
     }
 
-    let built = await exec(pm, ['run', 'build'], { cwd: projectDir, env: baseEnv });
+    let built = await pmExec(['run', 'build']);
     if (built.code !== 0 && FONT_FETCH_ERROR.test(built.output)) {
       // next/font/google downloads fonts at build time; retry once on a network flake
       console.error(`[e2e] ${key} (${variant}, ${pm}): Google Fonts fetch failed, retrying the build once`);
-      built = await exec(pm, ['run', 'build'], { cwd: projectDir, env: baseEnv });
+      built = await pmExec(['run', 'build']);
     }
     result.build = built.code === 0;
     if (!result.build) {

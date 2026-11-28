@@ -23,7 +23,7 @@ export interface RunResult {
 const WINDOWS_SHIMS = new Set(['npm', 'npx', 'pnpm', 'yarn']);
 
 /** Quote an argument for cmd.exe (only package-manager arguments get here). */
-function quoteForCmd(arg: string): string {
+export function quoteForCmd(arg: string): string {
   return /^[\w.\-/:=@]+$/.test(arg) ? arg : `"${arg.replace(/"/g, '""')}"`;
 }
 

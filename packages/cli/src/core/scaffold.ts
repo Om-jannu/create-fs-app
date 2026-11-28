@@ -8,9 +8,10 @@
 
 import path from 'path';
 import fs from 'fs/promises';
+import { existsSync } from 'fs';
 import { ProjectConfig } from '../types/index.js';
 import { TemplateMetadata, getOfficialTemplates, type RegisteredTemplate } from './template-registry.js';
-import { findTemplate, suggestTemplates, describeStack, STACK_FIELDS, FIELD_LABELS } from './stack.js';
+import { findTemplate, suggestTemplates, describeStack } from './stack.js';
 import { tarballUrl } from './download.js';
 import { getCacheEntry } from './template-cache.js';
 import {
@@ -18,8 +19,10 @@ import {
   customizeTemplate,
   initializeGit,
   installDependencies,
+  type CloneSource,
   type TemplateKind,
 } from './template-clone.js';
+import { CliError } from '../utils/cli-error.js';
 
 export type TemplateSource =
   | { type: 'local'; path: string }
@@ -50,15 +53,24 @@ export interface PlanOptions {
 
 export type ScaffoldStep = 'copy' | 'customize' | 'git' | 'install';
 
+export interface StepInfo {
+  /** Duration of the step in milliseconds. */
+  ms: number;
+  /** For the copy step: where the template files came from. */
+  source?: CloneSource;
+}
+
 export interface ScaffoldHooks {
   /** Called before each step starts. */
   onStep?: (step: ScaffoldStep) => void;
+  /** Called after each step finished. */
+  onStepDone?: (step: ScaffoldStep, info: StepInfo) => void;
 }
 
 /** Thrown when dependency installation fails; the project itself was created. */
-export class InstallError extends Error {
-  constructor(message: string) {
-    super(message);
+export class InstallError extends CliError {
+  constructor(details: { reason?: string; fix?: string }) {
+    super('Dependency install failed', details);
     this.name = 'InstallError';
   }
 }
@@ -115,44 +127,62 @@ export async function scaffoldProject(plan: ScaffoldPlan, hooks: ScaffoldHooks =
   const { config, targetDir } = plan;
   await validateProjectDirectory(targetDir);
 
+  let started = 0;
+  const start = (step: ScaffoldStep) => {
+    hooks.onStep?.(step);
+    started = performance.now();
+  };
+  const done = (step: ScaffoldStep, source?: CloneSource) => {
+    hooks.onStepDone?.(step, { ms: performance.now() - started, ...(source ? { source } : {}) });
+  };
+
   try {
-    hooks.onStep?.('copy');
-    await cloneTemplate(plan.template, targetDir, { noCache: plan.noCache });
-    hooks.onStep?.('customize');
+    start('copy');
+    const source = await cloneTemplate(plan.template, targetDir, { noCache: plan.noCache });
+    done('copy', source);
+    start('customize');
     await customizeTemplate(targetDir, config, { kind: plan.kind });
+    done('customize');
   } catch (error) {
     await fs.rm(targetDir, { recursive: true, force: true });
     throw error;
   }
 
   if (config.git) {
-    hooks.onStep?.('git');
+    start('git');
     await initializeGit(targetDir, config);
+    done('git');
   }
 
   if (config.install) {
-    hooks.onStep?.('install');
+    start('install');
     try {
       await installDependencies(targetDir, config.packageManager);
     } catch (error) {
-      const reason = error instanceof Error ? error.message : String(error);
-      throw new InstallError(`${reason}\nThe project was created in ${targetDir}; run "${config.packageManager} install" there manually.`);
+      const reason = (error instanceof Error ? error.message : String(error)).replace(/^Failed to install dependencies: /, '');
+      throw new InstallError({
+        reason: `${reason}\nThe project was created in ${targetDir}.`,
+        fix: `cd ${config.name} && ${config.packageManager} install`,
+      });
     }
+    done('install');
   }
 }
 
 /**
  * Custom error for when a template doesn't exist
  */
-export class TemplateNotFoundError extends Error {
+export class TemplateNotFoundError extends CliError {
   public suggestions: string[];
 
   constructor(config: ProjectConfig) {
-    const lines = STACK_FIELDS.map(f => `   - ${FIELD_LABELS[f]}: ${config.stack?.[f] ?? '(not set)'}`);
-    super(`Template not found for your configuration:\n${lines.join('\n')}\n\nThis combination doesn't have a template yet. Run "create-fs-app list" to see all templates.`);
+    const suggestions = suggestTemplates(getOfficialTemplates(), config.stack ?? {}).map(t => t.key);
+    super(`No template for ${config.stack ? describeStack(config.stack) : 'this configuration'}`, {
+      reason: suggestions.length > 0 ? ['Closest:', ...suggestions.map(key => `  ${key}`)].join('\n') : undefined,
+      fix: 'create-fs-app list',
+    });
     this.name = 'TemplateNotFoundError';
-    this.suggestions = suggestTemplates(getOfficialTemplates(), config.stack ?? {})
-      .map(t => `${t.key} (${describeStack(t.stack)})`);
+    this.suggestions = suggestions;
   }
 }
 
@@ -168,5 +198,11 @@ export async function validateProjectDirectory(nameOrPath: string): Promise<void
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') return; // what we want
     throw error;
   }
-  throw new Error(`Directory "${path.basename(targetDir)}" already exists. Please choose a different name or remove the existing directory.`);
+  const name = path.basename(targetDir);
+  let n = 2;
+  while (existsSync(path.join(path.dirname(targetDir), `${name}-${n}`))) n++;
+  throw new CliError(`Directory "${name}" already exists`, {
+    reason: 'create-fs-app only writes into a new directory.',
+    fix: `create-fs-app ${name}-${n}`,
+  });
 }

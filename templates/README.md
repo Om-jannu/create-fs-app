@@ -45,7 +45,7 @@ Official templates are maintained by the create-fs-app team. The wizard and the 
 - A status page in the frontend that calls the backend's `/health` endpoint
 - A `users` CRUD API with request validation
 - Docker Compose for the database (PostgreSQL and MongoDB templates; the SQLite template needs no database server)
-- Root `engines.node` `>=20.12.0`
+- Root `engines.node` `>=20.19.0`
 
 CI scaffolds every official template with the CLI, installs it and builds it on Node 20, 22 and 24, also with `--auth jwt` for NestJS and Express backends (`packages/cli/scripts/e2e-templates.mjs`).
 
@@ -134,7 +134,15 @@ The CLI reads `templates/registry.json` from `https://raw.githubusercontent.com/
         "database": "postgresql",
         "orm": "drizzle"
       },
-      "supports": { "eslint": true, "prettier": true, "docker": true, "turbopack": true }
+      "supports": { "eslint": true, "prettier": true, "docker": true, "turbopack": true },
+      "node": ">=20.19.0",
+      "layers": {
+        "frontend": { "path": "apps/frontend", "name": "Next.js", "package": "next", "version": "16", "port": 3000, "notes": ["App Router", "Tailwind CSS 4"] },
+        "packages": { "path": "packages/*", "notes": ["eslint-config", "typescript-config"] },
+        "backend":  { "path": "apps/backend", "name": "Hono", "package": "hono", "version": "4", "port": 3001, "notes": ["REST", "Zod validation"] },
+        "orm":      { "path": "apps/backend/src/db", "name": "Drizzle", "package": "drizzle-orm", "version": "0.45", "notes": ["schema", "migrations"] },
+        "database": { "name": "PostgreSQL", "version": "16", "port": 5432 }
+      }
     }
   },
   "contributed": {
@@ -162,6 +170,10 @@ The CLI reads `templates/registry.json` from `https://raw.githubusercontent.com/
 | `stack` | The five values the CLI matches against `--monorepo`, `--frontend`, `--backend`, `--database`, `--orm`. The CLI never parses keys. |
 | `supports.docker` | `false` hides the Docker question and the `docker compose up -d` step |
 | `supports.eslint`, `supports.prettier`, `supports.turbopack` | Informational |
+| `node` | The template's root `package.json` `engines.node`, e.g. `>=20.19.0`. Required for official entries, optional for contributed ones |
+| `layers` | What the CLI shows for each part of the project (the layer log in create, dry-run and `info`). Keys: `frontend`, `backend`, `orm`, `database` (required inside `layers`) and `packages` (optional). Each layer may have `path` (folder in the template; `packages/*` style globs allowed), `name`, `package` (npm package that sets the version), `version` (major, `0.x` as `0.45`), `port` (integer) and `notes` (short facts). Required for official entries, optional for contributed ones; without it the CLI falls back to the stack labels |
+
+Do not put `docker compose` in `notes`: the CLI adds it to the database layer when the template supports Docker and Docker is on. Read every `layers` value from the template's files; the validator checks them.
 
 Stack values in use: `turborepo`; `next.js`, `react`, `vue`; `nest.js`, `express`, `hono`, `fastify`; `postgresql`, `mongodb`, `sqlite`; `prisma`, `mongoose`, `drizzle`. A new value becomes available in the CLI as soon as an official entry uses it.
 
@@ -170,6 +182,8 @@ Stack values in use: `turborepo`; `next.js`, `react`, `vue`; `nest.js`, `express
 - Every entry has `description`, `features`, `stack` (5 lowercase values) and `supports` (4 booleans)
 - UUIDs are v4 and unique across both sections
 - Official entries have no `contributor`, their folder exists, and no two official entries share a `stack`
+- Official entries have `node` and `layers`, and they match the template: `node` equals the root `engines.node`; every layer `path` exists (for a glob, the part before `*`); each layer's `version` equals the major of its `package` in `apps/frontend/package.json` (frontend) or `apps/backend/package.json` (backend, orm), dependencies or devDependencies; `frontend.port` equals `--port N` in the frontend `dev` script; `backend.port` equals `PORT=` in `apps/backend/.env.example`; when `docker-compose.yml` exists, its first image tag major equals `database.version` and its first host port equals `database.port`; with `supports.docker: false` there is no `docker-compose.yml`
+- `node` and `layers`, when present on any entry, have the shape above (only the five layer keys, string fields non-empty, `port` a positive integer)
 - Contributed entries have all three `contributor` fields and a key with a variant suffix that does not equal an official key
 
 ```bash

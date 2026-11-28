@@ -12,19 +12,20 @@ import { randomUUID } from 'crypto';
 import { Readable } from 'stream';
 import { pipeline } from 'stream/promises';
 import type { ReadableStream as WebReadableStream } from 'stream/web';
+import { CliError } from '../utils/cli-error.js';
 
 const DOWNLOAD_TIMEOUT = 60_000;
 
-/** A download failure with a message meant for the user. */
-export class DownloadError extends Error {
-  constructor(message: string) {
-    super(message);
+/** A download failure: `reason` says what went wrong, `fix` what to use instead. */
+export class DownloadError extends CliError {
+  constructor(reason: string, fix = '--local-templates <dir>') {
+    super('Could not download the template', { reason, fix });
     this.name = 'DownloadError';
   }
 }
 
 function networkError(reason: string): DownloadError {
-  return new DownloadError(`Could not download templates from GitHub (${reason}). Check your connection, or use --local-templates <dir>.`);
+  return new DownloadError(`GitHub could not be reached (${reason}). Check your connection.`);
 }
 
 export interface DownloadSource {
@@ -84,7 +85,7 @@ export async function downloadTemplate(source: DownloadSource, destDir: string):
   }
 
   if (res.status === 404) {
-    throw new DownloadError(`Template source not found: ${label} (HTTP 404). If the registry or branch was changed recently, it may not be pushed yet.`);
+    throw new DownloadError(`Template source not found: ${label} (HTTP 404).\nIf the registry or branch was changed recently, it may not be pushed yet.`);
   }
   if (!res.ok || !res.body) {
     throw networkError(`HTTP ${res.status}`);
@@ -122,7 +123,7 @@ export async function downloadTemplate(source: DownloadSource, destDir: string):
     if ((await countEntries(tmpDir)) === 0) {
       throw new DownloadError(subfolder
         ? `Folder "${subfolder}" not found in ${label}.`
-        : `Repository ${label} is empty.`);
+        : `Repository ${label} is empty.`, 'create-fs-app list');
     }
 
     await fs.rename(tmpDir, destDir);

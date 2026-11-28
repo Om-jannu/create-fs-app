@@ -36,6 +36,24 @@ export const ContributorSchema = z.object({
   repoUrl: z.string().min(1),
 });
 
+/** One row of the layer log: where a layer lives and what it runs. */
+export const LayerSchema = z.object({
+  path:    z.string().min(1).optional(),
+  name:    z.string().min(1).optional(),
+  package: z.string().min(1).optional(),
+  version: z.string().min(1).optional(),
+  port:    z.number().int().positive().optional(),
+  notes:   z.array(z.string().min(1)).optional(),
+});
+
+export const LayersSchema = z.object({
+  frontend: LayerSchema,
+  packages: LayerSchema.optional(),
+  backend:  LayerSchema,
+  orm:      LayerSchema,
+  database: LayerSchema,
+});
+
 export const RegistryEntrySchema = z.object({
   id:          z.string().optional(),
   description: z.string().min(1),
@@ -43,6 +61,10 @@ export const RegistryEntrySchema = z.object({
   stack:       StackSchema,
   supports:    SupportsSchema,
   subfolder:   z.string().min(1).optional(),
+  /** The template's root package.json engines.node (required for official entries by validate-registry). */
+  node:        z.string().min(1).optional(),
+  /** Layer data for the layer log (required for official entries by validate-registry). */
+  layers:      LayersSchema.optional(),
 });
 
 export const ContributedEntrySchema = RegistryEntrySchema.extend({
@@ -61,6 +83,8 @@ export const RegistrySchema = z.object({
 export type Registry = z.infer<typeof RegistrySchema>;
 export type TemplateSupports = z.infer<typeof SupportsSchema>;
 export type ContributorMetadata = z.infer<typeof ContributorSchema>;
+export type TemplateLayer = z.infer<typeof LayerSchema>;
+export type TemplateLayers = z.infer<typeof LayersSchema>;
 
 /** Registry bundled with the CLI (synced from templates/registry.json at build time). */
 // Read as a file: a JSON module import prints an ExperimentalWarning on Node < 20.19.
@@ -89,6 +113,10 @@ export interface TemplateMetadata {
   supports: TemplateSupports;
   /** Undefined for custom (--template-url) templates. */
   stack?: Stack;
+  /** Node.js range from the template's engines.node. */
+  node?: string;
+  /** Layer data from the registry; absent for custom and some contributed templates. */
+  layers?: TemplateLayers;
 }
 
 /** A template from the registry: always has a key and a stack. */
@@ -134,6 +162,8 @@ export function toTemplates(
       features:    entry.features,
       supports:    entry.supports,
       stack:       entry.stack,
+      node:        entry.node,
+      layers:      entry.layers,
     };
     if (options.localDir) {
       return { ...base, localPath: path.join(options.localDir, relative) };

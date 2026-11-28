@@ -20,6 +20,10 @@
  *   ✓ All entries: description (non-empty string), features (non-empty array), supports (4 booleans)
  *   ✓ All entries: stack with monorepo, frontend, backend, database, orm as non-empty lowercase strings
  *   ✓ All UUIDs: valid v4 format
+ *   ✓ node (when present): non-empty string
+ *   ✓ layers (when present): plain object with keys frontend, packages, backend, orm, database only;
+ *     frontend, backend, orm, database required; each layer only path/name/package/version
+ *     (non-empty strings), port (positive integer), notes (array of non-empty strings)
  *   ✓ No duplicate UUIDs across BOTH sections
  *
  * Checks — official section only:
@@ -27,6 +31,17 @@
  *   ✓ Template directory exists (error)
  *   ✓ At most one official entry per 5-segment base key
  *   ✓ At most one official entry per stack
+ *   ✓ node and layers are present
+ *   ✓ node equals engines.node in the template's root package.json
+ *   ✓ Every layer path exists (glob paths such as packages/*: the part before "*" exists)
+ *   ✓ Layers with package + version: the dependency's major in apps/frontend/package.json
+ *     (frontend) or apps/backend/package.json (backend, orm), dependencies or devDependencies,
+ *     equals version (for 0.x versions major.minor, e.g. "0.45")
+ *   ✓ layers.frontend.port equals --port N in the frontend dev script
+ *   ✓ layers.backend.port equals PORT= in apps/backend/.env.example
+ *   ✓ docker-compose.yml (when present): first image tag major equals layers.database.version,
+ *     host side of the first ports mapping equals layers.database.port
+ *   ✓ supports.docker false → no docker-compose.yml
  *
  * Checks — contributed section only:
  *   ✓ contributor.github, contributor.url, contributor.repoUrl all present and non-empty
@@ -58,6 +73,25 @@ const c = {
 const col = (color, text) => `${color}${text}${c.reset}`;
 
 const SUPPORTS_FIELDS = ['eslint', 'prettier', 'docker', 'turbopack'];
+const LAYER_KEYS = ['frontend', 'packages', 'backend', 'orm', 'database'];
+const REQUIRED_LAYERS = ['frontend', 'backend', 'orm', 'database'];
+const LAYER_STRING_FIELDS = ['path', 'name', 'package', 'version'];
+const LAYER_FIELDS = [...LAYER_STRING_FIELDS, 'port', 'notes'];
+/** package.json that declares each layer's package. */
+const LAYER_PACKAGE_JSON = { frontend: 'apps/frontend/package.json', backend: 'apps/backend/package.json', orm: 'apps/backend/package.json' };
+const isPlainObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+/** "^0.45.4" → "0.45", "^11.0.0" → "11", ">=20" → "20"; undefined when no number. */
+function majorOf(spec) {
+  const m = String(spec).replace(/^[\s^~>=<v]+/, '').match(/^(\d+)(?:\.(\d+))?/);
+  if (!m) return undefined;
+  return m[1] === '0' && m[2] !== undefined ? `0.${m[2]}` : m[1];
+}
+async function readText(file) {
+  try { return await fs.readFile(file, 'utf-8'); } catch { return undefined; }
+}
+async function exists(file) {
+  try { await fs.access(file); return true; } catch { return false; }
+}
 
 function parseArgs(argv) {
   const args = { file: path.join(TEMPLATES_ROOT, 'registry.json') };
@@ -211,6 +245,44 @@ async function main() {
       fail(`${ctx}: supports must be a plain object`);
     }
 
+    // node / layers shape (optional for contributed; required for official, see checkLayerFiles)
+    if ('node' in entry && (typeof entry.node !== 'string' || !entry.node.trim())) {
+      fail(`${ctx}: node must be a non-empty string`);
+    }
+    if ('layers' in entry) {
+      if (!isPlainObject(entry.layers)) {
+        fail(`${ctx}: layers must be a plain object`);
+      } else {
+        for (const name of Object.keys(entry.layers)) {
+          if (!LAYER_KEYS.includes(name)) fail(`${ctx}: layers.${name} is not a known layer (${LAYER_KEYS.join(', ')})`);
+        }
+        for (const name of REQUIRED_LAYERS) {
+          if (!(name in entry.layers)) fail(`${ctx}: layers.${name} is required`);
+        }
+        for (const [name, layer] of Object.entries(entry.layers)) {
+          if (!LAYER_KEYS.includes(name)) continue;
+          const lctx = `${ctx}: layers.${name}`;
+          if (!isPlainObject(layer)) { fail(`${lctx} must be a plain object`); continue; }
+          for (const field of Object.keys(layer)) {
+            if (!LAYER_FIELDS.includes(field)) fail(`${lctx}.${field} is not a known field (${LAYER_FIELDS.join(', ')})`);
+          }
+          for (const field of LAYER_STRING_FIELDS) {
+            if (field in layer && (typeof layer[field] !== 'string' || !layer[field].trim())) {
+              fail(`${lctx}.${field} must be a non-empty string`);
+            }
+          }
+          if ('port' in layer && !(Number.isInteger(layer.port) && layer.port > 0)) {
+            fail(`${lctx}.port must be a positive integer`);
+          }
+          if ('notes' in layer) {
+            if (!Array.isArray(layer.notes)) fail(`${lctx}.notes must be an array`);
+            else layer.notes.forEach((n, i) => {
+              if (typeof n !== 'string' || !n.trim()) fail(`${lctx}.notes[${i}] must be a non-empty string`);
+            });
+          }
+        }
+      }
+    }
     // Template directory existence (error for official, warning for contributed)
     const sub = entry.subfolder ?? `templates/${key}`;
     const templateDir = path.resolve(TEMPLATES_ROOT, sub);
@@ -219,6 +291,79 @@ async function main() {
     } catch {
       if (section === 'official') fail(`${ctx}: template directory not found at "${sub}"`);
       else warn(`${ctx}: template directory not found at "${sub}"`);
+    }
+  }
+
+  // ── Helper: official node/layers against the template's files ────────────
+  async function checkLayerFiles(key, entry) {
+    const ctx = `[official] "${key}"`;
+    if (!('node' in entry)) fail(`${ctx}: missing required field "node" (official entries)`);
+    if (!('layers' in entry)) fail(`${ctx}: missing required field "layers" (official entries)`);
+    const dir = path.resolve(TEMPLATES_ROOT, entry.subfolder ?? `templates/${key}`);
+    if (!(await exists(dir))) return; // already reported by validateEntry
+    const readJson = async (rel) => {
+      const text = await readText(path.join(dir, rel));
+      if (text === undefined) return undefined;
+      try { return JSON.parse(text); } catch { fail(`${ctx}: ${rel} is not valid JSON`); return undefined; }
+    };
+
+    const rootPkg = await readJson('package.json');
+    if (typeof entry.node === 'string' && entry.node !== rootPkg?.engines?.node) {
+      fail(`${ctx}: node "${entry.node}" does not match engines.node "${rootPkg?.engines?.node}" in package.json`);
+    }
+
+    const composeRel = 'docker-compose.yml';
+    const compose = await readText(path.join(dir, composeRel));
+    if (entry.supports?.docker === false && compose !== undefined) {
+      fail(`${ctx}: supports.docker is false but ${composeRel} exists`);
+    }
+
+    const layers = isPlainObject(entry.layers) ? entry.layers : {};
+    for (const [name, layer] of Object.entries(layers)) {
+      if (!LAYER_KEYS.includes(name) || !isPlainObject(layer)) continue;
+      const lctx = `${ctx}: layers.${name}`;
+      if (typeof layer.path === 'string' && layer.path.trim()) {
+        const star = layer.path.indexOf('*');
+        const checked = star === -1 ? layer.path : layer.path.slice(0, star);
+        if (!(await exists(path.join(dir, checked)))) fail(`${lctx}.path "${layer.path}" does not exist in the template`);
+      }
+      const pkgRel = LAYER_PACKAGE_JSON[name];
+      if (pkgRel && typeof layer.package === 'string' && typeof layer.version === 'string') {
+        const pkg = await readJson(pkgRel);
+        const spec = pkg?.dependencies?.[layer.package] ?? pkg?.devDependencies?.[layer.package];
+        if (spec === undefined) {
+          fail(`${lctx}.package "${layer.package}" is not a dependency in ${pkgRel}`);
+        } else if (majorOf(spec) !== layer.version) {
+          fail(`${lctx}.version "${layer.version}" does not match ${layer.package} "${spec}" in ${pkgRel} (expected "${majorOf(spec)}")`);
+        }
+      }
+    }
+
+    if (isPlainObject(layers.frontend) && 'port' in layers.frontend) {
+      const rel = 'apps/frontend/package.json';
+      const dev = (await readJson(rel))?.scripts?.dev ?? '';
+      const port = Number(dev.match(/--port[\s=]+(\d+)/)?.[1]);
+      if (layers.frontend.port !== port) {
+        fail(`${ctx}: layers.frontend.port ${layers.frontend.port} does not match --port in ${rel} scripts.dev ("${dev}")`);
+      }
+    }
+    if (isPlainObject(layers.backend) && 'port' in layers.backend) {
+      const rel = 'apps/backend/.env.example';
+      const port = Number((await readText(path.join(dir, rel)))?.match(/^\s*PORT\s*=\s*(\d+)/m)?.[1]);
+      if (layers.backend.port !== port) {
+        fail(`${ctx}: layers.backend.port ${layers.backend.port} does not match PORT= in ${rel} (${Number.isNaN(port) ? 'not found' : port})`);
+      }
+    }
+    if (compose !== undefined && isPlainObject(layers.database)) {
+      const tag = compose.match(/^\s*image:\s*["']?[^\s"':]+:([^\s"']+)/m)?.[1];
+      const tagMajor = tag === undefined ? undefined : majorOf(tag);
+      if (layers.database.version !== tagMajor) {
+        fail(`${ctx}: layers.database.version "${layers.database.version}" does not match the image tag "${tag}" in ${composeRel} (expected "${tagMajor}")`);
+      }
+      const hostPort = Number(compose.match(/^\s*ports:\s*\n\s*-\s*["']?(?:[\d.]+:)?(\d+):\d+/m)?.[1]);
+      if (layers.database.port !== hostPort) {
+        fail(`${ctx}: layers.database.port ${layers.database.port} does not match the host port in ${composeRel} (${Number.isNaN(hostPort) ? 'not found' : hostPort})`);
+      }
     }
   }
 
@@ -259,6 +404,7 @@ async function main() {
         officialByStack.set(stackId, key);
       }
     }
+    await checkLayerFiles(key, entry);
     if (errors === errorsBefore) {
       ok(`${key}  ${col(c.dim, STACK_FIELDS.map((f) => entry.stack[f]).join(' · '))}`);
     }

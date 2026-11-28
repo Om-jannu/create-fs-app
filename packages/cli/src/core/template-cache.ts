@@ -11,6 +11,7 @@ import path from 'path';
 import os from 'os';
 import { randomUUID } from 'crypto';
 import { Logger } from '../utils/logger.js';
+import { CliError } from '../utils/cli-error.js';
 import { TemplateMetadata } from './template-registry.js';
 import { downloadTemplate } from './download.js';
 
@@ -128,22 +129,26 @@ export async function cacheTemplate(template: TemplateMetadata): Promise<string>
  * Path of an up-to-date copy of `template`: the fresh cache, a new download,
  * or (when the download fails) the stale cache with a warning.
  */
-export async function getTemplateFromCache(template: TemplateMetadata): Promise<string> {
+export async function getTemplateFromCache(
+  template: TemplateMetadata,
+): Promise<{ path: string; from: 'cache' | 'download' | 'stale-cache' }> {
   const entry = await getCacheEntry(template);
   if (entry?.fresh) {
     Logger.verbose(`Using cached template (${entry.key})`);
     await touch(entry.key);
-    return entry.path;
+    return { path: entry.path, from: 'cache' };
   }
 
   try {
-    return await cacheTemplate(template);
+    return { path: await cacheTemplate(template), from: 'download' };
   } catch (error) {
     if (!entry) throw error;
-    const reason = error instanceof Error ? error.message : String(error);
+    const reason = error instanceof CliError && error.reason
+      ? error.reason
+      : error instanceof Error ? error.message : String(error);
     Logger.warn(`Could not refresh the template (${reason}). Using the cached copy from ${entry.cachedAt.toLocaleString()}.`);
     await touch(entry.key);
-    return entry.path;
+    return { path: entry.path, from: 'stale-cache' };
   }
 }
 

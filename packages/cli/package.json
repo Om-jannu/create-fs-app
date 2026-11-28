@@ -21,8 +21,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e-templates": "node scripts/e2e-templates.mjs",
+    "test:e2e-docker": "node scripts/e2e-docker.mjs",
     "sync-registry": "node scripts/sync-registry.mjs",
-    "postbuild": "chmod +x dist/index.js",
+    "postbuild": "node -e \"require('fs').chmodSync('dist/index.js', 0o755)\"",
     "prepublishOnly": "npm run build",
     "size": "npm pack --dry-run 2>&1 | grep -E 'package size|Tarball Contents'",
     "size:full": "npm pack --dry-run",
@@ -72,6 +73,6 @@
     "vitest": "^4.0.0"
   },
   "engines": {
-    "node": ">=20.12.0"
+    "node": ">=20.19.0"
   }
 }

@@ -8,7 +8,7 @@
   [![npm version](https://img.shields.io/npm/v/create-fs-app.svg)](https://www.npmjs.com/package/create-fs-app)
   [![npm downloads](https://img.shields.io/npm/dm/create-fs-app.svg)](https://www.npmjs.com/package/create-fs-app)
   [![License: ISC](https://img.shields.io/npm/l/create-fs-app.svg)](https://opensource.org/licenses/ISC)
-  [![Node.js ≥20.12](https://img.shields.io/badge/node-%3E%3D20.12-brightgreen)](https://nodejs.org)
+  [![Node.js ≥20.19](https://img.shields.io/badge/node-%3E%3D20.19-brightgreen)](https://nodejs.org)
 </div>
 
 ---
@@ -70,13 +70,24 @@ When you run the CLI in a terminal and a required value is missing (the project 
 | Database | PostgreSQL, MongoDB, SQLite |
 | ORM / ODM | Prisma, Mongoose, Drizzle |
 | Package manager | npm, pnpm, yarn (default: the one you ran the CLI with) |
-| Extras | ESLint, Prettier, Docker (only if the template has Docker files), GitHub Actions CI, initialize git |
+| Extras | ESLint, Prettier, Docker (database compose file and app Dockerfiles, only if the template has Docker files), GitHub Actions CI, initialize git |
 | Auth | None or JWT (only for NestJS and Express) |
 | Install dependencies | yes / no (default: no) |
 
 Every list only shows values that have an official template with your earlier answers. For example, Vue only offers Express, MongoDB only offers Mongoose, and SQLite only offers Drizzle. When only one value is left, the wizard picks it for you and says so.
 
-The wizard ends with a summary of all answers. From there you can create the project, change any answer (later stack answers that no longer fit are asked again), or cancel. Ctrl+C prints `Cancelled` and exits without writing anything.
+Each choice has a short hint next to it. Stack hints come from the template registry (for example `v16 · App Router` for Next.js, or `libSQL · no Docker` for SQLite); the package manager you ran the CLI with is marked `detected`.
+
+The wizard ends with a **Review** step: the layer log of the project (each app and package, its framework version and port) plus your extras, auth and install choice. Then pick **Create project**, **Change an answer** (choose the answer to change; later stack answers that no longer fit are asked again) or **Cancel**. Ctrl+C prints `Cancelled` and exits without writing anything.
+
+```
+  demo  Turborepo · npm · node ≥20.19
+  ├─ apps/frontend        Next.js 16     :3000  App Router · Tailwind CSS 4
+  ├─ packages/*           eslint-config · typescript-config
+  ├─ apps/backend         NestJS 11      :3001  REST · Swagger /api
+  ├─ apps/backend/prisma  Prisma 7              schema · migrations
+  └─ database             PostgreSQL 16  :5432  docker compose
+```
 
 After you confirm, the CLI:
 1. Copies the matching official template (from GitHub, the 24-hour cache, or `--local-templates`)
@@ -85,7 +96,7 @@ After you confirm, the CLI:
 4. Initializes a git repository, unless you passed `--no-git`
 5. Installs dependencies, only if you chose to (or passed `--install`)
 
-It then prints the next steps: `cd`, install, copy the `.env.example` files, `docker compose up -d` if the template uses Docker, and `<pm> run dev`.
+Each step prints one line with its time when it finishes, for example `✓ Template copied from local templates  0.1s` or `✓ Dependencies installed (npm)  41.0s` (in a terminal, a spinner runs while the step works). At the end the CLI prints `✓ <name> is ready` with the total time, the layer log, and the next steps in order: `cd`, install (unless it already ran), copy the `.env.example` files, for `--auth jwt` how to set `JWT_SECRET` and create the password hash, `docker compose up -d` if the project has a `docker-compose.yml`, and `<pm> run dev`.
 
 ---
 
@@ -125,19 +136,23 @@ You do not need to pass a field that has only one possible value: `--frontend vu
 
 - **In a terminal:** the wizard asks for the missing values.
 - **With `--yes`:** missing values get defaults (Next.js, NestJS, PostgreSQL, Prisma when available, otherwise the first value that fits).
-- **Without a terminal (CI, scripts, piped input) and without `--yes`:** the CLI exits with code 1 and lists the missing flags and their values:
+- **Without a terminal (CI, scripts, piped input) and without `--yes`:** the CLI exits with code 1, lists the missing flags and their values, and suggests the `--yes` defaults:
 
   ```
-  Error: Missing required options: --backend, --database, --orm. Pass them, add --yes for defaults, or run in an interactive terminal.
-    --backend   nest.js, express, hono, fastify
-    --database  postgresql, mongodb, sqlite
-    --orm       prisma, mongoose, drizzle
+  ✗ Missing required options: --backend, --database, --orm
+    No terminal to ask in.
+      --backend   nest.js, express, hono, fastify
+      --database  postgresql, mongodb, sqlite
+      --orm       prisma, mongoose, drizzle
+    Try: --backend nest.js --database postgresql --orm prisma
   ```
 
 - **A value without a template** exits with code 1 and names the values that fit:
 
   ```
-  Error: --backend nest.js is not available with --frontend vue. Available: express
+  ✗ No template for Vue + NestJS
+    Vue works with: express
+    Try: --backend express
   ```
 
 The CLI never prompts when stdin or stdout is not a terminal, or when the `CI` environment variable is set.
@@ -163,12 +178,12 @@ Official templates live in [`templates/`](./templates) of this repository and ar
 | `turborepo-react-express-mongodb-mongoose` | React 19 (Vite) + Express 4 + MongoDB 7 + Mongoose 8 |
 | `turborepo-vue-express-postgresql-prisma` | Vue 3 (Vite) + Express 4 + PostgreSQL 16 + Prisma 7 |
 
-PostgreSQL and MongoDB templates include a `docker-compose.yml` for the database. The SQLite template stores data in `apps/backend/dev.db` and applies its migrations on startup, so `npm run dev` works right away.
+PostgreSQL and MongoDB templates include a `docker-compose.yml` for the database and a Dockerfile for each app (`apps/frontend`, `apps/backend`) that builds from the project root after you install dependencies (the image installs from your npm, pnpm or yarn lockfile). The SQLite template stores data in `apps/backend/dev.db` and applies its migrations on startup, so `npm run dev` works right away.
 
 ```bash
 npx create-fs-app@latest list          # all official templates
 npx create-fs-app@latest list prisma   # keyword search
-npx create-fs-app@latest info turborepo-nextjs-hono-postgresql-drizzle   # details and the exact flags
+npx create-fs-app@latest info nextjs-hono-postgresql-drizzle   # details and the exact flags
 ```
 
 ---
@@ -257,11 +272,25 @@ Behavior
   -h, --help                  Show help
 ```
 
-`--dry-run` resolves the template exactly like a real run and prints the target directory, the template and where it comes from, every customization, and whether git init and install would run. It creates no files and does not touch the cache.
+`--dry-run` resolves the template exactly like a real run and prints the template, the layer log, a "Would create" list (the root files and each `apps/*` and `packages/*` folder with its file count, after the files your options remove or add; for a template that would be downloaded, the layer folders and the download URL), every customization, and whether git init and install would run. The last line is `Nothing was written.` It creates no files and does not touch the cache.
 
 `--styling`, `--api-style` and `--turbopack` from 2.x are still accepted but ignored with a warning: all templates use Tailwind CSS and REST, and Next.js 16 already uses Turbopack.
 
-On errors the CLI prints `Error: <message>` and exits with code 1 (set `DEBUG=1` for the stack trace). If scaffolding fails, the CLI removes the folder it created, so you can simply retry.
+When one of its checks fails (an unavailable option, an invalid name, a missing template, a failed download), the CLI prints what failed, why, and what to try, and exits with code 1 (set `DEBUG=1` for the stack trace):
+
+```
+✗ --auth jwt is not available for hono
+  JWT auth works with: nest.js, express
+  Try: --auth none
+```
+
+Option parse errors, such as an unknown option or a missing option value, print commander's one-line `error: ...` message and also exit 1.
+
+If scaffolding fails, the CLI removes the folder it created, so you can simply retry.
+
+### Output and colours
+
+Colours and symbols are only for terminals. `NO_COLOR`, output that is not a terminal (pipes, files) and `CI` give plain text with no ANSI codes; `TERM=dumb` does too. Terminals that report 24-bit colour (`COLORTERM=truecolor`, Windows Terminal) get the full palette, others 16 colours. Legacy Windows consoles get ASCII symbols (`|-`, `+`, `x`) instead of `├─`, `✓`, `✗`.
 
 ---
 
@@ -303,6 +332,8 @@ Presets are stored in `~/.create-fs-app/presets/presets.json`. Presets saved wit
 
 ### `list [search]` (alias `ls`)
 
+Lists official templates grouped by frontend, one line each with the backend, the database and ORM, and notes (`no Docker`, `JWT available`). Contributed templates follow with their author and `--template <uuid>`. The footer shows an `info` command and example create commands.
+
 ```bash
 npx create-fs-app@latest list                  # official templates
 npx create-fs-app@latest list --contributed    # community templates
@@ -312,7 +343,7 @@ npx create-fs-app@latest list drizzle          # keyword search
 
 ### `info <template>`
 
-Shows the details of a template (by key, part of a key, or UUID) and, for official templates, the exact flags that select it.
+Shows the details of a template (by key, part of a key, or UUID): its description, the layer log, its features and, for official templates, the exact flags that select it.
 
 ```bash
 npx create-fs-app@latest info turborepo-nextjs-nestjs-postgresql-prisma
@@ -332,7 +363,7 @@ npx create-fs-app@latest preset delete <name>
 npx create-fs-app@latest health
 ```
 
-Required: **Node.js ≥ 20.12** and **npm**. Optional: **git** (only needed for `git init`), **Docker** (binary and daemon), **pnpm**, **yarn**. Exits with code 1 only when a required tool is missing.
+Required: **Node.js ≥ 20.19** and **npm**. Optional: **git** (only needed for `git init`), **Docker** (binary and daemon), **pnpm**, **yarn**. Exits with code 1 only when a required tool is missing.
 
 ### `cache <subcommand>`
 
@@ -384,10 +415,10 @@ create-fs-app my-app \
 
 | Tool | Version |
 |------|---------|
-| Node.js | **20.12.0** or newer |
+| Node.js | **20.19.0** or newer |
 | npm, pnpm or yarn | npm comes with Node.js |
 | git | optional, only for `git init` in the new project |
-| Docker | optional, runs the database of the generated project |
+| Docker | optional, runs the database of the generated project and builds its app images |
 
 ---
 

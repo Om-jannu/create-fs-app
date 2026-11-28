@@ -10,7 +10,7 @@ import { Logger } from '../utils/logger.js';
 import { run } from '../utils/exec.js';
 import { downloadTemplate } from './download.js';
 import { getTemplateFromCache } from './template-cache.js';
-import { describeJwtAuth, generateJwtAuth, supportsAuth } from './auth/jwt.js';
+import { describeJwtAuth, generateJwtAuth, jwtFiles, supportsAuth } from './auth/jwt.js';
 
 /**
  * official    — from the official registry section
@@ -28,15 +28,19 @@ export interface CloneOptions {
   noCache?: boolean;
 }
 
+/** Where cloneTemplate got the files from. */
+export type CloneSource = 'local' | 'cache' | 'download' | 'stale-cache';
+
 /**
  * Copy a template into `targetDir` (which must not exist):
  * local path → copy; otherwise cache (24 h) → tarball download.
+ * Returns the source actually used.
  */
 export async function cloneTemplate(
   template: TemplateMetadata,
   targetDir: string,
   options: CloneOptions = {},
-): Promise<void> {
+): Promise<CloneSource> {
   const { url, localPath } = template;
 
   if (localPath) {
@@ -47,7 +51,7 @@ export async function cloneTemplate(
       throw new Error(`Local template not found at: ${localPath}`);
     }
     await fs.cp(localPath, targetDir, { recursive: true });
-    return;
+    return 'local';
   }
 
   if (!url) {
@@ -57,11 +61,12 @@ export async function cloneTemplate(
   if (options.noCache) {
     Logger.verbose('Cache skipped, downloading a fresh copy...');
     await downloadTemplate({ repoUrl: url, ref: template.branch ?? 'HEAD', subfolder: template.subfolder }, targetDir);
-    return;
+    return 'download';
   }
 
-  const cachedPath = await getTemplateFromCache(template);
-  await fs.cp(cachedPath, targetDir, { recursive: true });
+  const cached = await getTemplateFromCache(template);
+  await fs.cp(cached.path, targetDir, { recursive: true });
+  return cached.from;
 }
 
 // ── Customization ─────────────────────────────────────────────────────────────
@@ -185,6 +190,28 @@ export function describeCustomizations(config: ProjectConfig, kind: TemplateKind
   }
 
   return actions;
+}
+
+/**
+ * Files customizeTemplate adds and removes (project-relative POSIX paths), for
+ * --dry-run. Removed paths are candidates: a template may not have them all.
+ */
+export function plannedFileChanges(config: ProjectConfig, kind: TemplateKind): { added: string[]; removed: string[] } {
+  const custom = kind === 'custom';
+  const added: string[] = [];
+  const removed: string[] = [];
+
+  if (config.packageManager === 'pnpm') added.push('pnpm-workspace.yaml');
+  if (config.ci) added.push('.github/workflows/ci.yml');
+
+  if (!custom) {
+    if (!config.docker) removed.push(...DOCKER_FILES);
+    if (!config.eslint) removed.push(...ESLINT_FILES);
+    if (!config.prettier) removed.push(...PRETTIER_FILES);
+    const backend = config.stack?.backend;
+    if (config.auth === 'jwt' && supportsAuth(backend)) added.push(...jwtFiles(backend));
+  }
+  return { added, removed };
 }
 
 /**
@@ -556,9 +583,7 @@ export async function installDependencies(
   packageManager: string
 ): Promise<void> {
   try {
-    console.log(`Installing dependencies with ${packageManager}...`);
     await run(packageManager, ['install'], { cwd: targetDir, stdio: 'inherit' });
-    console.log('✓ Dependencies installed');
   } catch (error) {
     throw new Error(`Failed to install dependencies: ${error instanceof Error ? error.message : 'Unknown error'}`);
   }

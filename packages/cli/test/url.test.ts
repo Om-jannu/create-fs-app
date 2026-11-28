@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseTemplateUrl } from '../src/utils/validation.js';
+import { parseTemplateUrl, suggestProjectName } from '../src/utils/validation.js';
 
 describe('parseTemplateUrl', () => {
   it('root form uses the default branch (HEAD)', () => {
@@ -43,5 +43,17 @@ describe('parseTemplateUrl', () => {
     ]) {
       expect(parseTemplateUrl(url).valid, url).toBe(false);
     }
+  });
+});
+
+describe('suggestProjectName', () => {
+  it('collapses runs of hyphens and trims them at the ends', () => {
+    expect(suggestProjectName('My App!')).toBe('my-app');
+    expect(suggestProjectName('My  App')).toBe('my-app');
+    expect(suggestProjectName('--My--App--')).toBe('my-app');
+    expect(suggestProjectName('_my.app')).toBe('my-app');
+  });
+  it('falls back to my-app when nothing valid is left', () => {
+    expect(suggestProjectName('!!!')).toBe('my-app');
   });
 });

@@ -17,7 +17,7 @@ Full-stack monorepo: React (Vite) · NestJS · MongoDB · Mongoose · Turborepo.
 
 ### Prerequisites
 
-- Node.js 20.12+
+- Node.js 20.19+
 - Docker with Docker Compose (for the database)
 
 ### 1. Install
@@ -53,6 +53,22 @@ npm run dev
 | Health   | http://localhost:3001/health |
 
 The backend exposes `GET /health` and a `/users` CRUD resource (`GET`, `POST`, `GET /:id`, `PATCH /:id`, `DELETE /:id`).
+
+## Docker images
+
+`docker-compose.yml` runs only the database. The frontend and backend each have a Dockerfile that builds from the project root. Run your package manager's install first (`npm install`, `pnpm install` or `yarn install`): the images install from the lockfile it writes.
+
+```bash
+docker build -f apps/backend/Dockerfile -t {{PROJECT_NAME}}-backend .
+docker build -f apps/frontend/Dockerfile -t {{PROJECT_NAME}}-frontend .
+```
+
+```bash
+docker run -p 3001:3001 --env-file apps/backend/.env -e MONGODB_URI="mongodb://mongo:mongo@host.docker.internal:27017/{{PROJECT_NAME}}?authSource=admin" {{PROJECT_NAME}}-backend
+docker run -p 3000:80 {{PROJECT_NAME}}-frontend
+```
+
+Inside a container `localhost` is the container itself, so the backend reaches the MongoDB started by `docker compose up` on your machine through `host.docker.internal` (on Linux, add `--add-host=host.docker.internal:host-gateway` to `docker run`). `.dockerignore` keeps `.env` files out of the images. The backend reads its settings at run time from `apps/backend/.env` (copy it from `.env.example` first; with `--auth jwt` it holds `JWT_SECRET`, without which the backend exits), and `-e` replaces the database URL from that file because `-e` takes precedence over `--env-file`. Docker reads `--env-file` values literally, so leave other values in it unquoted. `VITE_API_URL` is read when the frontend image is built, so the frontend calls the default `http://localhost:3001`.
 
 ## Scripts
 

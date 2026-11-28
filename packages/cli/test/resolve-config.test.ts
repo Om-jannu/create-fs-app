@@ -1,11 +1,12 @@
 import fs from 'fs';
 import path from 'path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resolveCreate, resolveStack, type ResolveContext } from '../src/cli/resolve-config.js';
 import { getOfficialTemplates } from '../src/core/template-registry.js';
 import { scaffoldProject, type ScaffoldPlan } from '../src/core/scaffold.js';
+import { savePreset } from '../src/core/presets.js';
 import { ProjectConfigSchema } from '../src/types/index.js';
-import { makeTempDir, TEMPLATES_DIR } from './helpers.js';
+import { makeTempDir, TEMPLATES_DIR, useTempHome } from './helpers.js';
 
 const NON_INTERACTIVE: ResolveContext = { interactive: false, gitGiven: false, installGiven: false };
 
@@ -35,12 +36,20 @@ describe('resolveCreate with a preset and flags', () => {
 
   it('still rejects an explicit flag that does not fit', async () => {
     await expect(resolveCreate('app', { preset: 'saas-starter', frontend: 'vue', backend: 'nest.js', dryRun: true }, NON_INTERACTIVE))
-      .rejects.toThrow('--backend nest.js is not available with --monorepo turborepo (from the preset) --frontend vue. Available: express');
+      .rejects.toMatchObject({
+        message: 'No template for Vue + NestJS',
+        reason: 'Vue works with: express',
+        fix: '--backend express',
+      });
   });
 
   it('names preset values in the error for an explicit flag', async () => {
     await expect(resolveCreate('app', { preset: 'ecommerce', orm: 'prisma', dryRun: true }, NON_INTERACTIVE))
-      .rejects.toThrow('--database mongodb (from the preset). Available: mongoose');
+      .rejects.toMatchObject({
+        message: 'No template for React + Express + MongoDB + Prisma',
+        reason: 'React + Express + MongoDB (from the preset) works with: mongoose',
+        fix: '--orm mongoose',
+      });
   });
 
   it('seeds the wizard with the merged stack when the name is missing', async () => {
@@ -49,6 +58,50 @@ describe('resolveCreate with a preset and flags', () => {
     expect(resolved.wizard?.stack).toEqual({
       monorepo: 'turborepo', frontend: 'react', backend: 'express', database: 'postgresql', orm: 'prisma',
     });
+  });
+});
+
+describe('resolveCreate with preset auth', () => {
+  let restoreHome: () => void;
+
+  beforeEach(async () => {
+    restoreHome = useTempHome().restore;
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    await savePreset('mine', ProjectConfigSchema.parse({
+      name: 'preset',
+      stack: { monorepo: 'turborepo', frontend: 'next.js', backend: 'nest.js', database: 'postgresql', orm: 'prisma' },
+      auth: 'jwt',
+    }));
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    restoreHome();
+  });
+
+  it('drops the preset JWT auth with a warning when the backend does not support it', async () => {
+    const stderr = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const resolved = await resolveCreate('app', { preset: 'mine', backend: 'hono', dryRun: true }, NON_INTERACTIVE);
+    expect(resolved.config?.auth).toBe('none');
+    expect(resolved.config?.stack?.backend).toBe('hono');
+    const output = stderr.mock.calls.flat().join('\n');
+    expect(output).toContain("The preset's JWT auth is not available for hono (JWT works with nest.js, express); continuing without auth.");
+  });
+
+  it('still rejects an explicit --auth jwt the backend does not support', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    await expect(resolveCreate('app', { preset: 'mine', backend: 'hono', auth: 'jwt', dryRun: true }, NON_INTERACTIVE))
+      .rejects.toMatchObject({
+        message: '--auth jwt is not available for hono',
+        reason: 'JWT auth works with: nest.js, express',
+        fix: '--auth none',
+      });
+  });
+
+  it('keeps the preset JWT auth when the backend supports it', async () => {
+    const resolved = await resolveCreate('app', { preset: 'mine', dryRun: true }, NON_INTERACTIVE);
+    expect(resolved.config?.auth).toBe('jwt');
+    expect(resolved.config?.stack?.backend).toBe('nest.js');
   });
 });
 

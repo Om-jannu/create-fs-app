@@ -17,7 +17,7 @@ Full-stack monorepo: Next.js · Express · SQLite · Drizzle · Turborepo.
 
 ### Prerequisites
 
-- Node.js 20.12+
+- Node.js 20.19+
 
 ### 1. Install
 

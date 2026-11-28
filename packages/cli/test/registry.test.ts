@@ -42,6 +42,37 @@ describe('RegistrySchema', () => {
     delete copy.official[first]!.stack;
     expect(RegistrySchema.safeParse(copy).success).toBe(false);
   });
+
+  it('every official template has node and the four required layers', () => {
+    const parsed = RegistrySchema.parse(realRegistry);
+    for (const [key, entry] of Object.entries(parsed.official)) {
+      expect(entry.node, key).toBe('>=20.19.0');
+      expect(entry.layers?.frontend.version, key).toBeTruthy();
+      expect(entry.layers?.backend.version, key).toBeTruthy();
+      expect(entry.layers?.orm.version, key).toBeTruthy();
+      expect(entry.layers?.database.name, key).toBeTruthy();
+    }
+    const t = toTemplates(parsed).official.find(x => x.key === 'turborepo-nextjs-nestjs-postgresql-prisma')!;
+    expect(t.node).toBe('>=20.19.0');
+    expect(t.layers?.backend).toMatchObject({ name: 'NestJS', version: '11', port: 3001 });
+  });
+
+  it('parses an entry without node and layers (contributed style)', () => {
+    const copy = structuredClone(realRegistry);
+    const first = Object.keys(copy.official)[0]!;
+    delete copy.official[first]!.node;
+    delete copy.official[first]!.layers;
+    const parsed = RegistrySchema.parse(copy);
+    expect(parsed.official[first]!.layers).toBeUndefined();
+    expect(toTemplates(parsed).official[0]!.layers).toBeUndefined();
+  });
+
+  it('rejects a layer with a non-numeric port', () => {
+    const copy = structuredClone(realRegistry) as { official: Record<string, { layers: { backend: { port: unknown } } }> };
+    const first = Object.keys(copy.official)[0]!;
+    copy.official[first]!.layers.backend.port = '3001';
+    expect(RegistrySchema.safeParse(copy).success).toBe(false);
+  });
 });
 
 describe('bundled fallback', () => {
@@ -120,7 +151,7 @@ describe('loadRegistry', () => {
   });
 
   it('fails clearly when the local registry is missing or invalid', async () => {
-    await expect(loadRegistry({ localDir: tmp })).rejects.toThrow(/No registry\.json found/);
+    await expect(loadRegistry({ localDir: tmp })).rejects.toThrow(/No registry\.json in/);
     fs.writeFileSync(path.join(tmp, 'registry.json'), JSON.stringify({ version: 2 }));
     await expect(loadRegistry({ localDir: tmp })).rejects.toThrow(/not a valid v3 registry/);
   });

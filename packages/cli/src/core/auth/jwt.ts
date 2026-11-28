@@ -334,6 +334,11 @@ AUTH_USER_EMAIL=
 AUTH_USER_PASSWORD_HASH=
 `;
 
+/** Files generateJwtAuth writes, relative to the project root. */
+export function jwtFiles(backend: AuthBackend): string[] {
+  return Object.keys(planFor(backend).files);
+}
+
 /** What generateJwtAuth changes, for --dry-run. */
 export function describeJwtAuth(backend: AuthBackend): string[] {
   const plan = planFor(backend);
@@ -427,6 +432,7 @@ function readmeSection(backend: AuthBackend, pm: string): string {
   const guard = backend === 'nest.js'
     ? 'Protect your own routes with `@UseGuards(JwtAuthGuard)` from `apps/backend/src/auth/jwt-auth.guard.ts`.'
     : 'Protect your own routes with the `requireAuth` middleware from `apps/backend/src/auth/jwt.ts`.';
+  const rateLimiter = backend === 'nest.js' ? '`@nestjs/throttler`' : '`express-rate-limit`';
   return `
 ## Authentication
 
@@ -443,6 +449,8 @@ The backend includes JWT authentication: \`POST /auth/login\` returns a token, \
      -d '{"email":"you@example.com","password":"your-password"}'
    curl -s http://localhost:3001/auth/me -H "Authorization: Bearer <access_token>"
    \`\`\`
+
+\`POST /auth/login\` has no rate limit, and every attempt costs one scrypt hash. Put a rate limiter in front of it before you deploy (for example ${rateLimiter}).
 
 ${guard} \`verifyCredentials()\` in \`${credentialsFile}\` checks the single user from the environment; replace it with a lookup in your users table (store scrypt or bcrypt hashes, never plain passwords) when you add real accounts.
 `;

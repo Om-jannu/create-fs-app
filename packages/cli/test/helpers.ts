@@ -15,15 +15,25 @@ export function makeTempDir(prefix = 'cfa-test-'): string {
   return fs.mkdtempSync(path.join(os.tmpdir(), prefix));
 }
 
-/** Point os.homedir() at a temp dir for the duration of a test. Returns a restore function. */
+function setEnv(name: string, value: string | undefined): void {
+  if (value === undefined) delete process.env[name];
+  else process.env[name] = value;
+}
+
+/**
+ * Point os.homedir() at a temp dir for the duration of a test (HOME, and
+ * USERPROFILE for Windows). Returns a restore function.
+ */
 export function useTempHome(): { home: string; restore: () => void } {
-  const previous = process.env.HOME;
+  const previous = { HOME: process.env.HOME, USERPROFILE: process.env.USERPROFILE };
   const home = makeTempDir('cfa-home-');
   process.env.HOME = home;
+  process.env.USERPROFILE = home;
   return {
     home,
     restore: () => {
-      process.env.HOME = previous;
+      setEnv('HOME', previous.HOME);
+      setEnv('USERPROFILE', previous.USERPROFILE);
       fs.rmSync(home, { recursive: true, force: true });
     },
   };

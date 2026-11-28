@@ -140,6 +140,8 @@ Add `--dry-run` to preview the entry without writing it.
 | `--eslint`, `--prettier`, `--docker` | no | The template ships ESLint config, Prettier config, `docker-compose.yml` |
 | `--turbopack` | no | Next.js template (informational) |
 
+Contributed entries may also carry `node` (your root `engines.node`) and `layers` (the frontend, backend, ORM and database the CLI shows in its layer log); both are optional for contributed templates and required for official ones. Add them by hand after running the script; see [Registry Format (v3)](./README.md#registry-format-v3) for the fields. When present, `validate-registry.mjs` checks their shape.
+
 The CLI downloads contributed templates from this repository (`repoUrl`, `branch` and `path` at the top of `registry.json`), so the template files must be part of your PR.
 
 ---
@@ -201,7 +203,7 @@ A contributed template PR is merged when it:
 An official template additionally needs:
 
 - An entry in `official` with a unique `stack`; no other official entry may have the same five values. A new stack value (for example a new backend) shows up in the CLI flags and wizard as soon as an official entry uses it.
-- The layout above with `apps/backend/.env.example`, `apps/frontend/.env.local.example` (Next.js) or `.env.example` (Vite), root `engines.node` `>=20.12.0`, and the shared `packages/{eslint-config,typescript-config}`.
+- The layout above with `apps/backend/.env.example`, `apps/frontend/.env.local.example` (Next.js) or `.env.example` (Vite), root `engines.node` `>=20.19.0`, and the shared `packages/{eslint-config,typescript-config}`.
 - `npm run lint` passing with `--max-warnings 0`.
 - A passing run of `node packages/cli/scripts/e2e-templates.mjs --template <key> --auth`.
 - The key added to the `template` list of the `e2e` job in `.github/workflows/test.yml`.

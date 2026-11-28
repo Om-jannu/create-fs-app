@@ -9,6 +9,8 @@
  */
 
 import {
+  AUTH_STRATEGIES,
+  PACKAGE_MANAGERS,
   PackageManagerSchema,
   ProjectConfigSchema,
   type PackageManager,
@@ -20,6 +22,7 @@ import {
   STACK_FIELDS,
   availableOptions,
   autoPick,
+  labelFor,
   normalizeValue,
   type PartialStack,
   type StackField,
@@ -131,20 +134,33 @@ export function warnRemovedFlags(flags: CreateFlags): void {
 export function parsePackageManager(value: string | undefined): PackageManager | undefined {
   if (value === undefined) return undefined;
   const parsed = PackageManagerSchema.safeParse(value.toLowerCase());
-  if (!parsed.success) throw new UsageError(`--package-manager ${value} is not supported. Use npm, pnpm or yarn.`);
+  if (!parsed.success) {
+    throw new UsageError(`--package-manager ${value} is not supported`, {
+      reason: `Supported: ${PACKAGE_MANAGERS.join(', ')}`,
+      fix: '--package-manager npm',
+    });
+  }
   return parsed.data;
 }
 
 export function parseAuth(value: string | undefined): ProjectOptions['auth'] | undefined {
   if (value === undefined) return undefined;
   const v = value.toLowerCase();
-  if (v !== 'none' && v !== 'jwt') throw new UsageError(`--auth ${value} is not supported. Use none or jwt.`);
+  if (v !== 'none' && v !== 'jwt') {
+    throw new UsageError(`--auth ${value} is not supported`, {
+      reason: `Supported: ${AUTH_STRATEGIES.join(', ')}`,
+      fix: '--auth jwt',
+    });
+  }
   return v;
 }
 
 export function assertAuthSupported(auth: ProjectOptions['auth'] | undefined, backend: string | undefined): void {
   if (auth === 'jwt' && !supportsAuth(backend)) {
-    throw new UsageError(`--auth jwt is available for: ${AUTH_SUPPORT.join(', ')}`);
+    throw new UsageError(`--auth jwt is not available for ${backend ?? 'this template'}`, {
+      reason: `JWT auth works with: ${AUTH_SUPPORT.join(', ')}`,
+      fix: '--auth none',
+    });
   }
 }
 
@@ -185,15 +201,7 @@ export function resolveStack(
     const raw = given[field];
     if (raw !== undefined) {
       const value = normalizeValue(field, raw);
-      if (!options.includes(value)) {
-        const earlier = STACK_FIELDS.slice(0, STACK_FIELDS.indexOf(field))
-          .filter(f => given[f] !== undefined || fromSoft.has(f))
-          .map(f => `--${f} ${answers[f]}${fromSoft.has(f) ? ' (from the preset)' : ''}`);
-        throw new UsageError(
-          `--${field} ${raw} is not available${earlier.length ? ` with ${earlier.join(' ')}` : ''}. ` +
-          `Available: ${options.join(', ') || '(none)'}`,
-        );
-      }
+      if (!options.includes(value)) throw unavailableError(field, value, options, answers, fromSoft);
       answers[field] = value;
       continue;
     }
@@ -209,19 +217,52 @@ export function resolveStack(
   return { stack: answers, missing };
 }
 
-export function missingOptionsMessage(
+/**
+ * "No template for Vue + NestJS" / "Vue works with: express" / "Try: --backend express".
+ * Without earlier answers: "No template uses --frontend angular" / "Available: ...".
+ */
+function unavailableError(
+  field: StackField,
+  value: string,
+  options: readonly string[],
+  answers: PartialStack,
+  fromSoft: ReadonlySet<StackField>,
+): UsageError {
+  const earlier = STACK_FIELDS.slice(0, STACK_FIELDS.indexOf(field))
+    .filter(f => f !== 'monorepo' && answers[f] !== undefined);
+  const fix = options[0] ? `--${field} ${options[0]}` : 'create-fs-app list';
+  if (earlier.length === 0) {
+    return new UsageError(`No template uses --${field} ${value}`, {
+      reason: `Available: ${options.join(', ') || '(none)'}`,
+      fix,
+    });
+  }
+  const labels = earlier.map(f => labelFor(answers[f]!));
+  const allSoft = earlier.every(f => fromSoft.has(f));
+  const who = allSoft
+    ? `${labels.join(' + ')} (from the preset)`
+    : earlier.map((f, i) => `${labels[i]}${fromSoft.has(f) ? ' (from the preset)' : ''}`).join(' + ');
+  return new UsageError(`No template for ${[...labels, labelFor(value)].join(' + ')}`, {
+    reason: `${who} works with: ${options.join(', ') || '(none)'}`,
+    fix,
+  });
+}
+
+/** "Missing required options: ..." with the values per flag and the --yes defaults as the fix. */
+export function missingOptionsError(
   missing: readonly StackField[],
   templates: readonly StackTemplate[],
   answers: PartialStack,
-): string {
+): UsageError {
   const flags = missing.map(f => `--${f}`);
   const width = Math.max(...flags.map(f => f.length));
   const values = missing.map((field, i) =>
     `  ${flags[i]!.padEnd(width)}  ${availableOptions(templates, field, answers).join(', ')}`);
-  return [
-    `Missing required options: ${flags.join(', ')}. Pass them, add --yes for defaults, or run in an interactive terminal.`,
-    ...values,
-  ].join('\n');
+  const defaults = resolveStack(answers, templates, true).stack;
+  return new UsageError(`Missing required options: ${flags.join(', ')}`, {
+    reason: ['No terminal to ask in.', ...values].join('\n'),
+    fix: missing.map(f => `--${f} ${defaults[f]}`).join(' '),
+  });
 }
 
 // ── Create ────────────────────────────────────────────────────────────────────
@@ -230,7 +271,12 @@ async function readPreset(name: string, readOnly: boolean): Promise<Partial<Proj
   const preset = getBuiltinPreset(name)
     // loadPreset records lastUsed (a write); --dry-run reads only
     ?? (readOnly ? (await listPresets()).find(p => p.name === name) ?? null : await loadPreset(name));
-  if (!preset) throw new UsageError(`Preset "${name}" not found. Run create-fs-app preset list.`);
+  if (!preset) {
+    throw new UsageError(`Preset "${name}" not found`, {
+      reason: 'No built-in or saved preset has that name.',
+      fix: 'create-fs-app preset list',
+    });
+  }
   return preset.config;
 }
 
@@ -244,27 +290,50 @@ export async function resolveCreate(
   ctx: ResolveContext,
 ): Promise<ResolvedCreate> {
   const base = flags.preset ? await readPreset(flags.preset, flags.dryRun === true) : {};
-
+  const explicitAuth = parseAuth(flags.auth);
   const given: GivenOptions = {
     packageManager: parsePackageManager(flags.packageManager) ?? base.packageManager,
     eslint:   flags.eslint   ?? base.eslint,
     prettier: flags.prettier ?? base.prettier,
     docker:   flags.docker   ?? base.docker,
     ci:       flags.ci       ?? base.ci,
-    auth:     parseAuth(flags.auth) ?? base.auth,
+    auth:     explicitAuth ?? base.auth,
     git:      ctx.gitGiven     ? flags.git     : base.git,
     install:  ctx.installGiven ? flags.install : base.install,
   };
 
   const requireName = (): string => {
-    if (!name) throw new UsageError('Project name is required. Usage: create-fs-app <project-name> [options]');
+    if (!name) {
+      throw new UsageError('Project name is required', {
+        reason: ctx.interactive
+          ? 'With --yes the name must be the first argument.'
+          : 'Without a terminal the name must be the first argument.',
+        fix: 'create-fs-app my-app <flags>',
+      });
+    }
     return name;
+  };
+
+  // Preset auth is soft like preset stack values (D27); an explicit --auth jwt is not
+  const checkAuth = (backend: string): void => {
+    if (explicitAuth === undefined && given.auth === 'jwt' && !supportsAuth(backend)) {
+      given.auth = 'none';
+      warn(`The preset's JWT auth is not available for ${backend} (JWT works with ${AUTH_SUPPORT.join(', ')}); continuing without auth.`);
+      return;
+    }
+    assertAuthSupported(given.auth, backend);
   };
 
   // --template-url: custom template, only generic customization (D19)
   if (flags.templateUrl) {
     const parsed = parseTemplateUrl(flags.templateUrl);
-    if (!parsed.valid || !parsed.parsed) throw new UsageError(parsed.error ?? 'Invalid --template-url');
+    if (!parsed.valid || !parsed.parsed) {
+      const [what = 'Invalid --template-url', ...rest] = (parsed.error ?? '').split('\n');
+      throw new UsageError(what || 'Invalid --template-url', {
+        reason: rest.map(line => line.trim()).join('\n') || undefined,
+        fix: '--template-url https://github.com/<owner>/<repo>',
+      });
+    }
     const ignored = [
       given.auth === 'jwt' && '--auth jwt',
       flags.docker === false && '--no-docker',
@@ -284,11 +353,13 @@ export async function resolveCreate(
   // --template <uuid>: contributed template
   if (flags.template) {
     if (!isValidUUID(flags.template)) {
-      throw new UsageError('--template only accepts the UUID v4 of a contributed template (see create-fs-app list --contributed).');
+      throw new UsageError('--template needs a contributed template UUID', { fix: 'create-fs-app list --contributed' });
     }
     const match = getContributedByUUID(flags.template);
-    if (!match) throw new UsageError(`No contributed template has UUID "${flags.template}".`);
-    assertAuthSupported(given.auth, match.metadata.stack.backend);
+    if (!match) {
+      throw new UsageError(`No contributed template has UUID "${flags.template}"`, { fix: 'create-fs-app list --contributed' });
+    }
+    checkAuth(match.metadata.stack.backend);
     const config = ProjectConfigSchema.parse({ ...given, name: requireName(), stack: match.metadata.stack });
     return { kind: 'contributed', template: match.metadata, config };
   }
@@ -305,7 +376,7 @@ export async function resolveCreate(
     orm:      flags.orm,
   }, templates, useDefaults, base.stack ?? {});
 
-  if (stack.backend !== undefined) assertAuthSupported(given.auth, stack.backend);
+  if (stack.backend !== undefined) checkAuth(stack.backend);
 
   const canAsk = ctx.interactive && !useDefaults;
   if ((missing.length > 0 || !name) && canAsk) {
@@ -313,7 +384,7 @@ export async function resolveCreate(
   }
   const projectName = requireName();
   if (missing.length > 0) {
-    throw new UsageError(missingOptionsMessage(missing, templates, stack));
+    throw missingOptionsError(missing, templates, stack);
   }
 
   const config = ProjectConfigSchema.parse({ ...given, name: projectName, stack: stack as Stack });

@@ -37,7 +37,8 @@ function workDir(): string {
 }
 
 function cli(cwd: string, args: string[]) {
-  const env: NodeJS.ProcessEnv = { ...process.env, HOME: home, NO_COLOR: '1' };
+  // TERM pins Unicode symbols: on Windows (CI windows job) the theme falls back to ASCII without it.
+  const env: NodeJS.ProcessEnv = { ...process.env, HOME: home, USERPROFILE: home, NO_COLOR: '1', TERM: 'xterm-256color' };
   delete env.CFA_TEMPLATES_REF;
   const result = spawnSync(process.execPath, [CLI, ...args], { cwd, env, encoding: 'utf-8', stdio: 'pipe' });
   return { code: result.status, stdout: result.stdout, stderr: result.stderr, output: result.stdout + result.stderr };
@@ -75,7 +76,9 @@ describe('create (built CLI, --local-templates)', () => {
     expect(readJson(path.join(root, 'apps/backend/package.json')).name).toBe('demo-backend');
     expect(filesWithPlaceholders(root)).toEqual([]);
     expect(fs.existsSync(path.join(root, '.git'))).toBe(false);
+    expect(res.stdout).toContain('✓ Template copied from local templates');
     expect(res.stdout).toContain('demo is ready');
+    expect(res.stdout).toContain('Next steps');
   });
 
   it('--dry-run exits 0 and writes nothing', () => {
@@ -84,6 +87,8 @@ describe('create (built CLI, --local-templates)', () => {
     expect(res.code, res.output).toBe(0);
     expect(res.stdout).toContain('Dry run');
     expect(res.stdout).toContain('turborepo-vue-express-postgresql-prisma');
+    expect(res.stdout).toContain('Would create  demo/');
+    expect(res.stdout.trimEnd().split('\n').at(-1)).toBe('Nothing was written.');
     expect(fs.readdirSync(cwd)).toEqual([]);
     expect(fs.existsSync(path.join(home, '.create-fs-app', 'cache'))).toBe(false);
   });
@@ -92,7 +97,7 @@ describe('create (built CLI, --local-templates)', () => {
     const cwd = workDir();
     const res = cli(cwd, ['demo', '--frontend', 'vue', '--backend', 'nest.js', ...LOCAL]);
     expect(res.code).toBe(1);
-    expect(res.stderr).toContain('--backend nest.js is not available with --frontend vue. Available: express');
+    expect(res.stderr).toContain('✗ No template for Vue + NestJS\n  Vue works with: express\n  Try: --backend express');
     expect(fs.readdirSync(cwd)).toEqual([]);
   });
 
@@ -100,10 +105,9 @@ describe('create (built CLI, --local-templates)', () => {
     const cwd = workDir();
     const res = cli(cwd, ['demo', '--frontend', 'next.js', ...LOCAL]);
     expect(res.code).toBe(1);
-    expect(res.stderr).toContain(
-      'Missing required options: --backend, --database, --orm. Pass them, add --yes for defaults, or run in an interactive terminal.',
-    );
+    expect(res.stderr).toContain('✗ Missing required options: --backend, --database, --orm\n  No terminal to ask in.');
     expect(res.stderr).toMatch(/--backend\s+nest\.js, express, hono, fastify/);
+    expect(res.stderr).toContain('Try: --backend nest.js --database postgresql --orm prisma');
     expect(fs.readdirSync(cwd)).toEqual([]);
   });
 
@@ -132,7 +136,7 @@ describe('create (built CLI, --local-templates)', () => {
     const cwd = workDir();
     const res = cli(cwd, ['demo', '--frontend', 'next.js', '--backend', 'hono', '--auth', 'jwt', ...LOCAL]);
     expect(res.code).toBe(1);
-    expect(res.stderr).toContain('--auth jwt is available for: nest.js, express');
+    expect(res.stderr).toContain('✗ --auth jwt is not available for hono\n  JWT auth works with: nest.js, express\n  Try: --auth none');
   });
 
   it('warns about a removed flag and continues', () => {
@@ -147,6 +151,36 @@ describe('create (built CLI, --local-templates)', () => {
     fs.mkdirSync(path.join(cwd, 'demo'));
     const res = cli(cwd, ['demo', '--frontend', 'next.js', '--backend', 'hono', ...LOCAL]);
     expect(res.code).toBe(1);
-    expect(res.stderr).toContain('already exists');
+    expect(res.stderr).toContain('✗ Directory "demo" already exists');
+    expect(res.stderr).toContain('Try: create-fs-app demo-2');
+  });
+});
+
+describe('--help (built CLI)', () => {
+  it('prints the grouped sections and three examples, exit 0, nothing on stderr', () => {
+    const res = cli(workDir(), ['--help']);
+    expect(res.code).toBe(0);
+    expect(res.stderr).toBe('');
+    for (const heading of ['Stack', 'Output', 'Templates', 'Commands', 'Examples']) {
+      expect(res.stdout.split('\n')).toContain(heading);
+    }
+    const examples = res.stdout.split('\n').filter(line => line.startsWith('  npx create-fs-app '));
+    expect(examples).toHaveLength(3);
+    for (const line of res.stdout.split('\n')) expect(line.length, line).toBeLessThanOrEqual(80);
+  });
+
+  it('examples 2 and 3 run with --local-templates --no-git --dry-run', () => {
+    const res = cli(workDir(), ['--help']);
+    const examples = res.stdout.split('\n')
+      .filter(line => line.startsWith('  npx create-fs-app '))
+      .map(line => line.trim().split(/\s+/).slice(2));
+    expect(examples).toHaveLength(3);
+    for (const args of examples.slice(1)) {
+      const cwd = workDir();
+      const run = cli(cwd, [...args, ...LOCAL, '--dry-run']);
+      expect(run.code, [...args, run.output].join('\n')).toBe(0);
+      expect(run.stdout).toContain('Nothing was written.');
+      expect(fs.existsSync(path.join(cwd, args[0]!))).toBe(false);
+    }
   });
 });

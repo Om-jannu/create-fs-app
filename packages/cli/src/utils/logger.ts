@@ -2,7 +2,10 @@
  * Logging utilities with debug mode support
  */
 
-import pc from 'picocolors';
+import { detectTheme } from './theme.js';
+
+const out = () => detectTheme(process.stdout);
+const err = () => detectTheme(process.stderr);
 
 // Check if debug mode is enabled
 const DEBUG = process.env.DEBUG === 'true' || process.env.DEBUG === '1';
@@ -14,7 +17,7 @@ export class Logger {
    */
   static debug(message: string, ...args: unknown[]): void {
     if (DEBUG) {
-      console.log(pc.gray(`[DEBUG] ${message}`), ...args);
+      console.log(out().dim(`[DEBUG] ${message}`), ...args);
     }
   }
 
@@ -23,7 +26,7 @@ export class Logger {
    */
   static verbose(message: string, ...args: unknown[]): void {
     if (VERBOSE || DEBUG) {
-      console.log(pc.blue(`[VERBOSE] ${message}`), ...args);
+      console.log(out().dim(`[VERBOSE] ${message}`), ...args);
     }
   }
 
@@ -31,28 +34,28 @@ export class Logger {
    * Info message
    */
   static info(message: string, ...args: unknown[]): void {
-    console.log(pc.cyan(message), ...args);
+    console.log(out().accent(message), ...args);
   }
 
   /**
    * Success message
    */
   static success(message: string, ...args: unknown[]): void {
-    console.log(pc.green(message), ...args);
+    console.log(out().success(message), ...args);
   }
 
   /**
    * Warning message (stderr, in the same "Warning: ..." format as every CLI warning)
    */
   static warn(message: string, ...args: unknown[]): void {
-    console.error(pc.yellow(`Warning: ${message}`), ...args);
+    console.error(err().warn(`Warning: ${message}`), ...args);
   }
 
   /**
    * Error message
    */
   static error(message: string, ...args: unknown[]): void {
-    console.error(pc.red(`❌ ${message}`), ...args);
+    console.error(err().error(`${err().glyphs.cross} ${message}`), ...args);
   }
 
   /**

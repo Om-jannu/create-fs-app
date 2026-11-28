@@ -37,8 +37,5 @@ yarn-error.log*
 .DS_Store
 *.pem
 
-# Prisma migrations (generated at deploy time)
-prisma/migrations
-
 # Prisma generated client
 generated/

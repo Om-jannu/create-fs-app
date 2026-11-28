@@ -112,15 +112,35 @@ node templates/scripts/validate-registry.mjs
 
 The vitest suite (`packages/cli/test/`) covers stack filtering, registry parsing, downloads, URL parsing and customization, and spawns `dist/index.js` against the local templates with a temporary `HOME`, so your `~/.create-fs-app` is never touched.
 
+`test/ui.test.ts` snapshots the terminal screens (layer log, `list`, `info`, errors, `--help`) in a 24-bit colour theme and a plain one, into `test/__snapshots__/ui.test.ts.snap`. When you change a renderer the test fails with a diff. Review the diff, then accept it and commit the updated `.snap` file (CI never writes snapshots):
+
+```bash
+cd packages/cli && pnpm exec vitest run -u
+```
+
 The full template check installs and builds real projects (slow, needs network for npm):
 
 ```bash
 node packages/cli/scripts/e2e-templates.mjs --template turborepo-nextjs-hono-postgresql-drizzle
 node packages/cli/scripts/e2e-templates.mjs --all --auth --out e2e-results.json   # every template, plus JWT variants
 node packages/cli/scripts/e2e-templates.mjs --template <key> --pm pnpm
+node packages/cli/scripts/e2e-templates.mjs --template <key> --pm yarn
 ```
 
-For each template it scaffolds with `--local-templates`, runs `install` and `build`, and checks that the file the backend `start` script runs exists. It prints a markdown table and exits 1 if any run failed. CI runs it for every template on Node 20, 22 and 24.
+For each template it scaffolds with `--local-templates`, runs `install` and `build`, and checks that the file the backend `start` script runs exists. It prints a markdown table and exits 1 if any run failed. With `--pm yarn` it runs `yarn` when `yarn --version` works in the generated project and falls back to `corepack yarn` otherwise.
+
+The Docker check builds the frontend and backend images of every template that ships Docker files (Docker must be running):
+
+```bash
+node packages/cli/scripts/e2e-docker.mjs --template turborepo-nextjs-nestjs-postgresql-prisma --start
+node packages/cli/scripts/e2e-docker.mjs --all --start --out docker-results.json
+node packages/cli/scripts/e2e-docker.mjs --template <key> --pm pnpm   # or --pm yarn
+node packages/cli/scripts/e2e-docker.mjs --template turborepo-react-express-postgresql-prisma --auth --start   # --auth jwt variant
+```
+
+It scaffolds the project, installs it (this writes the lockfile the images install from) and runs `docker build -f apps/<app>/Dockerfile .` from the project root for both apps, recording build time and image size. With `--start` it runs the frontend image and waits for HTTP 200 on `/`, starts the database with `docker compose up -d --wait`, runs the backend image against it the way the template README does (`--env-file apps/backend/.env`, copied from `.env.example`, plus `-e` for the database URL on `host.docker.internal`) and waits for 200 on `/health`. With `--auth` it scaffolds with `--auth jwt` (Express and NestJS backends), puts `JWT_SECRET`, `AUTH_USER_EMAIL` and a password hash into that `.env`, and also requires `POST /auth/login` to return a token. Templates without Docker are listed as "no Docker". It always removes its containers, the compose database and volume, and the `cfa-e2e-*` images it tagged.
+
+CI runs the template e2e for every template on Node 20, 22 and 24, plus one pnpm run and one yarn run (Node 22), the unit tests and a real npm scaffold on Windows, the Docker check (`--start`) for every Docker template, and the Docker check with pnpm and yarn for `turborepo-nextjs-nestjs-postgresql-prisma`, and the Docker check with `--auth jwt` for one Express and one NestJS template.
 
 ---
 
@@ -132,12 +152,18 @@ create-fs-app/                    # pnpm + Turborepo monorepo
 ├── templates/                    # registry.json, scripts/, templates/<key>/ (not workspace packages)
 └── packages/cli/                 # The create-fs-app npm package
     ├── src/
-    │   ├── index.ts              # Entry: Node >= 20.12 check, then imports cli/program.js
+    │   ├── index.ts              # Entry: Node >= 20.19 check, then main() from cli/program.js
     │   ├── cli/
-    │   │   ├── program.ts        # Commander wiring for every command and flag
+    │   │   ├── program.ts        # Commander wiring for every command and flag; buildProgram(), main()
     │   │   ├── resolve-config.ts # Flags / preset / --yes → config; validation; TTY rule
-    │   │   ├── wizard.ts         # Interactive wizard (@clack/prompts) with the summary/edit loop
-    │   │   └── output.ts         # picocolors output: warnings, errors, --dry-run plan, next steps
+    │   │   ├── wizard.ts         # Interactive wizard (@clack/prompts) with hints and the review step
+    │   │   ├── output.ts         # fail(), progress lines, --dry-run plan, success screen, next steps
+    │   │   └── ui/               # Pure renderers: (data, theme, width = 80) => string
+    │   │       ├── layer-log.ts  # The layer log from the registry's layers data
+    │   │       ├── list.ts       # list and info screens
+    │   │       ├── errors.ts     # The what / why / Try error format
+    │   │       ├── help.ts       # Grouped root --help
+    │   │       └── hints.ts      # Wizard option hints
     │   ├── core/
     │   │   ├── stack.ts          # Pure stack filtering: available values, aliases, exact match, suggestions
     │   │   ├── template-registry.ts  # Registry v3 schema (zod), bundled fallback, runtime template list
@@ -148,14 +174,16 @@ create-fs-app/                    # pnpm + Turborepo monorepo
     │   │   ├── template-clone.ts # Copy and customize a template, git init, install
     │   │   ├── auth/jwt.ts       # JWT auth generator for NestJS and Express
     │   │   ├── scaffold.ts       # planScaffold() (also --dry-run) and scaffoldProject()
-    │   │   ├── template-list.ts  # list / info output, UUID lookup
+    │   │   ├── template-list.ts  # list search, name and UUID lookup
     │   │   ├── presets.ts        # Built-in and saved presets
     │   │   └── health-check.ts   # health command
     │   ├── types/index.ts        # zod schemas and types for the project config
-    │   └── utils/                # exec.ts (spawn wrapper), validation.ts, logger.ts, errors.ts
+    │   └── utils/                # exec.ts (spawn wrapper), validation.ts, logger.ts, cli-error.ts,
+    │                             # theme.ts (colour / Unicode detection: NO_COLOR, TTY, CI; styles, glyphs)
     ├── scripts/
     │   ├── sync-registry.mjs     # prebuild: templates/registry.json → src/core/registry.fallback.json
-    │   └── e2e-templates.mjs     # install + build e2e for the official templates
+    │   ├── e2e-templates.mjs     # install + build e2e for the official templates
+    │   └── e2e-docker.mjs        # Docker image build + start e2e for the official templates
     ├── test/                     # vitest tests
     ├── dist/                     # Compiled output (git-ignored)
     ├── package.json
@@ -164,7 +192,7 @@ create-fs-app/                    # pnpm + Turborepo monorepo
 
 ### Registry
 
-`templates/registry.json` (format v3) is the single list of templates. Every entry has a `stack` object (`monorepo`, `frontend`, `backend`, `database`, `orm`); the CLI matches flags and wizard answers against it and never parses template keys. See [templates/README.md](./templates/README.md#registry-format-v3) for the format.
+`templates/registry.json` (format v3) is the single list of templates. Every entry has a `stack` object (`monorepo`, `frontend`, `backend`, `database`, `orm`); the CLI matches flags and wizard answers against it and never parses template keys. Official entries also carry `node` and `layers` (path, name, version, port and notes per layer), which the CLI shows in its layer log; `validate-registry.mjs` checks them against the template's files, so update them when you change a template's versions or ports. See [templates/README.md](./templates/README.md#registry-format-v3) for the format.
 
 | Registry section | Used by |
 |---|---|
@@ -222,8 +250,8 @@ git commit -m "feat: add support for XYZ"
 
 - **TypeScript** — all source files in `src/` must be `.ts`
 - **No `any`** — avoid `any` types; use proper interfaces or `unknown`
-- **Error messages** — print `error.message` only, never dump full stack traces to the terminal
-- **picocolors for output** — use `picocolors` for coloured terminal output, never raw ANSI codes; prompts use `@clack/prompts`
+- **Error messages** — throw `CliError` (`src/utils/cli-error.ts`) with a `reason` and a `fix` for anything the user can correct; `fail()` prints it as what / why / Try, never a stack trace (only with `DEBUG=1`)
+- **Terminal output goes through the theme** — renderers live in `src/cli/ui/` and take a `Theme` from `detectTheme()` (`src/utils/theme.ts`, so core and utils can use it too), so `NO_COLOR`, pipes and CI get plain text; never use raw ANSI codes or picocolors' own detection; layer facts (versions, ports) come from the registry, not from code; prompts use `@clack/prompts`
 - **`run()` from `src/utils/exec.ts` for subprocesses** — always pass `{ cwd }` explicitly; never call `process.chdir()`
 - **No prompts without a TTY** — anything interactive must go through `isInteractive()` in `src/cli/resolve-config.ts`
 - **Few dependencies** — the CLI depends on `commander`, `@clack/prompts`, `picocolors`, `tar` and `zod`; discuss new runtime dependencies in an issue first

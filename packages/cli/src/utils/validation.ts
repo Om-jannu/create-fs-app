@@ -2,6 +2,8 @@
  * Input validation utilities
  */
 
+import { CliError } from './cli-error.js';
+
 /**
  * Validate project name
  * - Must contain only letters, numbers, hyphens, and underscores
@@ -47,8 +49,24 @@ export function validateProjectName(name: string): { valid: boolean; error?: str
 export function assertValidProjectName(name: string): void {
   const result = validateProjectName(name);
   if (!result.valid) {
-    throw new Error(result.error);
+    throw new CliError(`Invalid project name "${name}"`, {
+      reason: result.error?.split('\n')[0],
+      fix: `create-fs-app ${suggestProjectName(name)}`,
+    });
   }
+}
+
+/**
+ * `name` lowercased, each run of invalid characters replaced by one "-", and
+ * leading "-"/"_" and trailing "-" trimmed (else "my-app").
+ */
+export function suggestProjectName(name: string): string {
+  const suggestion = name
+    .toLowerCase()
+    .replace(/[^a-z0-9-_]+/g, '-')
+    .replace(/-{2,}/g, '-')
+    .replace(/^[-_]+|-+$/g, '');
+  return validateProjectName(suggestion).valid ? suggestion : 'my-app';
 }
 
 export interface ParsedTemplateUrl {
