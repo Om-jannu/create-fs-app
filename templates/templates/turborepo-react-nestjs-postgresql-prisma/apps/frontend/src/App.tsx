@@ -117,7 +117,7 @@ function App() {
           </div>
           <div className="row">
             <span className="k">orm</span>
-            <span className="v">Prisma 5</span>
+            <span className="v">Prisma 7</span>
           </div>
           <div className="row">
             <span className="k">database</span>

@@ -1,172 +1,174 @@
 /**
- * Remote Registry Fetcher
+ * Registry loading (format v3).
  *
- * Downloads the template registry (v2) from the templates GitHub repo and
- * caches it locally for 1 hour.  Falls back through a layered strategy:
+ * With --local-templates <dir>: read <dir>/registry.json (or
+ * <dir>/templates/registry.json); no network.
  *
- *   1. Fresh cache (< 1 h)          → return immediately
- *   2. Network fetch succeeds        → write fresh cache, return
- *   3. Network fails + stale cache   → return stale (offline resilience)
- *   4. Nothing available             → return null → hardcoded fallback
+ * Otherwise, in order:
+ *   1. Fresh cache (< 1 h)         → use it
+ *   2. Network fetch succeeds       → write the cache, use it
+ *   3. Network fails + stale cache  → use the stale cache (offline)
+ *   4. Nothing available            → bundled fallback (registry.fallback.json)
  *
- * registry.json v2 shape:
- *   { version: 2, repoUrl, branch, official: {}, contributed: {} }
- *
- * Cache: ~/.cache/create-fs-app/registry.json
- * TTL:   1 hour
+ * Cache: ~/.create-fs-app/registry-v3.json (v2 CLIs use registry.json).
+ * Every source is validated with RegistrySchema.
  */
 
 import fs   from 'fs/promises';
 import path from 'path';
 import os   from 'os';
 import {
-  TemplateMetadata,
-  TemplateSupports,
-  ContributorMetadata,
-  RemoteRegistryPayload,
+  FALLBACK_REGISTRY,
+  RegistrySchema,
+  templatesRefOverride,
+  type Registry,
 } from './template-registry.js';
+import { Logger } from '../utils/logger.js';
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
-const REGISTRY_RAW_URL =
-  'https://raw.githubusercontent.com/Om-jannu/create-fs-app-templates/master/registry.json';
-
-const CACHE_DIR   = path.join(os.homedir(), '.create-fs-app');
-const CACHE_FILE  = path.join(CACHE_DIR, 'registry.json');
-const CACHE_TTL   = 60 * 60 * 1000; // 1 hour
+const REGISTRY_REPO = 'Om-jannu/create-fs-app';
+const DEFAULT_REF   = 'master';
+const CACHE_TTL     = 60 * 60 * 1000; // 1 hour
 const FETCH_TIMEOUT = 5_000;
 
-// ── Remote registry shape (v2 only) ──────────────────────────────────────────
-
-interface RemoteBaseEntry {
-  id?: string;
-  description: string;
-  features: string[];
-  supports: TemplateSupports;
-  subfolder?: string;
+export function registryRef(): string {
+  return templatesRefOverride() ?? DEFAULT_REF;
 }
 
-interface RemoteContributedEntry extends RemoteBaseEntry {
-  contributor: ContributorMetadata;
+export function registryUrl(ref: string = registryRef()): string {
+  return `https://raw.githubusercontent.com/${REGISTRY_REPO}/${ref}/templates/registry.json`;
 }
 
-interface RemoteRegistry {
-  version: number;
-  repoUrl: string;
-  branch:  string;
-  official:     Record<string, RemoteBaseEntry>;
-  contributed?: Record<string, RemoteContributedEntry>;
+/** Resolved lazily so HOME can change (tests). */
+export function registryCacheFile(): string {
+  return path.join(os.homedir(), '.create-fs-app', 'registry-v3.json');
 }
 
-// ── Cache helpers ─────────────────────────────────────────────────────────────
+export type RegistrySource = 'local' | 'cache' | 'network' | 'stale-cache' | 'fallback';
+
+export interface LoadedRegistry {
+  registry: Registry;
+  source: RegistrySource;
+  /** Directory that contains registry.json (source "local" only). */
+  localDir?: string;
+}
+
+export interface LoadRegistryOptions {
+  /** --local-templates directory. */
+  localDir?: string;
+  /** Do not write the registry cache (--dry-run). */
+  noCacheWrite?: boolean;
+}
+
+// ── Cache ─────────────────────────────────────────────────────────────────────
 
 interface RegistryCache {
-  version:     2;
-  fetchedAt:   number;
-  official:    Record<string, TemplateMetadata>;
-  contributed: Record<string, TemplateMetadata>;
+  fetchedAt: number;
+  ref:       string;
+  registry:  unknown;
 }
 
-function buildMetadata(
-  entry: RemoteBaseEntry,
-  repoUrl: string,
-  branch: string,
-  contributor?: ContributorMetadata,
-): TemplateMetadata {
-  return {
-    id:          entry.id,
-    contributor,
-    url:         repoUrl,
-    branch,
-    subfolder:   entry.subfolder,
-    description: entry.description,
-    features:    entry.features,
-    supports:    entry.supports,
-  };
-}
-
-async function readCache(requireFresh = true): Promise<RemoteRegistryPayload | null> {
+async function readCache(ref: string, requireFresh: boolean): Promise<Registry | null> {
   try {
-    const raw   = await fs.readFile(CACHE_FILE, 'utf-8');
-    const cache = JSON.parse(raw) as Partial<RegistryCache>;
-
-    if (cache.version !== 2) return null; // stale format — force re-fetch
-
-    if (!requireFresh || Date.now() - (cache.fetchedAt ?? 0) < CACHE_TTL) {
-      return { official: cache.official ?? {}, contributed: cache.contributed ?? {} };
-    }
-    return null;
+    const cache = JSON.parse(await fs.readFile(registryCacheFile(), 'utf-8')) as Partial<RegistryCache>;
+    if (cache.ref !== ref) return null;
+    if (requireFresh && Date.now() - (cache.fetchedAt ?? 0) >= CACHE_TTL) return null;
+    const parsed = RegistrySchema.safeParse(cache.registry);
+    return parsed.success ? parsed.data : null;
   } catch {
     return null;
   }
 }
 
-async function writeCache(payload: RemoteRegistryPayload): Promise<void> {
+async function writeCache(ref: string, registry: Registry): Promise<void> {
   try {
-    await fs.mkdir(CACHE_DIR, { recursive: true });
-    const cache: RegistryCache = {
-      version:     2,
-      fetchedAt:   Date.now(),
-      official:    payload.official,
-      contributed: payload.contributed,
-    };
-    await fs.writeFile(CACHE_FILE, JSON.stringify(cache, null, 2));
-  } catch {
-    // non-fatal
+    const file = registryCacheFile();
+    await fs.mkdir(path.dirname(file), { recursive: true });
+    const cache: RegistryCache = { fetchedAt: Date.now(), ref, registry };
+    await fs.writeFile(file, JSON.stringify(cache, null, 2));
+  } catch (error) {
+    Logger.debug(`Could not write registry cache: ${error instanceof Error ? error.message : String(error)}`);
   }
 }
 
-// ── Network fetch ─────────────────────────────────────────────────────────────
+// ── Sources ───────────────────────────────────────────────────────────────────
 
-async function fetchFromGitHub(): Promise<RemoteRegistryPayload | null> {
+async function fetchRegistry(ref: string): Promise<Registry | null> {
   try {
-    const res = await fetch(REGISTRY_RAW_URL, {
+    const res = await fetch(registryUrl(ref), {
       signal:  AbortSignal.timeout(FETCH_TIMEOUT),
-      headers: { 'User-Agent': 'create-fs-app-cli' },
+      headers: { 'User-Agent': 'create-fs-app' },
     });
-    if (!res.ok) return null;
-
-    const remote = await res.json() as RemoteRegistry;
-
-    if (remote.version !== 2) return null; // unsupported format
-
-    const { repoUrl, branch } = remote;
-    const official:    Record<string, TemplateMetadata> = {};
-    const contributed: Record<string, TemplateMetadata> = {};
-
-    for (const [key, entry] of Object.entries(remote.official ?? {})) {
-      official[key] = buildMetadata(entry, repoUrl, branch);
-      if (!official[key].subfolder) official[key].subfolder = `templates/${key}`;
+    if (!res.ok) {
+      Logger.debug(`Registry fetch: HTTP ${res.status}`);
+      return null;
     }
-    for (const [key, entry] of Object.entries(remote.contributed ?? {})) {
-      contributed[key] = buildMetadata(entry, repoUrl, branch, entry.contributor);
-      if (!contributed[key].subfolder) contributed[key].subfolder = `templates/${key}`;
+    const parsed = RegistrySchema.safeParse(await res.json());
+    if (!parsed.success) {
+      Logger.debug(`Remote registry is not a valid v3 registry: ${parsed.error.message}`);
+      return null;
     }
-
-    return { official, contributed };
-  } catch {
+    return parsed.data;
+  } catch (error) {
+    Logger.debug(`Registry fetch failed: ${error instanceof Error ? error.message : String(error)}`);
     return null;
   }
+}
+
+async function fileExists(file: string): Promise<boolean> {
+  try {
+    await fs.access(file);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Load registry.json from a --local-templates directory. Throws with a clear message. */
+export async function loadLocalRegistry(dir: string): Promise<LoadedRegistry> {
+  const root = path.resolve(dir);
+  const candidates = [root, path.join(root, 'templates')];
+  for (const candidate of candidates) {
+    const file = path.join(candidate, 'registry.json');
+    if (!(await fileExists(file))) continue;
+    let data: unknown;
+    try {
+      data = JSON.parse(await fs.readFile(file, 'utf-8'));
+    } catch (error) {
+      throw new Error(`Could not read ${file}: ${error instanceof Error ? error.message : String(error)}`);
+    }
+    const parsed = RegistrySchema.safeParse(data);
+    if (!parsed.success) {
+      throw new Error(`${file} is not a valid v3 registry:\n${parsed.error.message}`);
+    }
+    return { registry: parsed.data, source: 'local', localDir: candidate };
+  }
+  throw new Error(`No registry.json found in ${root} or ${path.join(root, 'templates')} (--local-templates).`);
 }
 
 // ── Public API ────────────────────────────────────────────────────────────────
 
-export async function getRemoteRegistry(): Promise<RemoteRegistryPayload | null> {
-  const fresh = await readCache(true);
-  if (fresh) return fresh;
+export async function loadRegistry(options: LoadRegistryOptions = {}): Promise<LoadedRegistry> {
+  if (options.localDir) return loadLocalRegistry(options.localDir);
 
-  const fetched = await fetchFromGitHub();
+  const ref = registryRef();
+
+  const fresh = await readCache(ref, true);
+  if (fresh) return { registry: fresh, source: 'cache' };
+
+  const fetched = await fetchRegistry(ref);
   if (fetched) {
-    await writeCache(fetched);
-    return fetched;
+    if (!options.noCacheWrite) await writeCache(ref, fetched);
+    return { registry: fetched, source: 'network' };
   }
 
-  const stale = await readCache(false);
-  if (stale) return stale;
+  const stale = await readCache(ref, false);
+  if (stale) return { registry: stale, source: 'stale-cache' };
 
-  return null;
+  return { registry: FALLBACK_REGISTRY, source: 'fallback' };
 }
 
 export async function clearRegistryCache(): Promise<void> {
-  try { await fs.unlink(CACHE_FILE); } catch { /* fine */ }
+  await fs.rm(registryCacheFile(), { force: true });
 }

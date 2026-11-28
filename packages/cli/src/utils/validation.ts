@@ -2,8 +2,6 @@
  * Input validation utilities
  */
 
-import chalk from 'chalk';
-
 /**
  * Validate project name
  * - Must contain only letters, numbers, hyphens, and underscores
@@ -53,13 +51,10 @@ export function assertValidProjectName(name: string): void {
   }
 }
 
-/**
- * Validate template URL
- */
 export interface ParsedTemplateUrl {
-  /** Bare clone URL: https://github.com/owner/repo */
+  /** Repository URL: https://github.com/owner/repo */
   repoUrl: string;
-  /** Branch or tag to check out (defaults to 'main') */
+  /** Branch, tag or commit to download ("HEAD" = the repo's default branch) */
   branch: string;
   /** Optional subfolder inside the repo to use as the template root */
   subfolder?: string;
@@ -68,8 +63,8 @@ export interface ParsedTemplateUrl {
 /**
  * Parse and validate a GitHub template URL.
  *
- * Accepts three forms:
- *   https://github.com/user/repo
+ * Accepts three forms (trailing "/" and ".git" on the repo are allowed):
+ *   https://github.com/user/repo                       → default branch (HEAD)
  *   https://github.com/user/repo/tree/<branch>
  *   https://github.com/user/repo/tree/<branch>/path/to/subfolder
  */
@@ -80,28 +75,30 @@ export function parseTemplateUrl(
     return { valid: false, error: 'Template URL cannot be empty' };
   }
 
+  const trimmed = url.trim().replace(/\/+$/, '');
+
   // Form 1: https://github.com/user/repo[.git]
   const rootRe = /^https:\/\/github\.com\/([\w.-]+)\/([\w.-]+?)(?:\.git)?$/;
-  const rootMatch = url.match(rootRe);
+  const rootMatch = trimmed.match(rootRe);
   if (rootMatch) {
     return {
       valid: true,
       parsed: {
         repoUrl: `https://github.com/${rootMatch[1]}/${rootMatch[2]}`,
-        branch: 'main',
+        branch: 'HEAD',
       },
     };
   }
 
   // Form 2: https://github.com/user/repo/tree/<branch>[/subfolder/path]
-  const treeRe = /^https:\/\/github\.com\/([\w.-]+)\/([\w.-]+?)\/tree\/([\w./-]+?)(?:\/(.+))?$/;
-  const treeMatch = url.match(treeRe);
+  const treeRe = /^https:\/\/github\.com\/([\w.-]+)\/([\w.-]+?)(?:\.git)?\/tree\/([\w.-]+)(?:\/(.+))?$/;
+  const treeMatch = trimmed.match(treeRe);
   if (treeMatch) {
     return {
       valid: true,
       parsed: {
         repoUrl: `https://github.com/${treeMatch[1]}/${treeMatch[2]}`,
-        branch: treeMatch[3],
+        branch: treeMatch[3]!,
         subfolder: treeMatch[4] || undefined,
       },
     };
@@ -115,12 +112,6 @@ export function parseTemplateUrl(
       '  https://github.com/user/repo/tree/branch\n' +
       '  https://github.com/user/repo/tree/branch/path/to/subfolder',
   };
-}
-
-/** @deprecated use parseTemplateUrl */
-export function validateTemplateUrl(url: string): { valid: boolean; error?: string } {
-  const result = parseTemplateUrl(url);
-  return { valid: result.valid, error: result.error };
 }
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;

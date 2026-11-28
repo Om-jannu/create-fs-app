@@ -1,218 +1,150 @@
 /**
  * Template Caching System
- * Caches templates locally for faster project creation
+ *
+ * Downloaded templates are kept in ~/.create-fs-app/cache/<key> for 24 h.
+ * Older copies are re-downloaded; when that fails (offline), the stale copy
+ * is used with a warning. Local templates are never cached.
  */
 
 import fs from 'fs/promises';
 import path from 'path';
 import os from 'os';
-import { execa } from 'execa';
+import { randomUUID } from 'crypto';
 import { Logger } from '../utils/logger.js';
 import { TemplateMetadata } from './template-registry.js';
+import { downloadTemplate } from './download.js';
 
-const CACHE_DIR = path.join(os.homedir(), '.create-fs-app', 'cache');
+export const CACHE_TTL = 24 * 60 * 60 * 1000; // 24 hours
 const CACHE_VERSION = '1';
 const CACHE_METADATA_FILE = 'cache-metadata.json';
 
+interface CacheEntryMetadata {
+  url: string;
+  branch: string;
+  subfolder?: string;
+  cachedAt: string;
+  lastUsed: string;
+}
+
 interface CacheMetadata {
   version: string;
-  templates: Record<string, {
-    url: string;
-    branch: string;
-    cachedAt: string;
-    lastUsed: string;
-  }>;
+  templates: Record<string, CacheEntryMetadata>;
 }
 
-/**
- * Initialize cache directory
- */
-async function ensureCacheDir(): Promise<void> {
-  try {
-    await fs.mkdir(CACHE_DIR, { recursive: true });
-    Logger.debug(`Cache directory: ${CACHE_DIR}`);
-  } catch (error) {
-    Logger.warn('Failed to create cache directory');
-  }
+export interface CacheEntry {
+  key: string;
+  path: string;
+  cachedAt: Date;
+  fresh: boolean;
 }
 
-/**
- * Get cache metadata
- */
+/** Resolved lazily so HOME can change (tests). */
+export function getCacheDir(): string {
+  return path.join(os.homedir(), '.create-fs-app', 'cache');
+}
+
 async function getCacheMetadata(): Promise<CacheMetadata> {
-  const metadataPath = path.join(CACHE_DIR, CACHE_METADATA_FILE);
-  
   try {
-    const content = await fs.readFile(metadataPath, 'utf-8');
-    return JSON.parse(content);
+    const content = await fs.readFile(path.join(getCacheDir(), CACHE_METADATA_FILE), 'utf-8');
+    const parsed = JSON.parse(content) as Partial<CacheMetadata>;
+    return { version: CACHE_VERSION, templates: parsed.templates ?? {} };
   } catch {
-    return {
-      version: CACHE_VERSION,
-      templates: {}
-    };
+    return { version: CACHE_VERSION, templates: {} };
   }
 }
 
-/**
- * Save cache metadata
- */
 async function saveCacheMetadata(metadata: CacheMetadata): Promise<void> {
-  const metadataPath = path.join(CACHE_DIR, CACHE_METADATA_FILE);
-  await fs.writeFile(metadataPath, JSON.stringify(metadata, null, 2));
+  await fs.mkdir(getCacheDir(), { recursive: true });
+  await fs.writeFile(path.join(getCacheDir(), CACHE_METADATA_FILE), JSON.stringify(metadata, null, 2));
 }
 
-/**
- * Generate cache key for a template
- */
-function getCacheKey(template: TemplateMetadata): string {
-  // For local templates, use the folder name
-  if (template.localPath) {
-    return path.basename(template.localPath);
-  }
-  
-  // For remote templates
+function refOf(template: TemplateMetadata): string {
+  return template.branch ?? 'HEAD';
+}
+
+/** Cache key = repo + ref + subfolder. */
+export function getCacheKey(template: TemplateMetadata): string {
   if (!template.url) {
-    throw new Error('Template must have either localPath or url');
+    throw new Error('Only remote templates can be cached');
   }
-  
   const url = template.url.replace(/https?:\/\//, '').replace(/\.git$/, '');
-  const branch = template.branch || 'main';
   const subfolder = template.subfolder || '';
-  return `${url}-${branch}-${subfolder}`.replace(/[^a-z0-9-]/gi, '_');
+  return `${url}-${refOf(template)}-${subfolder}`.replace(/[^a-z0-9-]/gi, '_');
 }
 
-/**
- * Check if template is cached
- */
-export async function isTemplateCached(template: TemplateMetadata): Promise<boolean> {
-  await ensureCacheDir();
-  const cacheKey = getCacheKey(template);
-  const cachePath = path.join(CACHE_DIR, cacheKey);
-  
+async function exists(p: string): Promise<boolean> {
   try {
-    await fs.access(cachePath);
-    Logger.debug(`Template found in cache: ${cacheKey}`);
+    await fs.access(p);
     return true;
   } catch {
-    Logger.debug(`Template not in cache: ${cacheKey}`);
     return false;
   }
 }
 
-/**
- * Get cached template path
- */
-export async function getCachedTemplatePath(template: TemplateMetadata): Promise<string | null> {
-  const isCached = await isTemplateCached(template);
-  if (!isCached) return null;
-  
-  const cacheKey = getCacheKey(template);
-  const cachePath = path.join(CACHE_DIR, cacheKey);
-  
-  // Update last used time
+/** Look up the cached copy without writing anything. */
+export async function getCacheEntry(template: TemplateMetadata): Promise<CacheEntry | null> {
+  if (template.localPath || !template.url) return null;
+  const key = getCacheKey(template);
+  const cachePath = path.join(getCacheDir(), key);
+  const meta = (await getCacheMetadata()).templates[key];
+  if (!meta || !(await exists(cachePath))) return null;
+  const cachedAt = new Date(meta.cachedAt);
+  const age = Date.now() - cachedAt.getTime();
+  return { key, path: cachePath, cachedAt, fresh: Number.isFinite(age) && age < CACHE_TTL };
+}
+
+async function touch(key: string): Promise<void> {
   const metadata = await getCacheMetadata();
-  if (metadata.templates[cacheKey]) {
-    metadata.templates[cacheKey].lastUsed = new Date().toISOString();
+  const entry = metadata.templates[key];
+  if (entry) {
+    entry.lastUsed = new Date().toISOString();
     await saveCacheMetadata(metadata);
   }
-  
+}
+
+/** Download a template into the cache, replacing any previous copy. Returns the cache path. */
+export async function cacheTemplate(template: TemplateMetadata): Promise<string> {
+  if (!template.url) throw new Error('Only remote templates can be cached');
+
+  const key = getCacheKey(template);
+  const cacheDir = getCacheDir();
+  const cachePath = path.join(cacheDir, key);
+  const incoming = path.join(cacheDir, `.${key}.incoming-${randomUUID()}`);
+
+  Logger.verbose(`Downloading template into cache: ${key}`);
+  await downloadTemplate({ repoUrl: template.url, ref: refOf(template), subfolder: template.subfolder }, incoming);
+
+  await fs.rm(cachePath, { recursive: true, force: true });
+  await fs.rename(incoming, cachePath);
+
+  const now = new Date().toISOString();
+  const metadata = await getCacheMetadata();
+  metadata.templates[key] = { url: template.url, branch: refOf(template), subfolder: template.subfolder, cachedAt: now, lastUsed: now };
+  await saveCacheMetadata(metadata);
   return cachePath;
 }
 
 /**
- * Cache a template
+ * Path of an up-to-date copy of `template`: the fresh cache, a new download,
+ * or (when the download fails) the stale cache with a warning.
  */
-export async function cacheTemplate(
-  template: TemplateMetadata,
-  branch: string = 'main'
-): Promise<string> {
-  // Don't cache local templates
-  if (template.localPath) {
-    Logger.debug('Skipping cache for local template');
-    return template.localPath;
+export async function getTemplateFromCache(template: TemplateMetadata): Promise<string> {
+  const entry = await getCacheEntry(template);
+  if (entry?.fresh) {
+    Logger.verbose(`Using cached template (${entry.key})`);
+    await touch(entry.key);
+    return entry.path;
   }
-  
-  if (!template.url) {
-    throw new Error('Remote template must have a url');
-  }
-  
-  await ensureCacheDir();
-  
-  const cacheKey = getCacheKey(template);
-  const cachePath = path.join(CACHE_DIR, cacheKey);
-  
-  Logger.verbose(`Caching template: ${cacheKey}`);
-  
-  try {
-    // Remove existing cache if present
-    try {
-      await fs.rm(cachePath, { recursive: true, force: true });
-    } catch {}
-    
-    // Clone to cache
-    if (template.subfolder) {
-      // Clone entire repo to temp, then copy subfolder
-      const tempPath = path.join(os.tmpdir(), `cfs-cache-${cacheKey}`);
-      
-      try {
-        await execa('git', [
-          'clone',
-          '--depth', '1',
-          '--branch', branch,
-          '--single-branch',
-          template.url,
-          tempPath
-        ]);
-        
-        const templatePath = path.join(tempPath, template.subfolder);
-        await fs.cp(templatePath, cachePath, { recursive: true });
-        await fs.rm(tempPath, { recursive: true, force: true });
-      } catch (error) {
-        await fs.rm(tempPath, { recursive: true, force: true }).catch(() => {});
-        throw error;
-      }
-    } else {
-      // Direct clone
-      await execa('git', [
-        'clone',
-        '--depth', '1',
-        '--branch', branch,
-        template.url,
-        cachePath
-      ]);
-      
-      // Remove .git directory
-      const gitDir = path.join(cachePath, '.git');
-      await fs.rm(gitDir, { recursive: true, force: true });
-    }
-    
-    // Update metadata
-    const metadata = await getCacheMetadata();
-    metadata.templates[cacheKey] = {
-      url: template.url,
-      branch,
-      cachedAt: new Date().toISOString(),
-      lastUsed: new Date().toISOString()
-    };
-    await saveCacheMetadata(metadata);
-    
-    Logger.debug(`Template cached successfully: ${cacheKey}`);
-    return cachePath;
-  } catch (error) {
-    Logger.warn(`Failed to cache template: ${error instanceof Error ? error.message : 'Unknown error'}`);
-    throw error;
-  }
-}
 
-/**
- * Copy cached template to target directory
- */
-export async function copyCachedTemplate(
-  cachePath: string,
-  targetDir: string
-): Promise<void> {
-  Logger.verbose(`Copying from cache to ${targetDir}`);
-  await fs.cp(cachePath, targetDir, { recursive: true });
+  try {
+    return await cacheTemplate(template);
+  } catch (error) {
+    if (!entry) throw error;
+    const reason = error instanceof Error ? error.message : String(error);
+    Logger.warn(`Could not refresh the template (${reason}). Using the cached copy from ${entry.cachedAt.toLocaleString()}.`);
+    await touch(entry.key);
+    return entry.path;
+  }
 }
 
 /**
@@ -220,7 +152,7 @@ export async function copyCachedTemplate(
  */
 export async function clearCache(): Promise<void> {
   try {
-    await fs.rm(CACHE_DIR, { recursive: true, force: true });
+    await fs.rm(getCacheDir(), { recursive: true, force: true });
     Logger.success('Cache cleared successfully');
   } catch (error) {
     Logger.error('Failed to clear cache');
@@ -230,18 +162,20 @@ export async function clearCache(): Promise<void> {
 
 async function getDirSize(dirPath: string): Promise<number> {
   let size = 0;
+  let entries;
   try {
-    const entries = await fs.readdir(dirPath, { withFileTypes: true });
-    for (const entry of entries) {
-      const full = path.join(dirPath, entry.name);
-      if (entry.isDirectory()) {
-        size += await getDirSize(full);
-      } else {
-        const s = await fs.stat(full);
-        size += s.size;
-      }
+    entries = await fs.readdir(dirPath, { withFileTypes: true });
+  } catch {
+    return 0; // missing directory counts as empty
+  }
+  for (const entry of entries) {
+    const full = path.join(dirPath, entry.name);
+    if (entry.isDirectory()) {
+      size += await getDirSize(full);
+    } else {
+      size += (await fs.stat(full)).size;
     }
-  } catch {}
+  }
   return size;
 }
 
@@ -253,24 +187,23 @@ export async function getCacheStats(): Promise<{
   cacheSize: string;
   templates: Array<{ key: string; url: string; cachedAt: string; lastUsed: string }>;
 }> {
-  await ensureCacheDir();
   const metadata = await getCacheMetadata();
 
-  // Calculate cache size
   let totalSize = 0;
   for (const key of Object.keys(metadata.templates)) {
-    const cachePath = path.join(CACHE_DIR, key);
-    totalSize += await getDirSize(cachePath);
+    totalSize += await getDirSize(path.join(getCacheDir(), key));
   }
-  
+
   const cacheSizeMB = (totalSize / (1024 * 1024)).toFixed(2);
-  
+
   return {
     totalTemplates: Object.keys(metadata.templates).length,
     cacheSize: `${cacheSizeMB} MB`,
     templates: Object.entries(metadata.templates).map(([key, data]) => ({
       key,
-      ...data
-    }))
+      url: data.url,
+      cachedAt: data.cachedAt,
+      lastUsed: data.lastUsed,
+    })),
   };
 }

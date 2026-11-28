@@ -1,305 +1,187 @@
 /**
- * Template Registry
- * Maps user configuration to template repository URLs
+ * Template Registry (format v3)
  *
- * Template Key Convention:
- *   {monorepo}-{frontend}-{backend}-{database}-{orm}
+ * The registry lives in templates/registry.json of the create-fs-app repo.
+ * Every entry carries a `stack` object; the CLI matches on it (see stack.ts),
+ * never by parsing template keys.
  *
- * Two separate registries:
- *   Official    — maintained by the repo owner; used by the interactive wizard,
- *                 --yes, and --frontend/--backend/etc. stack flags.
- *   Contributed — community-built variants; only reachable via --template <key>.
- *                 Full scaffold (git, install, customise) still runs.
+ *   Official    — maintained by the repo owner; used by the wizard, --yes and
+ *                 the stack flags.
+ *   Contributed — community variants; only reachable via --template <uuid>.
+ *
+ * Entry `subfolder` is relative to the registry's `path` (the directory that
+ * holds registry.json inside the repo) and defaults to `templates/<key>`.
  */
 
-import { ProjectConfig } from '../types/index.js';
+import { readFileSync } from 'fs';
 import path from 'path';
-import { fileURLToPath } from 'url';
-import { dirname } from 'path';
+import { z } from 'zod';
+import { StackSchema, type Stack } from '../types/index.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname  = dirname(__filename);
+// ── Schema ────────────────────────────────────────────────────────────────────
 
-// ── Shared types ──────────────────────────────────────────────────────────────
+export const SupportsSchema = z.object({
+  eslint:    z.boolean(),
+  prettier:  z.boolean(),
+  docker:    z.boolean(),
+  turbopack: z.boolean(),
+});
 
-export interface TemplateSupports {
-  eslint:     boolean;
-  prettier:   boolean;
-  docker:     boolean;
-  turbopack:  boolean;
-}
-
-export interface ContributorMetadata {
+export const ContributorSchema = z.object({
   /** GitHub username, e.g. "johndoe" */
-  github: string;
-  /** GitHub profile URL, e.g. "https://github.com/johndoe" */
-  url: string;
-  /** The repo that contains the template, e.g. "https://github.com/johndoe/my-template" */
-  repoUrl: string;
-}
+  github:  z.string().min(1),
+  /** GitHub profile URL */
+  url:     z.string().min(1),
+  /** Repo the template was contributed from (informational) */
+  repoUrl: z.string().min(1),
+});
+
+export const RegistryEntrySchema = z.object({
+  id:          z.string().optional(),
+  description: z.string().min(1),
+  features:    z.array(z.string()),
+  stack:       StackSchema,
+  supports:    SupportsSchema,
+  subfolder:   z.string().min(1).optional(),
+});
+
+export const ContributedEntrySchema = RegistryEntrySchema.extend({
+  contributor: ContributorSchema,
+});
+
+export const RegistrySchema = z.object({
+  version:     z.literal(3),
+  repoUrl:     z.string().url(),
+  branch:      z.string().min(1),
+  path:        z.string(),
+  official:    z.record(z.string(), RegistryEntrySchema),
+  contributed: z.record(z.string(), ContributedEntrySchema).default({}),
+});
+
+export type Registry = z.infer<typeof RegistrySchema>;
+export type TemplateSupports = z.infer<typeof SupportsSchema>;
+export type ContributorMetadata = z.infer<typeof ContributorSchema>;
+
+/** Registry bundled with the CLI (synced from templates/registry.json at build time). */
+// Read as a file: a JSON module import prints an ExperimentalWarning on Node < 20.19.
+// tsconfig "include" lists src/**/*.json so tsc copies it to dist/core/.
+export const FALLBACK_REGISTRY: Registry = RegistrySchema.parse(
+  JSON.parse(readFileSync(new URL('./registry.fallback.json', import.meta.url), 'utf-8')),
+);
+
+// ── Runtime model ─────────────────────────────────────────────────────────────
 
 export interface TemplateMetadata {
-  /** UUID v4 — stable internal identity. */
+  /** UUID v4 — stable identity. */
   id?: string;
-  /**
-   * Present only on contributed templates.
-   * Official templates never have this field — the registry section defines their status.
-   */
+  /** Present only on contributed templates. */
   contributor?: ContributorMetadata;
+  /** GitHub repo URL (remote templates). */
   url?: string;
+  /** Branch, tag or commit to download ("HEAD" = default branch). */
   branch?: string;
+  /** Path of the template inside the repo (remote templates). */
   subfolder?: string;
+  /** Directory to copy from (--local-templates). */
   localPath?: string;
   description: string;
   features: string[];
   supports: TemplateSupports;
+  /** Undefined for custom (--template-url) templates. */
+  stack?: Stack;
 }
 
-// ── Constants ─────────────────────────────────────────────────────────────────
-
-const TEMPLATE_REPO_URL  = 'https://github.com/Om-jannu/create-fs-app-templates';
-const TEMPLATE_BRANCH    = 'master';
-const LOCAL_TEMPLATES_DIR = path.join(__dirname, '../../templates');
-
-// ── Hardcoded official registry (offline fallback) ────────────────────────────
-
-export const TEMPLATE_REGISTRY: Record<string, TemplateMetadata> = {
-
-  'turborepo-nextjs-nestjs-postgresql-prisma': {
-    id: 'e5f7cc74-816b-4b24-819b-b7478a917ac1',
-    url: TEMPLATE_REPO_URL, branch: TEMPLATE_BRANCH,
-    subfolder: 'templates/turborepo-nextjs-nestjs-postgresql-prisma',
-    description: 'Next.js 16 App Router + NestJS 11 REST API + PostgreSQL 16 + Prisma 5',
-    features: [
-      'Turborepo monorepo',
-      'Next.js 16 (App Router, Tailwind CSS v4)',
-      'NestJS 11 — modular, decorators, DI',
-      'Swagger / OpenAPI docs at /api',
-      'Prisma 5 ORM + migrations',
-      'PostgreSQL 16 via Docker Compose',
-      'TypeScript strict — ESLint + Prettier',
-    ],
-    supports: { eslint: true, prettier: true, docker: true, turbopack: true },
-  },
-
-  'turborepo-nextjs-express-postgresql-prisma': {
-    id: '76af68d4-de73-4859-bc6a-2023a0850f17',
-    url: TEMPLATE_REPO_URL, branch: TEMPLATE_BRANCH,
-    subfolder: 'templates/turborepo-nextjs-express-postgresql-prisma',
-    description: 'Next.js 15 App Router + Express 4 REST API + PostgreSQL 16 + Prisma 5',
-    features: [
-      'Turborepo monorepo',
-      'Next.js 15 (App Router, Tailwind CSS v4)',
-      'Express 4 — lightweight, flexible',
-      'Zod request validation',
-      'Prisma 5 ORM + migrations',
-      'PostgreSQL 16 via Docker Compose',
-      'TypeScript strict — ESLint + Prettier',
-    ],
-    supports: { eslint: true, prettier: true, docker: true, turbopack: true },
-  },
-
-  'turborepo-react-express-mongodb-mongoose': {
-    id: '42df82b4-6bba-45ee-85c4-92786438cc12',
-    url: TEMPLATE_REPO_URL, branch: TEMPLATE_BRANCH,
-    subfolder: 'templates/turborepo-react-express-mongodb-mongoose',
-    description: 'React 19 (Vite) SPA + Express 4 REST API + MongoDB 7 + Mongoose 8',
-    features: [
-      'Turborepo monorepo',
-      'React 19 + Vite — fast HMR, SPA',
-      'Tailwind CSS v4 via Vite plugin',
-      'Express 4 — lightweight, flexible',
-      'Zod request validation',
-      'Mongoose 8 ODM + schema models',
-      'MongoDB 7 via Docker Compose',
-      'TypeScript strict — ESLint + Prettier',
-    ],
-    supports: { eslint: true, prettier: true, docker: true, turbopack: false },
-  },
-
-  'turborepo-nextjs-express-mongodb-mongoose': {
-    id: '869feb63-68b9-491f-9811-c9f2294549e9',
-    url: TEMPLATE_REPO_URL, branch: TEMPLATE_BRANCH,
-    subfolder: 'templates/turborepo-nextjs-express-mongodb-mongoose',
-    description: 'Next.js 15 App Router + Express 4 REST API + MongoDB 7 + Mongoose 8',
-    features: [
-      'Turborepo monorepo',
-      'Next.js 15 (App Router, Tailwind CSS v4)',
-      'Express 4 — lightweight, flexible',
-      'Zod request validation',
-      'Mongoose 8 ODM + schema models',
-      'MongoDB 7 via Docker Compose',
-      'TypeScript strict — ESLint + Prettier',
-    ],
-    supports: { eslint: true, prettier: true, docker: true, turbopack: true },
-  },
-
-  'turborepo-nextjs-nestjs-mongodb-mongoose': {
-    id: '5c739c25-6249-4415-808b-2dc305b8cc3a',
-    url: TEMPLATE_REPO_URL, branch: TEMPLATE_BRANCH,
-    subfolder: 'templates/turborepo-nextjs-nestjs-mongodb-mongoose',
-    description: 'Next.js 16 App Router + NestJS 11 REST API + MongoDB 7 + Mongoose 8',
-    features: [
-      'Turborepo monorepo',
-      'Next.js 16 (App Router, Tailwind CSS v4)',
-      'NestJS 11 — modular, decorators, DI',
-      'Swagger / OpenAPI docs at /api',
-      '@nestjs/mongoose — schema decorators',
-      'MongoDB 7 via Docker Compose',
-      'TypeScript strict — ESLint + Prettier',
-    ],
-    supports: { eslint: true, prettier: true, docker: true, turbopack: true },
-  },
-
-  'turborepo-react-nestjs-postgresql-prisma': {
-    id: '8cba60d4-463a-45ef-9bb0-acb0676e04a2',
-    url: TEMPLATE_REPO_URL, branch: TEMPLATE_BRANCH,
-    subfolder: 'templates/turborepo-react-nestjs-postgresql-prisma',
-    description: 'React 19 (Vite) SPA + NestJS 11 REST API + PostgreSQL 16 + Prisma 5',
-    features: [
-      'Turborepo monorepo',
-      'React 19 + Vite — fast HMR, SPA',
-      'Tailwind CSS v4 via Vite plugin',
-      'NestJS 11 — modular, decorators, DI',
-      'Swagger / OpenAPI docs at /api',
-      'Prisma 5 ORM + migrations',
-      'PostgreSQL 16 via Docker Compose',
-      'TypeScript strict — ESLint + Prettier',
-    ],
-    supports: { eslint: true, prettier: true, docker: true, turbopack: false },
-  },
-
-  'turborepo-react-express-postgresql-prisma': {
-    id: '8aab7d8e-b969-4c88-87ee-48fd343d0af3',
-    url: TEMPLATE_REPO_URL, branch: TEMPLATE_BRANCH,
-    subfolder: 'templates/turborepo-react-express-postgresql-prisma',
-    description: 'React 19 (Vite) SPA + Express 4 REST API + PostgreSQL 16 + Prisma 5',
-    features: [
-      'Turborepo monorepo',
-      'React 19 + Vite — fast HMR, SPA',
-      'Tailwind CSS v4 via Vite plugin',
-      'Express 4 — lightweight, flexible',
-      'Zod request validation',
-      'Prisma 5 ORM + migrations',
-      'PostgreSQL 16 via Docker Compose',
-      'TypeScript strict — ESLint + Prettier',
-    ],
-    supports: { eslint: true, prettier: true, docker: true, turbopack: false },
-  },
-
-  'turborepo-react-nestjs-mongodb-mongoose': {
-    id: '70ea0b03-bfec-45cf-a99b-a284368d9660',
-    url: TEMPLATE_REPO_URL, branch: TEMPLATE_BRANCH,
-    subfolder: 'templates/turborepo-react-nestjs-mongodb-mongoose',
-    description: 'React 19 (Vite) SPA + NestJS 11 REST API + MongoDB 7 + Mongoose 8',
-    features: [
-      'Turborepo monorepo',
-      'React 19 + Vite — fast HMR, SPA',
-      'Tailwind CSS v4 via Vite plugin',
-      'NestJS 11 — modular, decorators, DI',
-      'Swagger / OpenAPI docs at /api',
-      '@nestjs/mongoose — schema decorators',
-      'MongoDB 7 via Docker Compose',
-      'TypeScript strict — ESLint + Prettier',
-    ],
-    supports: { eslint: true, prettier: true, docker: true, turbopack: false },
-  },
-
-};
-
-// ── Active registries ─────────────────────────────────────────────────────────
-
-let _officialRegistry:    Record<string, TemplateMetadata> = { ...TEMPLATE_REGISTRY };
-let _contributedRegistry: Record<string, TemplateMetadata> = {};
-
-export interface RemoteRegistryPayload {
-  official:    Record<string, TemplateMetadata>;
-  contributed: Record<string, TemplateMetadata>;
+/** A template from the registry: always has a key and a stack. */
+export interface RegisteredTemplate extends TemplateMetadata {
+  key: string;
+  stack: Stack;
+  kind: 'official' | 'contributed';
 }
 
-/**
- * Replace both active registries with data fetched from GitHub.
- * Remote official entries are merged over the hardcoded fallback so that
- * hardcoded id values are preserved when the remote omits them.
- */
-export function setActiveRegistry(remote: RemoteRegistryPayload): void {
-  // Official: merge remote over hardcoded, preserve id when remote omits it
-  const mergedOfficial: Record<string, TemplateMetadata> = { ...TEMPLATE_REGISTRY };
-  for (const [key, remoteEntry] of Object.entries(remote.official)) {
-    mergedOfficial[key] = {
-      ...remoteEntry,
-      id: remoteEntry.id ?? TEMPLATE_REGISTRY[key]?.id,
+export interface TemplateMatch {
+  key: string;
+  metadata: RegisteredTemplate;
+}
+
+export interface ActiveRegistryOptions {
+  /** Directory that contains registry.json; templates are copied from here. */
+  localDir?: string;
+}
+
+/** CFA_TEMPLATES_REF overrides the branch for both the registry and the tarball. */
+export function templatesRefOverride(): string | undefined {
+  return process.env.CFA_TEMPLATES_REF?.trim() || undefined;
+}
+
+export function toTemplates(
+  registry: Registry,
+  options: ActiveRegistryOptions = {},
+): { official: RegisteredTemplate[]; contributed: RegisteredTemplate[] } {
+  const branch = templatesRefOverride() ?? registry.branch;
+
+  function convert(
+    key: string,
+    entry: z.infer<typeof RegistryEntrySchema> & { contributor?: ContributorMetadata },
+    kind: RegisteredTemplate['kind'],
+  ): RegisteredTemplate {
+    const relative = entry.subfolder ?? `templates/${key}`;
+    const base: RegisteredTemplate = {
+      key,
+      kind,
+      id:          entry.id,
+      contributor: entry.contributor,
+      description: entry.description,
+      features:    entry.features,
+      supports:    entry.supports,
+      stack:       entry.stack,
+    };
+    if (options.localDir) {
+      return { ...base, localPath: path.join(options.localDir, relative) };
+    }
+    return {
+      ...base,
+      url:       registry.repoUrl,
+      branch,
+      subfolder: path.posix.join(registry.path, relative),
     };
   }
-  _officialRegistry = mergedOfficial;
 
-  // Contributed: remote is authoritative (no hardcoded fallback)
-  _contributedRegistry = { ...remote.contributed };
+  return {
+    official:    Object.entries(registry.official).map(([k, e]) => convert(k, e, 'official')),
+    contributed: Object.entries(registry.contributed).map(([k, e]) => convert(k, e, 'contributed')),
+  };
 }
 
-export function getOfficialRegistry():     Record<string, TemplateMetadata> { return _officialRegistry; }
-export function getContributedRegistry():  Record<string, TemplateMetadata> { return _contributedRegistry; }
+// ── Active registry ───────────────────────────────────────────────────────────
 
-// ── Key generation ────────────────────────────────────────────────────────────
+let active = toTemplates(FALLBACK_REGISTRY);
 
-export function getTemplateKey(config: ProjectConfig): string {
-  const { monorepo, apps } = config;
-  const frontend = apps.frontend.framework.replace('.', '');
-  const backend  = apps.backend.framework.replace('.', '');
-  const database = apps.backend.database;
-  const orm      = apps.backend.orm || 'none';
-  return `${monorepo}-${frontend}-${backend}-${database}-${orm}`.toLowerCase();
+/** Replace the active registry (remote, cached, local or fallback data). */
+export function setActiveRegistry(registry: Registry, options: ActiveRegistryOptions = {}): void {
+  active = toTemplates(registry, options);
 }
 
-// ── Official template resolution (used by wizard / --yes / stack flags) ───────
-
-/**
- * Resolve an official template for a given stack config.
- * Searches ONLY the official registry.
- *
- * Resolution order:
- *  1. Exact key, 2. Without ORM suffix, 3. Partial prefix match
- */
-export function getTemplate(config: ProjectConfig): TemplateMetadata | null {
-  const key = getTemplateKey(config);
-
-  if (_officialRegistry[key]) return _officialRegistry[key]!;
-
-  const keyWithoutOrm = key.replace(`-${config.apps.backend.orm}`, '');
-  if (_officialRegistry[keyWithoutOrm]) return _officialRegistry[keyWithoutOrm]!;
-
-  const partialKey = `${config.monorepo}-${config.apps.frontend.framework.replace('.', '')}-${config.apps.backend.framework.replace('.', '')}`.toLowerCase();
-  const closest = Object.keys(_officialRegistry).find(k => k.startsWith(partialKey));
-  return closest ? _officialRegistry[closest]! : null;
+export function getOfficialTemplates(): RegisteredTemplate[] {
+  return active.official;
 }
 
-// ── Listing helpers ───────────────────────────────────────────────────────────
-
-export function listOfficialTemplates(): Array<{ key: string; metadata: TemplateMetadata }> {
-  return Object.entries(_officialRegistry).map(([key, metadata]) => ({ key, metadata }));
+export function getContributedTemplates(): RegisteredTemplate[] {
+  return active.contributed;
 }
 
-export function listContributedTemplates(): Array<{ key: string; metadata: TemplateMetadata }> {
-  return Object.entries(_contributedRegistry).map(([key, metadata]) => ({ key, metadata }));
+export function listOfficialTemplates(): TemplateMatch[] {
+  return active.official.map(metadata => ({ key: metadata.key, metadata }));
 }
 
-export function hasTemplate(config: ProjectConfig): boolean {
-  return getTemplate(config) !== null;
-}
-
-export function getSuggestedTemplates(config: ProjectConfig): TemplateMetadata[] {
-  const { monorepo } = config;
-  return Object.entries(_officialRegistry)
-    .filter(([key]) => key.startsWith(monorepo))
-    .map(([, metadata]) => metadata)
-    .slice(0, 3);
+export function listContributedTemplates(): TemplateMatch[] {
+  return active.contributed.map(metadata => ({ key: metadata.key, metadata }));
 }
 
 // ── Custom template (--template-url) ──────────────────────────────────────────
 
 export function createCustomTemplate(
   url: string,
-  branch: string = 'main',
+  branch: string = 'HEAD',
   subfolder?: string,
 ): TemplateMetadata {
   return {
@@ -308,8 +190,4 @@ export function createCustomTemplate(
     features: ['Custom'],
     supports: { eslint: true, prettier: true, docker: true, turbopack: false },
   };
-}
-
-export function getLocalTemplatesDir(): string {
-  return LOCAL_TEMPLATES_DIR;
 }

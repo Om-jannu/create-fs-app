@@ -1,83 +1,143 @@
 /**
  * Project Scaffolding
- * Main orchestrator for creating projects from templates
+ *
+ * planScaffold() resolves the template and where its files come from without
+ * writing anything (also used by --dry-run); scaffoldProject() executes a plan
+ * and removes the target directory again if copying or customizing fails.
  */
 
 import path from 'path';
+import fs from 'fs/promises';
 import { ProjectConfig } from '../types/index.js';
-import { TemplateMetadata, getTemplate, hasTemplate, getSuggestedTemplates } from './template-registry.js';
+import { TemplateMetadata, getOfficialTemplates, type RegisteredTemplate } from './template-registry.js';
+import { findTemplate, suggestTemplates, describeStack, STACK_FIELDS, FIELD_LABELS } from './stack.js';
+import { tarballUrl } from './download.js';
+import { getCacheEntry } from './template-cache.js';
 import {
   cloneTemplate,
   customizeTemplate,
   initializeGit,
-  installDependencies
+  installDependencies,
+  type TemplateKind,
 } from './template-clone.js';
 
-export interface ScaffoldOptions {
-  skipGit?: boolean;
-  skipInstall?: boolean;
-  /** Skip reading from and writing to the local template cache. Forces a fresh GitHub download. */
-  skipCache?: boolean;
-  /** Absolute path to a local templates repo (e.g. /home/you/create-fs-app-templates).
-   *  When set the CLI skips GitHub and copies the template from localTemplatesDir/templates/<key>. */
-  localTemplatesDir?: string;
-  /** Provide a template directly (e.g. from --template-url) instead of looking one up in the registry. */
-  customTemplate?: TemplateMetadata;
+export type TemplateSource =
+  | { type: 'local'; path: string }
+  | { type: 'cache'; path: string; cachedAt: Date }
+  | { type: 'download'; url: string; subfolder?: string; staleCache?: { path: string; cachedAt: Date } };
+
+export interface ScaffoldPlan {
+  config: ProjectConfig;
+  targetDir: string;
+  template: TemplateMetadata;
+  /** Registry key, or the repository URL for --template-url. */
+  templateLabel: string;
+  kind: TemplateKind;
+  source: TemplateSource;
+  /** --no-cache: neither read nor write the template cache. */
+  noCache: boolean;
+}
+
+export interface PlanOptions {
+  /** Template to use (--template-url / --template); default: the official template for config.stack. */
+  template?: TemplateMetadata;
+  /** Kind of `template`; default "official". */
+  kind?: TemplateKind;
+  noCache?: boolean;
+  /** Directory the project is created in; default process.cwd(). */
+  cwd?: string;
+}
+
+export type ScaffoldStep = 'copy' | 'customize' | 'git' | 'install';
+
+export interface ScaffoldHooks {
+  /** Called before each step starts. */
+  onStep?: (step: ScaffoldStep) => void;
+}
+
+/** Thrown when dependency installation fails; the project itself was created. */
+export class InstallError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'InstallError';
+  }
+}
+
+function isRegistered(template: TemplateMetadata): template is RegisteredTemplate {
+  return 'key' in template && typeof (template as RegisteredTemplate).key === 'string';
+}
+
+async function resolveSource(template: TemplateMetadata, noCache: boolean): Promise<TemplateSource> {
+  if (template.localPath) return { type: 'local', path: template.localPath };
+  if (!template.url) throw new Error('Template has neither a local path nor a repository URL');
+
+  const download = { type: 'download' as const, url: tarballUrl(template.url, template.branch ?? 'HEAD'), subfolder: template.subfolder };
+  if (noCache) return download;
+
+  const entry = await getCacheEntry(template);
+  if (entry?.fresh) return { type: 'cache', path: entry.path, cachedAt: entry.cachedAt };
+  if (entry) return { ...download, staleCache: { path: entry.path, cachedAt: entry.cachedAt } };
+  return download;
+}
+
+/** Resolve template and source for `config`. Reads the cache index; writes nothing. */
+export async function planScaffold(config: ProjectConfig, options: PlanOptions = {}): Promise<ScaffoldPlan> {
+  const template = options.template
+    ?? (config.stack ? findTemplate(getOfficialTemplates(), config.stack) : null);
+  if (!template) {
+    throw new TemplateNotFoundError(config);
+  }
+
+  const kind = options.kind ?? 'official';
+  const noCache = options.noCache === true;
+  const templateLabel = isRegistered(template)
+    ? template.key
+    : `${template.url ?? 'unknown'}${template.subfolder ? ` (${template.subfolder})` : ''}`;
+
+  return {
+    // A template without Docker files has nothing to keep
+    config: template.supports.docker ? config : { ...config, docker: false },
+    targetDir: path.join(options.cwd ?? process.cwd(), config.name),
+    template,
+    templateLabel,
+    kind,
+    source: await resolveSource(template, noCache),
+    noCache,
+  };
 }
 
 /**
- * Main scaffolding function - creates project from template
+ * Execute a plan. If copying or customizing fails, the target directory is
+ * removed so a retry can use the same name. A failed install keeps the
+ * project and throws InstallError.
  */
-export async function scaffoldProject(
-  config: ProjectConfig,
-  options: ScaffoldOptions = {}
-): Promise<void> {
-  const { name } = config;
-  const targetDir = path.join(process.cwd(), name);
+export async function scaffoldProject(plan: ScaffoldPlan, hooks: ScaffoldHooks = {}): Promise<void> {
+  const { config, targetDir } = plan;
+  await validateProjectDirectory(targetDir);
 
   try {
-    // 1. Resolve template — custom (--template-url) takes priority over registry lookup
-    let template: TemplateMetadata | null = options.customTemplate ?? getTemplate(config);
-
-    if (!template) {
-      throw new TemplateNotFoundError(config);
-    }
-
-    // Override with local path when --local-templates is set
-    if (options.localTemplatesDir) {
-      const { getTemplateKey } = await import('./template-registry.js');
-      const key = getTemplateKey(config);
-      const localPath = path.join(options.localTemplatesDir, 'templates', key);
-      template = { ...template, localPath, url: undefined, subfolder: undefined };
-    }
-
-    // 2. Clone the template
-    await cloneTemplate(template, targetDir, template.branch ?? 'main', options.skipCache ?? false);
-
-    // 3. Customize the template
-    await customizeTemplate(targetDir, config);
-
-    // 4. Initialize git (if not skipped)
-    if (!options.skipGit) {
-      await initializeGit(targetDir, config);
-    }
-
-    // 5. Install dependencies (if not skipped)
-    if (!options.skipInstall) {
-      await installDependencies(targetDir, config.packageManager);
-    }
-    
-    // Ensure cursor is visible
-    process.stdout.write('\x1B[?25h');
-
+    hooks.onStep?.('copy');
+    await cloneTemplate(plan.template, targetDir, { noCache: plan.noCache });
+    hooks.onStep?.('customize');
+    await customizeTemplate(targetDir, config, { kind: plan.kind });
   } catch (error) {
-    // Ensure cursor is visible on error
-    process.stdout.write('\x1B[?25h');
-    
-    if (error instanceof TemplateNotFoundError) {
-      throw error;
+    await fs.rm(targetDir, { recursive: true, force: true });
+    throw error;
+  }
+
+  if (config.git) {
+    hooks.onStep?.('git');
+    await initializeGit(targetDir, config);
+  }
+
+  if (config.install) {
+    hooks.onStep?.('install');
+    try {
+      await installDependencies(targetDir, config.packageManager);
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
+      throw new InstallError(`${reason}\nThe project was created in ${targetDir}; run "${config.packageManager} install" there manually.`);
     }
-    throw new Error(`Failed to scaffold project: ${error instanceof Error ? error.message : 'Unknown error'}`);
   }
 }
 
@@ -88,61 +148,25 @@ export class TemplateNotFoundError extends Error {
   public suggestions: string[];
 
   constructor(config: ProjectConfig) {
-    const message = `
-❌ Template not found for your configuration:
-   - Monorepo: ${config.monorepo}
-   - Frontend: ${config.apps.frontend.framework}
-   - Backend: ${config.apps.backend.framework}
-   - Database: ${config.apps.backend.database}
-   - ORM: ${config.apps.backend.orm || 'none'}
-
-This combination doesn't have a pre-built template yet.
-`;
-
-    super(message);
+    const lines = STACK_FIELDS.map(f => `   - ${FIELD_LABELS[f]}: ${config.stack?.[f] ?? '(not set)'}`);
+    super(`Template not found for your configuration:\n${lines.join('\n')}\n\nThis combination doesn't have a template yet. Run "create-fs-app list" to see all templates.`);
     this.name = 'TemplateNotFoundError';
-    
-    // Get suggested alternatives
-    const suggested = getSuggestedTemplates(config);
-    this.suggestions = suggested.map(t => t.description);
+    this.suggestions = suggestTemplates(getOfficialTemplates(), config.stack ?? {})
+      .map(t => `${t.key} (${describeStack(t.stack)})`);
   }
 }
 
 /**
- * Validate that a project directory doesn't already exist
+ * Validate that a project directory doesn't already exist.
+ * `nameOrPath` is resolved against the current directory.
  */
-export async function validateProjectDirectory(name: string): Promise<void> {
-  const targetDir = path.join(process.cwd(), name);
-  const fs = await import('fs/promises');
-  
+export async function validateProjectDirectory(nameOrPath: string): Promise<void> {
+  const targetDir = path.resolve(nameOrPath);
   try {
     await fs.access(targetDir);
-    throw new Error(`Directory "${name}" already exists. Please choose a different name or remove the existing directory.`);
-  } catch (error: any) {
-    if (error.code === 'ENOENT') {
-      // Directory doesn't exist, which is what we want
-      return;
-    }
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return; // what we want
     throw error;
   }
-}
-
-/**
- * Check if template exists before starting
- */
-export function checkTemplateAvailability(config: ProjectConfig): {
-  available: boolean;
-  template?: any;
-  suggestions?: string[];
-} {
-  const template = getTemplate(config);
-  
-  if (template) {
-    return { available: true, template };
-  }
-
-  const suggestions = getSuggestedTemplates(config)
-    .map(t => t.description);
-
-  return { available: false, suggestions };
+  throw new Error(`Directory "${path.basename(targetDir)}" already exists. Please choose a different name or remove the existing directory.`);
 }

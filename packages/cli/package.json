@@ -3,7 +3,9 @@
   "version": "2.0.5",
   "description": "A CLI tool to create customizable full-stack monorepo applications",
   "main": "./dist/index.js",
-  "bin": "./dist/index.js",
+  "bin": {
+    "create-fs-app": "./dist/index.js"
+  },
   "type": "module",
   "files": [
     "dist/**/*",
@@ -11,15 +13,19 @@
     "LICENSE"
   ],
   "scripts": {
+    "prebuild": "node scripts/sync-registry.mjs",
     "build": "tsc",
     "dev": "tsc -w",
-    "lint": "eslint . --ext .ts --max-warnings 200",
-    "lint:fix": "eslint . --ext .ts --fix",
+    "lint": "eslint . --max-warnings 0",
+    "lint:fix": "eslint . --fix",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e-templates": "node scripts/e2e-templates.mjs",
+    "sync-registry": "node scripts/sync-registry.mjs",
     "postbuild": "chmod +x dist/index.js",
     "prepublishOnly": "npm run build",
     "size": "npm pack --dry-run 2>&1 | grep -E 'package size|Tarball Contents'",
     "size:full": "npm pack --dry-run",
-    "analyze": "node scripts/package-info.js",
     "release:patch": "npm version patch --no-git-tag-version && V=$(node -p \"require('./package.json').version\") && git commit -m \"Release v$V\" -- package.json && git tag -a \"v$V\" -m \"Release v$V\" && git push --follow-tags",
     "release:minor": "npm version minor --no-git-tag-version && V=$(node -p \"require('./package.json').version\") && git commit -m \"Release v$V\" -- package.json && git tag -a \"v$V\" -m \"Release v$V\" && git push --follow-tags",
     "release:major": "npm version major --no-git-tag-version && V=$(node -p \"require('./package.json').version\") && git commit -m \"Release v$V\" -- package.json && git tag -a \"v$V\" -m \"Release v$V\" && git push --follow-tags",
@@ -30,7 +36,6 @@
     "full-stack",
     "monorepo",
     "turborepo",
-    "nx",
     "react",
     "next.js",
     "express",
@@ -51,31 +56,22 @@
   },
   "homepage": "https://create-fs-app.vercel.app/",
   "dependencies": {
-    "boxen": "^8.0.1",
-    "chalk": "^5.6.2",
-    "cli-table3": "^0.6.5",
+    "@clack/prompts": "^1.9.0",
     "commander": "^14.0.1",
-    "execa": "^9.6.0",
-    "figlet": "^1.9.3",
-    "gradient-string": "^3.0.0",
-    "ora": "^9.0.0",
-    "prompts": "^2.4.2",
-    "update-notifier": "^7.3.1",
+    "picocolors": "^1.1.1",
+    "tar": "^7.5.0",
     "zod": "^4.1.12"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.2",
-    "@types/figlet": "^1.7.0",
-    "@types/gradient-string": "^1.1.6",
     "@types/node": "^24.8.1",
-    "@types/prompts": "^2.4.9",
-    "@types/update-notifier": "^6.0.8",
     "@typescript-eslint/eslint-plugin": "^8.46.1",
     "@typescript-eslint/parser": "^8.46.1",
     "eslint": "^9.38.0",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vitest": "^4.0.0"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=20.12.0"
   }
 }

@@ -3,9 +3,8 @@
  * Verifies that the required tools are installed and at the right version.
  */
 
-import { execa } from 'execa';
-import chalk from 'chalk';
-import os from 'os';
+import pc from 'picocolors';
+import { run } from '../utils/exec.js';
 
 export interface HealthCheckResult {
   passed: boolean;
@@ -14,13 +13,15 @@ export interface HealthCheckResult {
     passed: boolean;
     message: string;
     suggestion?: string;
+    /** Optional tools do not fail the check. */
+    optional?: boolean;
   }>;
 }
 
 export async function runHealthCheck(): Promise<HealthCheckResult> {
   const checks: HealthCheckResult['checks'] = [];
 
-  console.log(chalk.cyan.bold('\n🏥 Environment Health Check\n'));
+  console.log(pc.bold(pc.cyan('\n🏥 Environment Health Check\n')));
 
   checks.push(await checkNode());
   checks.push(await checkGit());
@@ -29,70 +30,63 @@ export async function runHealthCheck(): Promise<HealthCheckResult> {
   checks.push(await checkPnpm());
   checks.push(await checkYarn());
 
-  const passed = checks.every(c => c.passed);
+  const passed = checks.every(c => c.passed || c.optional);
   return { passed, checks };
 }
 
 export function displayHealthCheckResults(result: HealthCheckResult): void {
   console.log();
   result.checks.forEach(check => {
-    const icon = check.passed ? chalk.green('✓') : chalk.red('✗');
-    console.log(`${icon} ${chalk.bold(check.name)}`);
-    console.log(chalk.gray(`  ${check.message}`));
+    const icon = check.passed ? pc.green('✓') : check.optional ? pc.yellow('○') : pc.red('✗');
+    console.log(`${icon} ${pc.bold(check.name)}${check.optional ? pc.dim(' (optional)') : ''}`);
+    console.log(pc.gray(`  ${check.message}`));
     if (!check.passed && check.suggestion) {
-      console.log(chalk.yellow(`  💡 ${check.suggestion}`));
+      console.log(pc.yellow(`  💡 ${check.suggestion}`));
     }
     console.log();
   });
 
   const passedCount = result.checks.filter(c => c.passed).length;
   const totalCount  = result.checks.length;
-  console.log(chalk.bold(`Results: ${passedCount}/${totalCount} checks passed\n`));
+  console.log(pc.bold(`Results: ${passedCount}/${totalCount} checks passed\n`));
 
   if (result.passed) {
-    console.log(chalk.green.bold('✨ Environment is ready!\n'));
+    console.log(pc.bold(pc.green('Environment is ready.\n')));
   } else {
-    console.log(chalk.yellow.bold('⚠️  Some tools are missing. See suggestions above.\n'));
+    console.log(pc.bold(pc.red('Required tools are missing. See suggestions above.\n')));
   }
 }
 
 // ── Individual checks ─────────────────────────────────────────────────────────
 
+/** The Node.js running the CLI is the one that matters. */
 async function checkNode() {
-  try {
-    const result = await execa('node', ['--version']);
-    const raw     = result.stdout.trim();               // e.g. "v20.11.0"
-    const [major] = raw.replace('v', '').split('.').map(Number);
-    const ok      = major >= 18;
-    return {
-      name:       'Node.js',
-      passed:     ok,
-      message:    `${raw} detected${ok ? '' : ' (v18+ required)'}`,
-      suggestion: ok ? undefined : 'Download from https://nodejs.org (LTS recommended)',
-    };
-  } catch {
-    return {
-      name:       'Node.js',
-      passed:     false,
-      message:    'Not found in PATH',
-      suggestion: 'Download from https://nodejs.org',
-    };
-  }
+  const raw = process.version;                      // e.g. "v20.12.0"
+  const [major = 0, minor = 0] = raw.slice(1).split('.').map(Number);
+  const ok = major > 20 || (major === 20 && minor >= 12);
+  return {
+    name:       'Node.js',
+    passed:     ok,
+    message:    `${raw} detected${ok ? '' : ' (v20.12+ required)'}`,
+    suggestion: ok ? undefined : 'Download from https://nodejs.org (LTS recommended)',
+  };
 }
 
 async function checkGit() {
   try {
-    const result = await execa('git', ['--version']);
+    const result = await run('git', ['--version']);
     return {
-      name:    'Git',
-      passed:  true,
-      message: result.stdout.trim(),
+      name:     'Git',
+      passed:   true,
+      optional: true,
+      message:  `${result.stdout.trim()} (only needed for git init)`,
     };
   } catch {
     return {
       name:       'Git',
       passed:     false,
-      message:    'Not found in PATH',
+      optional:   true,
+      message:    'Not found in PATH (only needed for git init; use --no-git without it)',
       suggestion: 'Install from https://git-scm.com/downloads',
     };
   }
@@ -100,18 +94,20 @@ async function checkGit() {
 
 async function checkDocker() {
   try {
-    const result = await execa('docker', ['--version']);
+    const result = await run('docker', ['--version']);
     // Check if daemon is running
     try {
-      await execa('docker', ['info'], { timeout: 4000 });
+      await run('docker', ['info'], { timeout: 4000 });
       return {
         name:    'Docker',
+        optional: true,
         passed:  true,
         message: result.stdout.trim() + ' — daemon running',
       };
     } catch {
       return {
         name:       'Docker',
+        optional:   true,
         passed:     false,
         message:    result.stdout.trim() + ' — daemon not running',
         suggestion: 'Start Docker Desktop or run: sudo systemctl start docker',
@@ -120,6 +116,7 @@ async function checkDocker() {
   } catch {
     return {
       name:       'Docker',
+        optional:   true,
       passed:     false,
       message:    'Not found in PATH',
       suggestion: 'Install from https://docs.docker.com/get-docker/',
@@ -129,7 +126,7 @@ async function checkDocker() {
 
 async function checkNpm() {
   try {
-    const result = await execa('npm', ['--version']);
+    const result = await run('npm', ['--version']);
     return { name: 'npm', passed: true, message: `v${result.stdout.trim()}` };
   } catch {
     return { name: 'npm', passed: false, message: 'Not found in PATH', suggestion: 'Comes bundled with Node.js' };
@@ -138,18 +135,18 @@ async function checkNpm() {
 
 async function checkPnpm() {
   try {
-    const result = await execa('pnpm', ['--version']);
-    return { name: 'pnpm', passed: true, message: `v${result.stdout.trim()}` };
+    const result = await run('pnpm', ['--version']);
+    return { name: 'pnpm', optional: true, passed: true, message: `v${result.stdout.trim()}` };
   } catch {
-    return { name: 'pnpm', passed: false, message: 'Not installed', suggestion: 'npm install -g pnpm' };
+    return { name: 'pnpm', optional: true, passed: false, message: 'Not installed', suggestion: 'npm install -g pnpm' };
   }
 }
 
 async function checkYarn() {
   try {
-    const result = await execa('yarn', ['--version']);
-    return { name: 'Yarn', passed: true, message: `v${result.stdout.trim()}` };
+    const result = await run('yarn', ['--version']);
+    return { name: 'Yarn', optional: true, passed: true, message: `v${result.stdout.trim()}` };
   } catch {
-    return { name: 'Yarn', passed: false, message: 'Not installed', suggestion: 'npm install -g yarn' };
+    return { name: 'Yarn', optional: true, passed: false, message: 'Not installed', suggestion: 'npm install -g yarn' };
   }
 }

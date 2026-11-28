@@ -24,7 +24,7 @@
  *   - Must follow the pattern: {monorepo}-{frontend}-{backend}-{db}-{orm}-{variant}
  *   - variant suffix describes what makes your template different
  *
- * Requirements: Node ≥ 18
+ * Requirements: Node ≥ 20.12
  */
 
 import { randomUUID }      from 'crypto';
@@ -37,6 +37,16 @@ const __dirname     = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT     = path.resolve(__dirname, '..');
 const REGISTRY_FILE = path.join(REPO_ROOT, 'registry.json');
 const TEMPLATES_DIR = path.join(REPO_ROOT, 'templates');
+
+// Stack values are the CLI values; key segments use these spellings instead.
+const STACK_FIELDS  = ['monorepo', 'frontend', 'backend', 'database', 'orm'];
+const STACK_ALIASES = { nextjs: 'next.js', nestjs: 'nest.js' };
+
+/** Derives the registry `stack` object from the first 5 key segments. */
+function stackFromKey(key) {
+  const segs = key.split('-');
+  return Object.fromEntries(STACK_FIELDS.map((f, i) => [f, STACK_ALIASES[segs[i]] ?? segs[i]]));
+}
 
 // ── ANSI helpers ──────────────────────────────────────────────────────────────
 const c = {
@@ -270,8 +280,8 @@ async function main() {
     process.exit(1);
   }
 
-  if (registry.version !== 2) {
-    console.error(col(c.red, '\n  ✗ registry.json is not v2 format. Run the migration script first.\n'));
+  if (registry.version !== 3) {
+    console.error(col(c.red, `\n  ✗ registry.json must be version 3, got: ${registry.version}\n`));
     process.exit(1);
   }
 
@@ -298,12 +308,14 @@ async function main() {
 
   const subfolder = args.subfolder ?? `templates/${args.key}`;
   const githubUrl = args.githubUrl ?? `https://github.com/${args.github}`;
+  const stack     = stackFromKey(args.key);
 
   const newEntry = {
     id:          uuid,
     contributor: { github: args.github, url: githubUrl, repoUrl: args.repoUrl },
     description: args.description,
     features:    args.features.length > 0 ? args.features : ['Turborepo monorepo'],
+    stack,
     supports:    args.supports,
     ...(subfolder !== `templates/${args.key}` ? { subfolder } : {}),
   };
@@ -315,6 +327,8 @@ async function main() {
   console.log(col(c.cyan, '  UUID:        ') + col(c.dim, uuid));
   console.log(col(c.cyan, '  By:          ') + `@${args.github}  ${githubUrl}`);
   console.log(col(c.cyan, '  Repo:        ') + args.repoUrl);
+  console.log(col(c.cyan, '  Stack:       ') + STACK_FIELDS.map((f) => `${f}=${stack[f]}`).join(', '));
+  console.log(col(c.gray, '               (derived from the key; edit registry.json if a value is wrong)'));
   console.log(col(c.cyan, '  Description: ') + args.description);
   console.log(col(c.cyan, '  Features:    ') + args.features.join(', '));
   const flags = Object.entries(args.supports).filter(([,v]) => v).map(([k]) => k);

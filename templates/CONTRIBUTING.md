@@ -1,15 +1,15 @@
-# Contributing to create-fs-app-templates
+# Contributing a template
 
-This repo holds all templates used by [create-fs-app](https://github.com/Om-jannu/create-fs-app).
+This folder holds all templates used by [create-fs-app](https://github.com/Om-jannu/create-fs-app): `registry.json`, the template projects in `templates/<key>/`, and the scripts that maintain the registry.
 
 There are two types of templates:
 
 | Type | Who maintains | How to add |
 |------|--------------|------------|
-| **Official** | create-fs-app team only | Maintainer PR |
-| **Contributed** | Community | `scripts/add-template.mjs` + PR |
+| **Official** | create-fs-app team | Maintainer PR: folder + entry in `official` |
+| **Contributed** | Community | Folder + `scripts/add-template.mjs` + PR |
 
-This guide covers **contributed templates** — the community path.
+This guide covers **contributed templates**. The last section lists what an official template needs in addition.
 
 ---
 
@@ -20,9 +20,10 @@ This guide covers **contributed templates** — the community path.
 - [Build the Template](#build-the-template)
 - [Template Structure Requirements](#template-structure-requirements)
 - [Register Your Template](#register-your-template)
-- [Validate the Registry](#validate-the-registry)
+- [Validate and Test](#validate-and-test)
 - [Submit a Pull Request](#submit-a-pull-request)
 - [Review Criteria](#review-criteria)
+- [Official Templates](#official-templates)
 - [Questions](#questions)
 
 ---
@@ -31,23 +32,21 @@ This guide covers **contributed templates** — the community path.
 
 A contributed template should:
 
-- **Extend** an existing official stack with something meaningfully different — e.g. GraphQL instead of REST, tRPC, Redis caching, multi-tenancy, Sentry, etc.
-- **Be production-ready** — real project structure, not a toy example
-- **Use the `my-app` placeholder** consistently so the CLI can rename it
-- **Include Docker Compose** (or explain clearly how to run the database locally)
-- **Be hosted on GitHub** — the CLI clones it from a public repo
+- **Extend** an existing stack with something meaningfully different, e.g. GraphQL instead of REST, tRPC, Redis caching, multi-tenancy, Sentry
+- **Be production-ready**: real project structure, not a toy example
+- **Use the placeholders** (`{{PROJECT_NAME}}`, `my-app` in package names) so the CLI can rename the project
+- **Include Docker Compose** for its database, or explain in the README how to run it locally
+- **Install and build cleanly** with `npm install && npm run build` from a fresh copy
 
 ---
 
 ## Template Key Convention
 
-A contributed key must follow the base pattern plus a **variant suffix**:
+A contributed key is the base pattern plus a **variant suffix**:
 
 ```
 {monorepo}-{frontend}-{backend}-{database}-{orm}-{variant}
 ```
-
-Examples:
 
 | Official key | Your contributed key |
 |---|---|
@@ -56,144 +55,129 @@ Examples:
 | `turborepo-react-express-mongodb-mongoose` | `turborepo-react-express-mongodb-mongoose-redis` |
 
 **Rules:**
-- Your key must **not** exactly match any official key — add a variant suffix
-- Use only lowercase letters, numbers, and hyphens
-- The variant suffix should be descriptive (not `v2` or `alt`)
+- The key must **not** equal an official key: add a variant suffix
+- Lowercase letters, numbers and hyphens only
+- The suffix should be descriptive (not `v2` or `alt`)
+- Key segments use `nextjs` and `nestjs`; the registry `stack` uses the CLI values `next.js` and `nest.js` (the script converts them)
 
 ---
 
 ## Build the Template
 
-1. Build a working full-stack application with your chosen stack variant
-2. Replace your project name everywhere with the string `my-app` — the CLI will substitute the real name on scaffold
-3. Replace any hardcoded secrets or localhost URLs with `.env.example` variables
-4. Make sure `docker-compose up -d && npm install && npm run dev` works from the root
-
-### Placeholder usage
-
-The CLI replaces `my-app` in **file contents** and **file names**. Use it in:
-
-- `package.json` → `"name": "my-app"`, `"name": "@my-app/web"`, etc.
-- Docker service names
-- README title
-- Any import paths that include the project name
+1. Build a working full-stack application with your stack variant.
+2. Use `my-app` as the root `package.json` name and in scoped package names (`@my-app/...`), and `{{PROJECT_NAME}}` everywhere else (README title, `docker-compose.yml`, `.env.example`). The CLI replaces both with the real name.
+3. Put secrets and URLs in `.env.example` files, never in code.
+4. Make sure `npm install && npm run build` works from the template root, and that `docker compose up -d && npm run dev` starts the app.
 
 ---
 
 ## Template Structure Requirements
 
 ```
-your-template-key/
+templates/<your-template-key>/
 ├── apps/
-│   ├── web/
-│   └── api/
+│   ├── frontend/          # package.json "name": "{{PROJECT_NAME}}-frontend" (the CLI sets it)
+│   └── backend/           # package.json "name": "{{PROJECT_NAME}}-backend", with a "start" script
 ├── packages/
-│   ├── shared/
 │   ├── eslint-config/
 │   └── typescript-config/
 ├── docker-compose.yml
 ├── turbo.json
-├── package.json          # Root — "name": "my-app"
-└── .env.example
+├── package.json           # root, "name": "my-app", npm workspaces
+└── README.md              # "# {{PROJECT_NAME}}"
 ```
 
-- Keep the directory flat inside `templates/` — no nesting beyond the template key
-- The template key directory name must exactly match the registry key
+- The folder name must equal the registry key.
+- Keep `apps/frontend` and `apps/backend`: the CLI renames those two packages and the JWT option edits `apps/backend`.
+- The backend `start` script must run the built entry file (for example `node dist/index.js`); the e2e check fails when that file does not exist after `npm run build`.
 
 ---
 
 ## Register Your Template
 
-Use the provided script to register your template in `registry.json`:
+`scripts/add-template.mjs` adds your entry to the `contributed` section of `registry.json`.
 
-### Interactive (recommended for first-timers)
+### Interactive
 
 ```bash
-node scripts/add-template.mjs
+node templates/scripts/add-template.mjs
 ```
 
-The script will ask you for everything it needs.
-
-### Non-interactive (CI / scripted)
+### Non-interactive
 
 ```bash
-node scripts/add-template.mjs \
+node templates/scripts/add-template.mjs \
   --key        turborepo-nextjs-nestjs-postgresql-prisma-graphql \
   --description "NestJS + GraphQL (Apollo Server) variant" \
   --feature    "Turborepo monorepo" \
   --feature    "GraphQL API with Apollo Server" \
-  --feature    "Code-first schema with decorators" \
   --github     your-github-username \
   --github-url https://github.com/your-github-username \
   --repo-url   https://github.com/your-github-username/your-template-repo \
   --eslint --prettier --docker
 ```
 
-### Preview without writing (`--dry-run`)
-
-```bash
-node scripts/add-template.mjs --key ... --dry-run
-```
+Add `--dry-run` to preview the entry without writing it.
 
 ### What the script does
 
-1. Generates a UUID v4 for your template
-2. Validates the key (no conflict with official keys, correct segment count)
-3. Appends your entry to the `contributed` section of `registry.json`
-4. Prints the entry that was written
+1. Generates a UUID v4
+2. Validates the key (no conflict with official keys, at least 6 segments)
+3. Derives `stack` from the first 5 key segments and prints it for you to confirm
+4. Appends the entry to `contributed` in `registry.json` and prints it
 
-### Required fields
+### Fields
 
-| Flag | Description |
-|------|-------------|
-| `--key` | Unique key with variant suffix |
-| `--description` | One-line summary shown in `create-fs-app list --contributed` |
-| `--github` | Your GitHub username |
-| `--github-url` | Your GitHub profile URL |
-| `--repo-url` | URL of the repo containing the template |
+| Flag | Required | Description |
+|------|----------|-------------|
+| `--key` | yes | Unique key with variant suffix |
+| `--description` | yes | One-line summary shown in `create-fs-app list --contributed` |
+| `--github` | yes | Your GitHub username |
+| `--github-url` | yes | Your GitHub profile URL |
+| `--repo-url` | yes | Repository where you develop the template (shown as its source) |
+| `--feature <text>` | no | Repeatable feature bullet |
+| `--subfolder <path>` | no | Template folder relative to `templates/` (default `templates/<key>`) |
+| `--eslint`, `--prettier`, `--docker` | no | The template ships ESLint config, Prettier config, `docker-compose.yml` |
+| `--turbopack` | no | Next.js template (informational) |
 
-### Optional fields
-
-| Flag | Description |
-|------|-------------|
-| `--feature <text>` | Repeatable — feature bullet points |
-| `--subfolder <path>` | If the template lives in a subfolder of your repo |
-| `--eslint` | Template ships an ESLint config |
-| `--prettier` | Template ships a Prettier config |
-| `--docker` | Template ships docker-compose.yml |
-| `--turbopack` | Template supports `--turbopack` (Next.js projects only) |
+The CLI downloads contributed templates from this repository (`repoUrl`, `branch` and `path` at the top of `registry.json`), so the template files must be part of your PR.
 
 ---
 
-## Validate the Registry
+## Validate and Test
 
-After running `add-template.mjs`, validate the registry before opening a PR:
+From the repository root:
 
 ```bash
-node scripts/validate-registry.mjs
+# Registry structure, UUIDs, stack values, folders
+node templates/scripts/validate-registry.mjs
+
+# Scaffold your template with the local CLI, without network access
+pnpm install && pnpm --filter create-fs-app run build
+node packages/cli/dist/index.js my-test-app --template <your-uuid> \
+  --local-templates "$PWD/templates" --no-git
+cd my-test-app && npm install && npm run build
 ```
 
-This checks:
-- Required fields on all entries
-- UUID v4 format
-- No duplicate UUIDs across official and contributed sections
-- Official entries have no `contributor` field
-- Contributed entries have all `contributor` fields
-- Contributed keys do not exactly match official keys
+The validator checks:
+- `version` 3 and the top-level `repoUrl`, `branch`, `path`, `official`
+- Required fields on every entry: `description`, `features`, `stack` (5 lowercase values), `supports` (4 booleans)
+- UUID v4 format, no duplicate UUIDs across both sections
+- Official entries: no `contributor`, folder exists, no two entries with the same `stack`
+- Contributed entries: all `contributor` fields, key with a variant suffix that does not equal an official key; a missing folder is a warning
 
-The PR CI also runs this validator — it must pass before a merge.
+CI runs the validator on every pull request.
 
 ---
 
 ## Submit a Pull Request
 
-1. **Fork** this repo
+1. **Fork** the repository
 2. Create a branch: `git checkout -b add-template/your-variant-name`
-3. Add your template files to `templates/your-template-key/`
-4. Run `node scripts/add-template.mjs` to register it
-5. Run `node scripts/validate-registry.mjs` — must pass
-6. Commit and push: `git commit -m "feat: add turborepo-nextjs-nestjs-postgresql-prisma-graphql"`
-7. Open a Pull Request — describe what your template adds and why it's useful
+3. Add your template to `templates/templates/<your-template-key>/`
+4. Run `node templates/scripts/add-template.mjs` to register it
+5. Run `node templates/scripts/validate-registry.mjs` (must pass) and the scaffold test above
+6. Commit, push and open a pull request that describes what your template adds
 
 ---
 
@@ -202,18 +186,32 @@ The PR CI also runs this validator — it must pass before a merge.
 A contributed template PR is merged when it:
 
 - [ ] Passes `validate-registry.mjs`
-- [ ] Key follows the naming convention (base + variant suffix)
-- [ ] Template directory matches the registry key exactly
-- [ ] `my-app` placeholder used consistently
-- [ ] `docker-compose.yml` present and functional
-- [ ] All required contributor fields filled in
-- [ ] Description clearly states what makes this template different from the official version
+- [ ] Follows the key convention (base + variant suffix)
+- [ ] Has a folder that matches the registry key
+- [ ] Uses `{{PROJECT_NAME}}` / `my-app` consistently
+- [ ] Installs and builds from a fresh scaffold
+- [ ] Has a working `docker-compose.yml` (or documents the database setup)
+- [ ] Has all contributor fields filled in
+- [ ] Explains in the description what makes it different from the official template
+
+---
+
+## Official Templates
+
+An official template additionally needs:
+
+- An entry in `official` with a unique `stack`; no other official entry may have the same five values. A new stack value (for example a new backend) shows up in the CLI flags and wizard as soon as an official entry uses it.
+- The layout above with `apps/backend/.env.example`, `apps/frontend/.env.local.example` (Next.js) or `.env.example` (Vite), root `engines.node` `>=20.12.0`, and the shared `packages/{eslint-config,typescript-config}`.
+- `npm run lint` passing with `--max-warnings 0`.
+- A passing run of `node packages/cli/scripts/e2e-templates.mjs --template <key> --auth`.
+- The key added to the `template` list of the `e2e` job in `.github/workflows/test.yml`.
+- `pnpm --filter create-fs-app run build` afterwards, which copies the registry into the CLI's bundled fallback (`packages/cli/src/core/registry.fallback.json`); commit that file too.
 
 ---
 
 ## Questions
 
-- **Issues:** https://github.com/Om-jannu/create-fs-app-templates/issues
+- **Issues:** https://github.com/Om-jannu/create-fs-app/issues
 - **Discussions:** https://github.com/Om-jannu/create-fs-app/discussions
 
 ---

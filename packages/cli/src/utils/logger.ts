@@ -2,7 +2,7 @@
  * Logging utilities with debug mode support
  */
 
-import chalk from 'chalk';
+import pc from 'picocolors';
 
 // Check if debug mode is enabled
 const DEBUG = process.env.DEBUG === 'true' || process.env.DEBUG === '1';
@@ -12,47 +12,47 @@ export class Logger {
   /**
    * Debug message (only shown when DEBUG=true)
    */
-  static debug(message: string, ...args: any[]): void {
+  static debug(message: string, ...args: unknown[]): void {
     if (DEBUG) {
-      console.log(chalk.gray(`[DEBUG] ${message}`), ...args);
+      console.log(pc.gray(`[DEBUG] ${message}`), ...args);
     }
   }
 
   /**
    * Verbose message (only shown when VERBOSE=true or DEBUG=true)
    */
-  static verbose(message: string, ...args: any[]): void {
+  static verbose(message: string, ...args: unknown[]): void {
     if (VERBOSE || DEBUG) {
-      console.log(chalk.blue(`[VERBOSE] ${message}`), ...args);
+      console.log(pc.blue(`[VERBOSE] ${message}`), ...args);
     }
   }
 
   /**
    * Info message
    */
-  static info(message: string, ...args: any[]): void {
-    console.log(chalk.cyan(message), ...args);
+  static info(message: string, ...args: unknown[]): void {
+    console.log(pc.cyan(message), ...args);
   }
 
   /**
    * Success message
    */
-  static success(message: string, ...args: any[]): void {
-    console.log(chalk.green(message), ...args);
+  static success(message: string, ...args: unknown[]): void {
+    console.log(pc.green(message), ...args);
   }
 
   /**
-   * Warning message
+   * Warning message (stderr, in the same "Warning: ..." format as every CLI warning)
    */
-  static warn(message: string, ...args: any[]): void {
-    console.log(chalk.yellow(`⚠️  ${message}`), ...args);
+  static warn(message: string, ...args: unknown[]): void {
+    console.error(pc.yellow(`Warning: ${message}`), ...args);
   }
 
   /**
    * Error message
    */
-  static error(message: string, ...args: any[]): void {
-    console.error(chalk.red(`❌ ${message}`), ...args);
+  static error(message: string, ...args: unknown[]): void {
+    console.error(pc.red(`❌ ${message}`), ...args);
   }
 
   /**

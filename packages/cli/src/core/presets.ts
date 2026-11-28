@@ -6,16 +6,19 @@
 import fs from 'fs/promises';
 import path from 'path';
 import os from 'os';
-import { ProjectConfig } from '../types/index.js';
+import { z } from 'zod';
+import { ProjectOptionsSchema, type ProjectConfig, type ProjectOptions } from '../types/index.js';
 import { Logger } from '../utils/logger.js';
 
-const PRESETS_DIR = path.join(os.homedir(), '.create-fs-app', 'presets');
-const PRESETS_FILE = path.join(PRESETS_DIR, 'presets.json');
+/** Resolved lazily so HOME can change (tests). */
+function presetsFile(): string {
+  return path.join(os.homedir(), '.create-fs-app', 'presets', 'presets.json');
+}
 
 export interface Preset {
   name: string;
   description?: string;
-  config: Omit<ProjectConfig, 'name'>; // Exclude name as it's project-specific
+  config: ProjectOptions; // project name excluded: it is project-specific
   createdAt: string;
   lastUsed?: string;
 }
@@ -23,47 +26,81 @@ export interface Preset {
 interface PresetsData {
   version: string;
   presets: Record<string, Preset>;
+  /** Entries that failed to parse; written back unchanged so they are not lost. */
+  invalid: Record<string, unknown>;
 }
 
 /**
- * Ensure presets directory exists
+ * v2 presets stored `{ monorepo, apps: { frontend: {...}, backend: {...} } }`.
+ * Map them to the v3 shape; v2-only keys (styling, apiStyle, turbopack) are dropped.
  */
-async function ensurePresetsDir(): Promise<void> {
-  try {
-    await fs.mkdir(PRESETS_DIR, { recursive: true });
-  } catch (error) {
-    Logger.warn('Failed to create presets directory');
-  }
+function migrateV2Config(raw: unknown): unknown {
+  if (typeof raw !== 'object' || raw === null || !('apps' in raw)) return raw;
+  const v2 = raw as {
+    monorepo?: string; packageManager?: string; ci?: boolean;
+    apps?: {
+      frontend?: { framework?: string; eslint?: boolean; prettier?: boolean };
+      backend?: { framework?: string; database?: string; orm?: string; auth?: string; docker?: boolean };
+    };
+  };
+  const fe = v2.apps?.frontend ?? {};
+  const be = v2.apps?.backend ?? {};
+  const complete = v2.monorepo && fe.framework && be.framework && be.database && be.orm;
+  return {
+    stack: complete
+      ? { monorepo: v2.monorepo, frontend: fe.framework, backend: be.framework, database: be.database, orm: be.orm }
+      : undefined,
+    packageManager: v2.packageManager,
+    ci:             v2.ci,
+    eslint:         fe.eslint,
+    prettier:       fe.prettier,
+    docker:         be.docker,
+    auth:           be.auth,
+  };
 }
 
+export const PresetConfigSchema = z.preprocess(migrateV2Config, ProjectOptionsSchema);
+
+const StoredPresetSchema = z.object({
+  name:        z.string(),
+  description: z.string().optional(),
+  config:      PresetConfigSchema,
+  createdAt:   z.string(),
+  lastUsed:    z.string().optional(),
+});
+
 /**
- * Load all presets
+ * Load all presets. Presets that no longer parse are skipped with a warning.
  */
 async function loadPresets(): Promise<PresetsData> {
-  await ensurePresetsDir();
-  
+  let raw: { version?: string; presets?: Record<string, unknown> };
   try {
-    const content = await fs.readFile(PRESETS_FILE, 'utf-8');
-    return JSON.parse(content);
+    raw = JSON.parse(await fs.readFile(presetsFile(), 'utf-8'));
   } catch {
-    return {
-      version: '1',
-      presets: {}
-    };
+    return { version: '2', presets: {}, invalid: {} };
   }
+
+  const presets: Record<string, Preset> = {};
+  const invalid: Record<string, unknown> = {};
+  for (const [name, value] of Object.entries(raw.presets ?? {})) {
+    const parsed = StoredPresetSchema.safeParse(value);
+    if (parsed.success) {
+      presets[name] = parsed.data;
+    } else {
+      invalid[name] = value;
+      Logger.warn(`Ignoring preset "${name}": it does not match the current format`);
+    }
+  }
+  return { version: '2', presets, invalid };
 }
 
-/**
- * Save presets
- */
 async function savePresets(data: PresetsData): Promise<void> {
-  await ensurePresetsDir();
-  await fs.writeFile(PRESETS_FILE, JSON.stringify(data, null, 2));
+  const file = presetsFile();
+  await fs.mkdir(path.dirname(file), { recursive: true });
+  const out = { version: data.version, presets: { ...data.invalid, ...data.presets } };
+  await fs.writeFile(file, JSON.stringify(out, null, 2));
 }
 
-/**
- * Save a preset
- */
 /** Returns true if the name collides with a built-in preset (case-insensitive). */
 export function isBuiltinPresetName(name: string): boolean {
   return Object.keys(BUILTIN_PRESETS).some(k => k.toLowerCase() === name.toLowerCase());
@@ -77,13 +114,13 @@ export async function userPresetExists(name: string): Promise<boolean> {
 
 export async function savePreset(
   name: string,
-  config: ProjectConfig,
+  config: ProjectConfig | ProjectOptions,
   description?: string
 ): Promise<void> {
   const data = await loadPresets();
 
-  // Remove project name from config
-  const { name: _, ...configWithoutName } = config;
+  // Strip the project name (and anything else not part of a preset)
+  const options = ProjectOptionsSchema.parse(config);
 
   // Preserve original createdAt when overwriting an existing preset
   const existingCreatedAt = data.presets[name]?.createdAt;
@@ -91,7 +128,7 @@ export async function savePreset(
   data.presets[name] = {
     name,
     description,
-    config: configWithoutName,
+    config: options,
     createdAt: existingCreatedAt ?? new Date().toISOString(),
   };
 
@@ -105,15 +142,14 @@ export async function savePreset(
 export async function loadPreset(name: string): Promise<Preset | null> {
   const data = await loadPresets();
   const preset = data.presets[name];
-  
+
   if (preset) {
     // Update last used time
     preset.lastUsed = new Date().toISOString();
-    data.presets[name] = preset;
     await savePresets(data);
   }
-  
-  return preset || null;
+
+  return preset ?? null;
 }
 
 /**
@@ -129,39 +165,16 @@ export async function listPresets(): Promise<Preset[]> {
  */
 export async function deletePreset(name: string): Promise<boolean> {
   const data = await loadPresets();
-  
-  if (data.presets[name]) {
+
+  if (data.presets[name] || name in data.invalid) {
     delete data.presets[name];
+    delete data.invalid[name];
     await savePresets(data);
     Logger.success(`Preset "${name}" deleted successfully`);
     return true;
   }
-  
+
   return false;
-}
-
-/**
- * Check if preset exists
- */
-export async function hasPreset(name: string): Promise<boolean> {
-  const data = await loadPresets();
-  return name in data.presets;
-}
-
-/**
- * Get preset configuration merged with project name
- */
-export async function getPresetConfig(presetName: string, projectName: string): Promise<ProjectConfig | null> {
-  const preset = await loadPreset(presetName);
-  
-  if (!preset) {
-    return null;
-  }
-  
-  return {
-    name: projectName,
-    ...preset.config
-  } as ProjectConfig;
 }
 
 /**
@@ -171,80 +184,30 @@ export const BUILTIN_PRESETS: Record<string, Omit<Preset, 'createdAt'>> = {
   'saas-starter': {
     name: 'saas-starter',
     description: 'Modern SaaS application with Next.js, NestJS, PostgreSQL, and Prisma',
-    config: {
-      monorepo: 'turborepo' as any,
-      packageManager: 'pnpm' as any,
-      ci: false,
-      apps: {
-        frontend: {
-          framework: 'next.js' as any,
-          styling: 'tailwind',
-          eslint: true,
-          prettier: true,
-          turbopack: false,
-        },
-        backend: {
-          framework: 'nest.js' as any,
-          database: 'postgresql' as any,
-          orm: 'prisma',
-          apiStyle: 'rest' as any,
-          auth: 'none' as any,
-          docker: true,
-        }
-      }
-    }
+    config: ProjectOptionsSchema.parse({
+      stack: { monorepo: 'turborepo', frontend: 'next.js', backend: 'nest.js', database: 'postgresql', orm: 'prisma' },
+      packageManager: 'pnpm',
+    }),
   },
   'ecommerce': {
     name: 'ecommerce',
     description: 'E-commerce platform with React, Express, and MongoDB',
-    config: {
-      monorepo: 'turborepo' as any,
-      packageManager: 'npm' as any,
-      ci: false,
-      apps: {
-        frontend: {
-          framework: 'react' as any,
-          styling: 'tailwind',
-          eslint: true,
-          prettier: true,
-          turbopack: false,
-        },
-        backend: {
-          framework: 'express' as any,
-          database: 'mongodb' as any,
-          orm: 'mongoose',
-          apiStyle: 'rest' as any,
-          auth: 'none' as any,
-          docker: true,
-        }
-      }
-    }
+    config: ProjectOptionsSchema.parse({
+      stack: { monorepo: 'turborepo', frontend: 'react', backend: 'express', database: 'mongodb', orm: 'mongoose' },
+      packageManager: 'npm',
+    }),
   },
   'minimal': {
     name: 'minimal',
-    description: 'Minimal setup with React, Express, and PostgreSQL',
-    config: {
-      monorepo: 'turborepo' as any,
-      packageManager: 'npm' as any,
-      ci: false,
-      apps: {
-        frontend: {
-          framework: 'react' as any,
-          styling: 'css',
-          eslint: false,
-          prettier: false,
-          turbopack: false,
-        },
-        backend: {
-          framework: 'express' as any,
-          database: 'postgresql' as any,
-          apiStyle: 'rest' as any,
-          auth: 'none' as any,
-          docker: false,
-        }
-      }
-    }
-  }
+    description: 'Minimal setup with React, Express, PostgreSQL, and Prisma',
+    config: ProjectOptionsSchema.parse({
+      stack: { monorepo: 'turborepo', frontend: 'react', backend: 'express', database: 'postgresql', orm: 'prisma' },
+      packageManager: 'npm',
+      eslint: false,
+      prettier: false,
+      docker: false,
+    }),
+  },
 };
 
 /**
@@ -253,7 +216,7 @@ export const BUILTIN_PRESETS: Record<string, Omit<Preset, 'createdAt'>> = {
 export function getBuiltinPreset(name: string): Preset | null {
   const builtin = BUILTIN_PRESETS[name];
   if (!builtin) return null;
-  
+
   return {
     ...builtin,
     createdAt: new Date().toISOString()

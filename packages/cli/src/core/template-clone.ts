@@ -1,187 +1,200 @@
 /**
- * Template Cloning and Customization
- * Handles downloading templates and customizing them for the user
+ * Template download and customization
  */
 
-import { execa } from 'execa';
 import fs from 'fs/promises';
 import path from 'path';
-import os from 'os';
-import { randomUUID } from 'crypto';
 import { ProjectConfig } from '../types/index.js';
-import { getTemplate, TemplateMetadata } from './template-registry.js';
+import { TemplateMetadata } from './template-registry.js';
 import { Logger } from '../utils/logger.js';
-import {
-  isTemplateCached,
-  getCachedTemplatePath,
-  cacheTemplate,
-  copyCachedTemplate
-} from './template-cache.js';
+import { run } from '../utils/exec.js';
+import { downloadTemplate } from './download.js';
+import { getTemplateFromCache } from './template-cache.js';
+import { describeJwtAuth, generateJwtAuth, supportsAuth } from './auth/jwt.js';
+
+/**
+ * official    — from the official registry section
+ * contributed — from the contributed section (same layout as official)
+ * custom      — --template-url; only generic changes are applied
+ */
+export type TemplateKind = 'official' | 'contributed' | 'custom';
+
+export interface CustomizeOptions {
+  kind: TemplateKind;
+}
 
 export interface CloneOptions {
-  targetDir: string;
-  config: ProjectConfig;
-  depth?: number;
+  /** --no-cache: download directly, neither read nor write the cache. */
+  noCache?: boolean;
 }
 
 /**
- * Clone a template repository (with caching support)
+ * Copy a template into `targetDir` (which must not exist):
+ * local path → copy; otherwise cache (24 h) → tarball download.
  */
 export async function cloneTemplate(
   template: TemplateMetadata,
   targetDir: string,
-  branch: string = 'main',
-  skipCache: boolean = false
+  options: CloneOptions = {},
 ): Promise<void> {
-  const { url, subfolder, localPath } = template;
+  const { url, localPath } = template;
 
+  if (localPath) {
+    Logger.verbose(`Using local template from: ${localPath}`);
+    try {
+      await fs.access(localPath);
+    } catch {
+      throw new Error(`Local template not found at: ${localPath}`);
+    }
+    await fs.cp(localPath, targetDir, { recursive: true });
+    return;
+  }
+
+  if (!url) {
+    throw new Error('Template has neither a local path nor a repository URL');
+  }
+
+  if (options.noCache) {
+    Logger.verbose('Cache skipped, downloading a fresh copy...');
+    await downloadTemplate({ repoUrl: url, ref: template.branch ?? 'HEAD', subfolder: template.subfolder }, targetDir);
+    return;
+  }
+
+  const cachedPath = await getTemplateFromCache(template);
+  await fs.cp(cachedPath, targetDir, { recursive: true });
+}
+
+// ── Customization ─────────────────────────────────────────────────────────────
+
+interface PackageJson {
+  name?: string;
+  description?: string;
+  packageManager?: string;
+  scripts?: Record<string, string>;
+  dependencies?: Record<string, string>;
+  devDependencies?: Record<string, string>;
+  peerDependencies?: Record<string, string>;
+  pnpm?: Record<string, unknown>;
+  [key: string]: unknown;
+}
+
+const APP_PACKAGES = ['frontend', 'backend'] as const;
+
+async function readJson<T>(file: string): Promise<T | null> {
   try {
-    // If it's a local template, just copy it
-    if (localPath) {
-      Logger.verbose(`Using local template from: ${localPath}`);
-
-      // Check if local template exists
-      try {
-        await fs.access(localPath);
-      } catch {
-        throw new Error(`Local template not found at: ${localPath}`);
-      }
-
-      // Copy local template to target
-      await fs.cp(localPath, targetDir, { recursive: true });
-      return;
-    }
-
-    // Check if template is cached (skipped when --no-cache is passed)
-    if (!skipCache) {
-      const cachedPath = await getCachedTemplatePath(template);
-      if (cachedPath) {
-        Logger.verbose('Using cached template');
-        await copyCachedTemplate(cachedPath, targetDir);
-        return;
-      }
-    }
-
-    Logger.verbose(skipCache ? 'Cache skipped, downloading fresh copy...' : 'Template not cached, downloading...');
-
-    if (subfolder && url) {
-      // Clone entire repo to temp directory, then copy specific subfolder
-      // Use UUID to prevent race conditions with simultaneous runs
-      const tempDir = path.join(os.tmpdir(), `.cfs-temp-${randomUUID()}`);
-
-      try {
-        // Clone with shallow depth for speed
-        await execa('git', [
-          'clone',
-          '--depth',
-          '1',
-          '--branch',
-          branch,
-          '--single-branch',
-          url,
-          tempDir
-        ]);
-
-        // Copy the specific subfolder to target directory
-        const templatePath = path.join(tempDir, subfolder);
-
-        // Check if the subfolder exists
-        try {
-          await fs.access(templatePath);
-        } catch {
-          throw new Error(`Template subfolder "${subfolder}" not found in repository`);
-        }
-
-        // Copy the template folder contents to target
-        await fs.cp(templatePath, targetDir, { recursive: true });
-
-        // Cache the template for future use (skipped when --no-cache)
-        if (!skipCache) {
-          Logger.verbose('Caching template for future use...');
-          await cacheTemplate(template, branch).catch(() => {
-            Logger.warn('Failed to cache template, continuing anyway');
-          });
-        }
-
-        // Clean up temp directory
-        await fs.rm(tempDir, { recursive: true, force: true });
-      } catch (error) {
-        // Clean up temp directory on error
-        try {
-          await fs.rm(tempDir, { recursive: true, force: true });
-        } catch {}
-        throw error;
-      }
-    } else if (url) {
-      // Direct clone (for individual template repositories)
-      await execa('git', [
-        'clone',
-        '--depth',
-        '1',
-        '--branch',
-        branch,
-        url,
-        targetDir
-      ]);
-
-      // Remove .git directory to start fresh
-      const gitDir = path.join(targetDir, '.git');
-      await fs.rm(gitDir, { recursive: true, force: true });
-
-      // Cache the template (skipped when --no-cache)
-      if (!skipCache) {
-        Logger.verbose('Caching template for future use...');
-        await cacheTemplate(template, branch).catch(() => {
-          Logger.warn('Failed to cache template, continuing anyway');
-        });
-      }
-    }
-  } catch (error) {
-    throw new Error(`Failed to clone template: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    return JSON.parse(await fs.readFile(file, 'utf-8')) as T;
+  } catch {
+    return null;
   }
 }
 
+async function writeJson(file: string, data: unknown): Promise<void> {
+  await fs.writeFile(file, JSON.stringify(data, null, 2) + '\n');
+}
+
+/** Root + apps/* package.json paths that exist. */
+async function projectPackageFiles(targetDir: string): Promise<string[]> {
+  const candidates = [
+    path.join(targetDir, 'package.json'),
+    ...APP_PACKAGES.map(app => path.join(targetDir, 'apps', app, 'package.json')),
+  ];
+  const found: string[] = [];
+  for (const file of candidates) {
+    try {
+      await fs.access(file);
+      found.push(file);
+    } catch {
+      // not part of this template
+    }
+  }
+  return found;
+}
+
 /**
- * Customize the cloned template with user's configuration
+ * Customize the copied template with the user's configuration.
  */
 export async function customizeTemplate(
   targetDir: string,
-  config: ProjectConfig
+  config: ProjectConfig,
+  options: CustomizeOptions,
 ): Promise<void> {
-  // 1. Update package.json with project name + packageManager field
-  await updatePackageJson(targetDir, config);
+  const custom = options.kind === 'custom';
 
-  // 2. Replace placeholders in files
-  await replacePlaceholders(targetDir, config);
+  // 1. package.json names + packageManager (+ pnpm build allow-list)
+  await updatePackageJson(targetDir, config, custom);
 
-  // 3. Update README with project-specific info
-  await updateReadme(targetDir, config);
+  // 2. Placeholders
+  await replacePlaceholders(targetDir, config, custom);
 
-  // 4. Handle optional features (remove if not selected)
-  await handleOptionalFeatures(targetDir, config);
+  // 3. ESLint / Prettier / Docker toggles (official and contributed only)
+  if (!custom) {
+    await applyToggles(targetDir, config);
+  }
 
-  // 5. Update environment variables template
-  await updateEnvTemplate(targetDir, config);
+  // 4. GitHub Actions CI
+  if (config.ci) {
+    await generateCiWorkflow(targetDir, config);
+  }
 
-  // 6. Fix workspace protocol for pnpm
-  //    Templates ship with "@repo/*": "*" (npm-style).
-  //    pnpm requires "workspace:*" — without it pnpm tries the npm registry → 404.
+  // 5. JWT auth (official and contributed only)
+  if (!custom && config.auth === 'jwt') {
+    const backend = config.stack?.backend;
+    if (!supportsAuth(backend)) {
+      throw new Error(`--auth jwt is not available for the ${backend ?? 'unknown'} backend`);
+    }
+    await generateJwtAuth(targetDir, backend, config.packageManager);
+  }
+
+  // 6. pnpm needs "workspace:*" for local packages (templates ship npm-style "*")
   if (config.packageManager === 'pnpm') {
     await fixWorkspaceProtocol(targetDir);
   }
 }
 
 /**
- * Detect the installed version of a package manager.
- * Returns e.g. "pnpm@9.15.0" or falls back to a safe default.
+ * The changes customizeTemplate will make, for --dry-run.
+ */
+export function describeCustomizations(config: ProjectConfig, kind: TemplateKind): string[] {
+  const custom = kind === 'custom';
+  const actions: string[] = [];
+
+  actions.push(custom
+    ? `Set package.json name to "${config.name}"`
+    : `Set package names: ${config.name}, ${config.name}-frontend, ${config.name}-backend`);
+  actions.push(`Set packageManager to ${config.packageManager}`);
+  actions.push(custom
+    ? `Replace {{PROJECT_NAME}} with "${config.name}"`
+    : `Replace {{PROJECT_NAME}} and stack placeholders (project name "${config.name}")`);
+
+  if (config.packageManager === 'pnpm') {
+    actions.push(`Write pnpm-workspace.yaml and the pnpm build allow-list (${buildAllowList(config).join(', ')})`);
+    actions.push('Rewrite @repo/* dependencies to workspace:*');
+  }
+
+  if (!custom) {
+    if (!config.docker) actions.push('Remove Docker files (docker-compose.yml, .dockerignore, Dockerfiles)');
+    if (!config.eslint) actions.push('Remove ESLint configs, lint scripts and the turbo lint task');
+    if (!config.prettier) actions.push('Remove Prettier configs, the format script and prettier devDependencies');
+  }
+
+  if (config.ci) actions.push('Generate .github/workflows/ci.yml');
+
+  const backend = config.stack?.backend;
+  if (!custom && config.auth === 'jwt' && supportsAuth(backend)) {
+    actions.push(...describeJwtAuth(backend));
+  }
+
+  return actions;
+}
+
+/**
+ * Detect the installed version of a package manager, e.g. "pnpm@9.15.0".
  */
 async function detectPackageManagerVersion(pm: string): Promise<string> {
   try {
-    const result = await execa(pm, ['--version']);
-    const version = result.stdout.trim();
-    return `${pm}@${version}`;
+    const result = await run(pm, ['--version'], { timeout: 10_000 });
+    return `${pm}@${result.stdout.trim()}`;
   } catch {
-    // Fallback versions if detection fails
     const defaults: Record<string, string> = {
       pnpm: 'pnpm@9.0.0',
       yarn: 'yarn@1.22.22',
@@ -192,78 +205,62 @@ async function detectPackageManagerVersion(pm: string): Promise<string> {
 }
 
 /**
- * Update root and nested package.json files.
- * Also fixes the `packageManager` field in the root to match the user's choice.
+ * Update package.json files: root name + packageManager (all kinds); app
+ * package names and descriptions (official and contributed only).
  */
 async function updatePackageJson(
   targetDir: string,
-  config: ProjectConfig
+  config: ProjectConfig,
+  custom: boolean,
 ): Promise<void> {
   const pm = config.packageManager;
   const pmVersion = await detectPackageManagerVersion(pm);
+  const allowed = buildAllowList(config);
 
-  const packageJsonPaths = [
-    path.join(targetDir, 'package.json'),
-    path.join(targetDir, 'apps', 'frontend', 'package.json'),
-    path.join(targetDir, 'apps', 'backend', 'package.json'),
-  ];
+  const rootFile = path.join(targetDir, 'package.json');
+  const root = await readJson<PackageJson>(rootFile);
+  if (root) {
+    root.name = config.name;
+    root.packageManager = pmVersion;
+    if (!custom) root.description = `${config.name} - Full-stack application`;
 
-  for (const pkgPath of packageJsonPaths) {
-    try {
-      const pkgContent = await fs.readFile(pkgPath, 'utf-8');
-      const pkg = JSON.parse(pkgContent);
+    // Both formats so the project works across pnpm 9/10/11:
+    // pnpm 9/10: onlyBuiltDependencies (array), pnpm 11: allowBuilds (map)
+    if (pm === 'pnpm') {
+      root.pnpm = {
+        ...(root.pnpm ?? {}),
+        onlyBuiltDependencies: allowed,
+        allowBuilds: Object.fromEntries(allowed.map(n => [n, true])),
+      };
+    }
+    await writeJson(rootFile, root);
+  }
 
-      // Update name based on location
-      if (pkgPath.includes('frontend')) {
-        pkg.name = `${config.name}-frontend`;
-      } else if (pkgPath.includes('backend')) {
-        pkg.name = `${config.name}-backend`;
-      } else {
-        pkg.name = config.name;
-        // Fix the packageManager field in root package.json only
-        pkg.packageManager = pmVersion;
-
-        // Write both formats so the project works across pnpm 9/10/11.
-        // pnpm 9/10: onlyBuiltDependencies (array of names)
-        // pnpm 11:   allowBuilds (object map name → true)
-        if (pm === 'pnpm') {
-          const allowed = buildAllowList(config);
-          const allowBuildsMap = Object.fromEntries(allowed.map(n => [n, true]));
-          pkg.pnpm = {
-            ...(pkg.pnpm ?? {}),
-            onlyBuiltDependencies: allowed,  // pnpm 9/10
-            allowBuilds: allowBuildsMap,     // pnpm 11
-          };
-        }
-      }
-
-      // Update description
+  if (!custom) {
+    for (const app of APP_PACKAGES) {
+      const file = path.join(targetDir, 'apps', app, 'package.json');
+      const pkg = await readJson<PackageJson>(file);
+      if (!pkg) continue;
+      pkg.name = `${config.name}-${app}`;
       pkg.description = `${config.name} - Full-stack application`;
-
-      await fs.writeFile(pkgPath, JSON.stringify(pkg, null, 2) + '\n');
-    } catch {
-      // File might not exist, that's okay
-      continue;
+      await writeJson(file, pkg);
     }
   }
 
   // pnpm-workspace.yaml — workspace discovery + build-script allowlist.
-  //
-  // pnpm changed the config key across major versions:
-  //   pnpm  9:  package.json  pnpm.onlyBuiltDependencies  (array of names)
-  //   pnpm 10:  package.json  pnpm.onlyBuiltDependencies  (array of names)
-  //             pnpm-workspace.yaml  onlyBuiltDependencies (array of names)
-  //   pnpm 11:  pnpm-workspace.yaml  allowBuilds           (map name→true)
-  //
-  // We write BOTH formats so the project works on pnpm 9/10/11.
+  //   pnpm 9/10: onlyBuiltDependencies (array of names)
+  //   pnpm 11:   allowBuilds           (map name → true)
   if (pm === 'pnpm') {
     const workspaceFile = path.join(targetDir, 'pnpm-workspace.yaml');
-    const allowed = buildAllowList(config);
-
-    // pnpm 11 format: allowBuilds map (name → true)
-    const allowBuildsMap = allowed.map(p => `  "${p}": true`).join('\n');
-    // pnpm 9/10 format: onlyBuiltDependencies list
-    const onlyBuiltList = allowed.map(p => `  - "${p}"`).join('\n');
+    // A custom template's own workspace file knows its layout better than we do
+    if (custom) {
+      try {
+        await fs.access(workspaceFile);
+        return;
+      } catch {
+        // none shipped: write ours
+      }
+    }
 
     const content = [
       'packages:',
@@ -272,11 +269,11 @@ async function updatePackageJson(
       '',
       '# pnpm 11+: allowBuilds map (package name → true/false)',
       'allowBuilds:',
-      allowBuildsMap,
+      allowed.map(p => `  "${p}": true`).join('\n'),
       '',
       '# pnpm 9/10: onlyBuiltDependencies list (kept for older pnpm compat)',
       'onlyBuiltDependencies:',
-      onlyBuiltList,
+      allowed.map(p => `  - "${p}"`).join('\n'),
       '',
     ].join('\n');
     await fs.writeFile(workspaceFile, content);
@@ -284,225 +281,178 @@ async function updatePackageJson(
 }
 
 /**
- * Packages that need to run postinstall/build scripts.
- * Listed in both package.json (pnpm <10) and pnpm-workspace.yaml (pnpm 10+).
+ * Packages that need to run postinstall/build scripts under pnpm.
  *
  * Discovery process: scaffold each template combination with --no-install,
  * run `pnpm install`, and collect ERR_PNPM_IGNORED_BUILDS output.
  *
- * Results per stack:
  *   All templates          → sharp, unrs-resolver, esbuild
  *   Prisma templates       → @prisma/engines, prisma
- *   NestJS templates       → @nestjs/core, @scarf/scarf
- *                            (@scarf/scarf is NestJS's telemetry runner)
- *   Express templates      → no additional packages
+ *   NestJS templates       → @nestjs/core, @scarf/scarf (NestJS telemetry)
  */
-function buildAllowList(config: ProjectConfig): string[] {
-  const list = [
-    'sharp',          // Next.js image optimisation (all templates)
-    'unrs-resolver',  // Rust-based module resolver (all templates)
-    'esbuild',        // Build tool used across the stack (all templates)
-  ];
+export function buildAllowList(config: ProjectConfig): string[] {
+  const list = ['sharp', 'unrs-resolver', 'esbuild'];
 
-  if (config.apps.backend.orm === 'prisma') {
+  if (config.stack?.orm === 'prisma') {
     list.push('@prisma/engines', 'prisma');
   }
 
-  if (config.apps.backend.framework === 'nest.js') {
+  if (config.stack?.backend === 'nest.js') {
     list.push('@nestjs/core', '@scarf/scarf');
   }
 
   return list;
 }
 
+// Only text files with these extensions are processed
+const TEXT_EXTENSIONS = ['.md', '.json', '.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.vue', '.env', '.example', '.yml', '.yaml', '.html', '.css'];
+const SKIP_DIRS = new Set(['node_modules', '.git', 'dist']);
+
+async function walkFiles(dir: string, visit: (file: string) => Promise<void>): Promise<void> {
+  const entries = await fs.readdir(dir, { withFileTypes: true });
+  for (const entry of entries) {
+    if (SKIP_DIRS.has(entry.name)) continue;
+    const fullPath = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      await walkFiles(fullPath, visit);
+    } else if (entry.isFile()) {
+      await visit(fullPath);
+    }
+  }
+}
+
 /**
- * Replace placeholder variables in all files
- * Placeholders: {{PROJECT_NAME}}, {{FRONTEND_FRAMEWORK}}, etc.
+ * Replace placeholders in text files. Custom templates only get {{PROJECT_NAME}}.
  */
 async function replacePlaceholders(
   targetDir: string,
-  config: ProjectConfig
+  config: ProjectConfig,
+  custom: boolean,
 ): Promise<void> {
-  const placeholders: Record<string, string> = {
-    '{{PROJECT_NAME}}': config.name,
-    '{{FRONTEND_FRAMEWORK}}': config.apps.frontend.framework,
-    '{{BACKEND_FRAMEWORK}}': config.apps.backend.framework,
-    '{{DATABASE}}': config.apps.backend.database,
-    '{{ORM}}': config.apps.backend.orm || 'none',
-    '{{PACKAGE_MANAGER}}': config.packageManager,
-    '{{MONOREPO_FRAMEWORK}}': config.monorepo,
-    // Scoped package names use 'my-app' as safe placeholder ({{}} invalid in npm names)
-    '@my-app/': `@${config.name}/`,
-    '"name": "my-app"': `"name": "${config.name}"`,
-  };
+  const placeholders: Record<string, string> = { '{{PROJECT_NAME}}': config.name };
 
-  // Only process text files with these extensions for performance
-  const TEXT_EXTENSIONS = ['.md', '.json', '.ts', '.tsx', '.js', '.jsx', '.env', '.example', '.yml', '.yaml'];
+  if (!custom) {
+    const stack = config.stack;
+    Object.assign(placeholders, {
+      '{{PACKAGE_MANAGER}}': config.packageManager,
+      // Scoped package names use 'my-app' as safe placeholder ({{}} is invalid in npm names)
+      '@my-app/': `@${config.name}/`,
+      '"name": "my-app"': `"name": "${config.name}"`,
+    });
+    if (stack) {
+      Object.assign(placeholders, {
+        '{{MONOREPO_FRAMEWORK}}': stack.monorepo,
+        '{{FRONTEND_FRAMEWORK}}': stack.frontend,
+        '{{BACKEND_FRAMEWORK}}':  stack.backend,
+        '{{DATABASE}}':           stack.database,
+        '{{ORM}}':                stack.orm,
+      });
+    }
+  }
 
-  async function processFile(filePath: string): Promise<void> {
+  await walkFiles(targetDir, async (filePath) => {
+    const name = path.basename(filePath);
+    if (!TEXT_EXTENSIONS.some(ext => name.endsWith(ext)) && !name.startsWith('.env')) return;
+
+    let content: string;
     try {
-      // Skip non-text files for performance
-      const hasTextExtension = TEXT_EXTENSIONS.some(ext => filePath.endsWith(ext));
-      if (!hasTextExtension) return;
-
-      let content = await fs.readFile(filePath, 'utf-8');
-      let modified = false;
-
-      // Use simple string replacement instead of regex to avoid issues with special characters
-      for (const [placeholder, value] of Object.entries(placeholders)) {
-        if (content.includes(placeholder)) {
-          content = content.split(placeholder).join(value);
-          modified = true;
-        }
-      }
-
-      if (modified) {
-        await fs.writeFile(filePath, content);
-      }
-    } catch (error) {
-      // Skip files that can't be read as text
+      content = await fs.readFile(filePath, 'utf-8');
+    } catch {
+      return; // unreadable: leave as is
     }
-  }
 
-  async function walkDir(dir: string): Promise<void> {
-    const entries = await fs.readdir(dir, { withFileTypes: true });
-
-    for (const entry of entries) {
-      const fullPath = path.join(dir, entry.name);
-
-      // Skip node_modules and .git
-      if (entry.name === 'node_modules' || entry.name === '.git' || entry.name === 'dist') {
-        continue;
-      }
-
-      if (entry.isDirectory()) {
-        await walkDir(fullPath);
-      } else if (entry.isFile()) {
-        await processFile(fullPath);
+    let modified = false;
+    for (const [placeholder, value] of Object.entries(placeholders)) {
+      if (content.includes(placeholder)) {
+        content = content.split(placeholder).join(value);
+        modified = true;
       }
     }
-  }
-
-  await walkDir(targetDir);
+    if (modified) await fs.writeFile(filePath, content);
+  });
 }
 
-/**
- * Update README with project-specific information
- */
-async function updateReadme(
-  targetDir: string,
-  config: ProjectConfig
-): Promise<void> {
-  const readmePath = path.join(targetDir, 'README.md');
-
-  try {
-    let readme = await fs.readFile(readmePath, 'utf-8');
-
-    // Add project name as title if not already there
-    if (!readme.startsWith(`# ${config.name}`)) {
-      const techStack = `
-## Tech Stack
-
-| Layer           | Choice |
-|-----------------|--------|
-| Monorepo        | ${config.monorepo} |
-| Frontend        | ${config.apps.frontend.framework} |
-| Styling         | ${config.apps.frontend.styling} |
-| Backend         | ${config.apps.backend.framework} |
-| Database        | ${config.apps.backend.database} |
-| ORM             | ${config.apps.backend.orm || 'none'} |
-| API style       | ${config.apps.backend.apiStyle} |
-| Auth            | ${config.apps.backend.auth} |
-| Package manager | ${config.packageManager} |
-| ESLint          | ${config.apps.frontend.eslint ? '✓' : '✗'} |
-| Prettier        | ${config.apps.frontend.prettier ? '✓' : '✗'} |
-| Turbopack       | ${config.apps.frontend.turbopack ? '✓' : '✗'} |
-| Docker          | ${config.apps.backend.docker ? '✓' : '✗'} |
-| GitHub Actions  | ${config.ci ? '✓' : '✗'} |
-
-`;
-      readme = `# ${config.name}\n\n${techStack}${readme}`;
-    }
-
-    await fs.writeFile(readmePath, readme);
-  } catch (error) {
-    // README might not exist
+async function removeFiles(targetDir: string, relativePaths: string[]): Promise<void> {
+  for (const relative of relativePaths) {
+    await fs.rm(path.join(targetDir, relative), { force: true });
   }
 }
 
+const DOCKER_FILES = [
+  'Dockerfile',
+  'docker-compose.yml',
+  'docker-compose.yaml',
+  'compose.yml',
+  'compose.yaml',
+  '.dockerignore',
+  'apps/backend/Dockerfile',
+  'apps/backend/.dockerignore',
+  'apps/frontend/Dockerfile',
+  'apps/frontend/.dockerignore',
+];
+
+const ESLINT_FILES = [
+  'eslint.config.mjs',
+  'eslint.config.js',
+  '.eslintrc.json',
+  '.eslintrc.js',
+  'apps/frontend/eslint.config.mjs',
+  'apps/frontend/eslint.config.js',
+  'apps/frontend/.eslintrc.json',
+  'apps/backend/eslint.config.mjs',
+  'apps/backend/eslint.config.js',
+  'apps/backend/.eslintrc.json',
+];
+
+const PRETTIER_FILES = [
+  '.prettierrc',
+  '.prettierrc.json',
+  '.prettierignore',
+  'apps/frontend/.prettierrc',
+  'apps/backend/.prettierrc',
+];
+
 /**
- * Handle optional features - remove config for unselected features,
- * patch files for enabled ones (Turbopack, CI, JWT auth).
+ * --no-docker, --no-eslint, --no-prettier.
  */
-async function handleOptionalFeatures(
-  targetDir: string,
-  config: ProjectConfig
-): Promise<void> {
-  // ── Docker ────────────────────────────────────────────────────────────────
-  if (!config.apps.backend.docker) {
-    const dockerFiles = [
-      path.join(targetDir, 'Dockerfile'),
-      path.join(targetDir, 'docker-compose.yml'),
-      path.join(targetDir, '.dockerignore'),
-      path.join(targetDir, 'apps', 'backend', 'Dockerfile'),
-      path.join(targetDir, 'apps', 'frontend', 'Dockerfile'),
-    ];
-    for (const file of dockerFiles) {
-      try { await fs.unlink(file); } catch { /* ok */ }
+async function applyToggles(targetDir: string, config: ProjectConfig): Promise<void> {
+  if (!config.docker) {
+    await removeFiles(targetDir, DOCKER_FILES);
+  }
+
+  if (!config.eslint) {
+    await removeFiles(targetDir, ESLINT_FILES);
+    for (const file of await projectPackageFiles(targetDir)) {
+      const pkg = await readJson<PackageJson>(file);
+      if (!pkg?.scripts) continue;
+      delete pkg.scripts.lint;
+      delete pkg.scripts['lint:fix'];
+      await writeJson(file, pkg);
+    }
+    const turboFile = path.join(targetDir, 'turbo.json');
+    const turbo = await readJson<{ tasks?: Record<string, unknown> }>(turboFile);
+    if (turbo?.tasks && 'lint' in turbo.tasks) {
+      delete turbo.tasks.lint;
+      await writeJson(turboFile, turbo);
     }
   }
 
-  // ── ESLint ────────────────────────────────────────────────────────────────
-  if (!config.apps.frontend.eslint) {
-    const eslintFiles = [
-      path.join(targetDir, 'eslint.config.mjs'),
-      path.join(targetDir, '.eslintrc.json'),
-      path.join(targetDir, '.eslintrc.js'),
-      path.join(targetDir, 'apps', 'frontend', 'eslint.config.mjs'),
-      path.join(targetDir, 'apps', 'frontend', '.eslintrc.json'),
-      path.join(targetDir, 'apps', 'backend', 'eslint.config.mjs'),
-      path.join(targetDir, 'apps', 'backend', '.eslintrc.json'),
-    ];
-    for (const file of eslintFiles) {
-      try { await fs.unlink(file); } catch { /* ok */ }
-    }
-  }
-
-  // ── Prettier ──────────────────────────────────────────────────────────────
-  if (!config.apps.frontend.prettier) {
-    const prettierFiles = [
-      path.join(targetDir, '.prettierrc'),
-      path.join(targetDir, '.prettierrc.json'),
-      path.join(targetDir, '.prettierignore'),
-      path.join(targetDir, 'apps', 'frontend', '.prettierrc'),
-      path.join(targetDir, 'apps', 'backend', '.prettierrc'),
-    ];
-    for (const file of prettierFiles) {
-      try { await fs.unlink(file); } catch { /* ok */ }
-    }
-  }
-
-  // ── Turbopack (Next.js) ───────────────────────────────────────────────────
-  if (config.apps.frontend.turbopack && config.apps.frontend.framework === 'next.js') {
-    const frontendPkgPath = path.join(targetDir, 'apps', 'frontend', 'package.json');
-    try {
-      const raw = await fs.readFile(frontendPkgPath, 'utf-8');
-      const pkg = JSON.parse(raw);
-      if (pkg.scripts?.dev && !pkg.scripts.dev.includes('--turbopack')) {
-        pkg.scripts.dev = pkg.scripts.dev.replace('next dev', 'next dev --turbopack');
-        await fs.writeFile(frontendPkgPath, JSON.stringify(pkg, null, 2) + '\n');
+  if (!config.prettier) {
+    await removeFiles(targetDir, PRETTIER_FILES);
+    for (const file of await projectPackageFiles(targetDir)) {
+      const pkg = await readJson<PackageJson>(file);
+      if (!pkg) continue;
+      let changed = false;
+      if (pkg.scripts && 'format' in pkg.scripts) {
+        delete pkg.scripts.format;
+        changed = true;
       }
-    } catch { /* package.json missing — skip */ }
-  }
-
-  // ── GitHub Actions CI ─────────────────────────────────────────────────────
-  if (config.ci) {
-    await generateCiWorkflow(targetDir, config);
-  }
-
-  // ── JWT auth scaffolding ──────────────────────────────────────────────────
-  if (config.apps.backend.auth === 'jwt') {
-    await generateJwtAuth(targetDir, config);
+      if (pkg.devDependencies && 'prettier' in pkg.devDependencies) {
+        delete pkg.devDependencies.prettier;
+        changed = true;
+      }
+      if (changed) await writeJson(file, pkg);
+    }
   }
 }
 
@@ -514,8 +464,18 @@ async function generateCiWorkflow(targetDir: string, config: ProjectConfig): Pro
 
   const pm = config.packageManager;
   const installCmd = pm === 'npm' ? 'npm ci' : pm === 'yarn' ? 'yarn install --frozen-lockfile' : 'pnpm install --frozen-lockfile';
-  const lintCmd   = `${pm} run lint`;
-  const buildCmd  = `${pm} run build`;
+
+  // setup-node's pnpm cache needs pnpm on the PATH first; the version comes
+  // from the packageManager field in package.json
+  const pnpmSetup = pm === 'pnpm' ? `
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+` : '';
+
+  const lintStep = config.eslint ? `
+      - name: Lint
+        run: ${pm} run lint
+` : '';
 
   const workflow = `name: CI
 
@@ -531,343 +491,48 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
-
+${pnpmSetup}
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: '${pm}'
 
       - name: Install dependencies
         run: ${installCmd}
-${config.apps.frontend.eslint ? `
-      - name: Lint
-        run: ${lintCmd}
-` : ''}
+${lintStep}
       - name: Build
-        run: ${buildCmd}
+        run: ${pm} run build
 `;
 
   await fs.writeFile(path.join(workflowDir, 'ci.yml'), workflow);
 }
 
-// ─── JWT auth scaffolding ─────────────────────────────────────────────────────
-
-async function generateJwtAuth(targetDir: string, config: ProjectConfig): Promise<void> {
-  const framework = config.apps.backend.framework;
-
-  if (framework === 'nest.js') {
-    await generateNestJwtAuth(targetDir);
-  } else {
-    // Express / Fastify / Koa — generic middleware approach
-    await generateGenericJwtAuth(targetDir, framework);
-  }
-}
-
-async function generateNestJwtAuth(targetDir: string): Promise<void> {
-  const authDir = path.join(targetDir, 'apps', 'backend', 'src', 'auth');
-  await fs.mkdir(authDir, { recursive: true });
-
-  // auth.module.ts
-  await fs.writeFile(path.join(authDir, 'auth.module.ts'), `import { Module } from '@nestjs/common';
-import { JwtModule } from '@nestjs/jwt';
-import { PassportModule } from '@nestjs/passport';
-import { AuthService } from './auth.service';
-import { AuthController } from './auth.controller';
-import { JwtStrategy } from './jwt.strategy';
-
-@Module({
-  imports: [
-    PassportModule,
-    JwtModule.register({
-      secret: process.env.JWT_SECRET || 'change-me',
-      signOptions: { expiresIn: '7d' },
-    }),
-  ],
-  providers: [AuthService, JwtStrategy],
-  controllers: [AuthController],
-  exports: [AuthService],
-})
-export class AuthModule {}
-`);
-
-  // auth.service.ts
-  await fs.writeFile(path.join(authDir, 'auth.service.ts'), `import { Injectable, UnauthorizedException } from '@nestjs/common';
-import { JwtService } from '@nestjs/jwt';
-
-export interface JwtPayload {
-  sub: string;
-  email: string;
-}
-
-@Injectable()
-export class AuthService {
-  constructor(private readonly jwtService: JwtService) {}
-
-  async login(userId: string, email: string): Promise<{ access_token: string }> {
-    const payload: JwtPayload = { sub: userId, email };
-    return { access_token: this.jwtService.sign(payload) };
-  }
-
-  async verifyToken(token: string): Promise<JwtPayload> {
-    try {
-      return this.jwtService.verify<JwtPayload>(token);
-    } catch {
-      throw new UnauthorizedException('Invalid or expired token');
-    }
-  }
-}
-`);
-
-  // jwt.strategy.ts
-  await fs.writeFile(path.join(authDir, 'jwt.strategy.ts'), `import { Injectable } from '@nestjs/common';
-import { PassportStrategy } from '@nestjs/passport';
-import { ExtractJwt, Strategy } from 'passport-jwt';
-import { JwtPayload } from './auth.service';
-
-@Injectable()
-export class JwtStrategy extends PassportStrategy(Strategy) {
-  constructor() {
-    super({
-      jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
-      ignoreExpiration: false,
-      secretOrKey: process.env.JWT_SECRET || 'change-me',
-    });
-  }
-
-  async validate(payload: JwtPayload) {
-    return { userId: payload.sub, email: payload.email };
-  }
-}
-`);
-
-  // jwt-auth.guard.ts
-  await fs.writeFile(path.join(authDir, 'jwt-auth.guard.ts'), `import { Injectable } from '@nestjs/common';
-import { AuthGuard } from '@nestjs/passport';
-
-@Injectable()
-export class JwtAuthGuard extends AuthGuard('jwt') {}
-`);
-
-  // auth.controller.ts (login endpoint stub)
-  await fs.writeFile(path.join(authDir, 'auth.controller.ts'), `import { Controller, Post, Body, HttpCode, HttpStatus } from '@nestjs/common';
-import { ApiTags, ApiOperation } from '@nestjs/swagger';
-import { AuthService } from './auth.service';
-import { IsEmail, IsString, MinLength } from 'class-validator';
-
-export class LoginDto {
-  @IsEmail()
-  email!: string;
-
-  @IsString()
-  @MinLength(6)
-  password!: string;
-}
-
-@ApiTags('auth')
-@Controller('auth')
-export class AuthController {
-  constructor(private readonly authService: AuthService) {}
-
-  /** POST /auth/login — returns a signed JWT */
-  @Post('login')
-  @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Log in and receive a JWT' })
-  async login(@Body() dto: LoginDto) {
-    // TODO: validate credentials against DB, then:
-    // return this.authService.login(user.id, user.email);
-    return this.authService.login('placeholder-id', dto.email);
-  }
-}
-`);
-
-  // Append JWT_SECRET to .env.example if present
-  const envExample = path.join(targetDir, 'apps', 'backend', '.env.example');
-  try {
-    let env = await fs.readFile(envExample, 'utf-8');
-    if (!env.includes('JWT_SECRET')) {
-      env += '\n# JWT\nJWT_SECRET=change-me-in-production\n';
-      await fs.writeFile(envExample, env);
-    }
-  } catch { /* file missing — skip */ }
-
-  // Add JWT-related packages to backend package.json
-  const backendPkgPath = path.join(targetDir, 'apps', 'backend', 'package.json');
-  try {
-    const raw = await fs.readFile(backendPkgPath, 'utf-8');
-    const pkg = JSON.parse(raw);
-    pkg.dependencies = pkg.dependencies ?? {};
-    pkg.dependencies['@nestjs/jwt']      = '^10.2.0';
-    pkg.dependencies['@nestjs/passport'] = '^10.0.3';
-    pkg.dependencies['passport']         = '^0.7.0';
-    pkg.dependencies['passport-jwt']     = '^4.0.1';
-    pkg.devDependencies = pkg.devDependencies ?? {};
-    pkg.devDependencies['@types/passport-jwt'] = '^4.0.1';
-    await fs.writeFile(backendPkgPath, JSON.stringify(pkg, null, 2) + '\n');
-  } catch { /* backend package.json missing */ }
-
-  // Wire AuthModule into AppModule
-  const appModulePath = path.join(targetDir, 'apps', 'backend', 'src', 'app.module.ts');
-  try {
-    let appModule = await fs.readFile(appModulePath, 'utf-8');
-    if (!appModule.includes('AuthModule')) {
-      // Add import statement after the last import line
-      appModule = appModule.replace(
-        /^(import .+;\n)(?!import)/m,
-        `$1import { AuthModule } from './auth/auth.module';\n`
-      );
-      // Add AuthModule to imports array
-      appModule = appModule.replace(
-        /imports:\s*\[/,
-        'imports: [\n    AuthModule,'
-      );
-      await fs.writeFile(appModulePath, appModule);
-    }
-  } catch { /* app.module.ts not present in template */ }
-}
-
-async function generateGenericJwtAuth(targetDir: string, framework: string): Promise<void> {
-  const middlewareDir = path.join(targetDir, 'apps', 'backend', 'src', 'middleware');
-  await fs.mkdir(middlewareDir, { recursive: true });
-
-  await fs.writeFile(path.join(middlewareDir, 'jwt.middleware.ts'), `/**
- * Generic JWT middleware — works with Express, Fastify, Koa.
- * Install:  npm i jsonwebtoken @types/jsonwebtoken
- */
-import jwt from 'jsonwebtoken';
-
-const JWT_SECRET = process.env.JWT_SECRET || 'change-me';
-
-export interface JwtPayload {
-  sub: string;
-  email: string;
-  iat?: number;
-  exp?: number;
-}
-
-/** Sign a payload — call after validating credentials */
-export function signToken(payload: Omit<JwtPayload, 'iat' | 'exp'>): string {
-  return jwt.sign(payload, JWT_SECRET, { expiresIn: '7d' });
-}
-
-/** Verify a token — throws if invalid or expired */
-export function verifyToken(token: string): JwtPayload {
-  return jwt.verify(token, JWT_SECRET) as JwtPayload;
-}
-
-/** Express/Koa-style auth middleware */
-export function requireAuth(req: any, res: any, next: any) {
-  const header = req.headers?.authorization ?? '';
-  const token  = header.startsWith('Bearer ') ? header.slice(7) : null;
-
-  if (!token) {
-    return res.status(401).json({ message: 'Missing Authorization header' });
-  }
-
-  try {
-    req.user = verifyToken(token);
-    next();
-  } catch {
-    return res.status(401).json({ message: 'Invalid or expired token' });
-  }
-}
-`);
-
-  // Append JWT_SECRET to .env.example if present
-  const envExample = path.join(targetDir, 'apps', 'backend', '.env.example');
-  try {
-    let env = await fs.readFile(envExample, 'utf-8');
-    if (!env.includes('JWT_SECRET')) {
-      env += '\n# JWT\nJWT_SECRET=change-me-in-production\n';
-      await fs.writeFile(envExample, env);
-    }
-  } catch { /* file missing — skip */ }
-
-  // Add jsonwebtoken to backend package.json
-  const backendPkgPath = path.join(targetDir, 'apps', 'backend', 'package.json');
-  try {
-    const raw = await fs.readFile(backendPkgPath, 'utf-8');
-    const pkg = JSON.parse(raw);
-    pkg.dependencies = pkg.dependencies ?? {};
-    pkg.dependencies['jsonwebtoken'] = '^9.0.2';
-    pkg.devDependencies = pkg.devDependencies ?? {};
-    pkg.devDependencies['@types/jsonwebtoken'] = '^9.0.7';
-    await fs.writeFile(backendPkgPath, JSON.stringify(pkg, null, 2) + '\n');
-  } catch { /* backend package.json missing */ }
-}
-
 /**
  * Rewrite "@repo/*": "*" → "@repo/*": "workspace:*" in every package.json.
  *
- * Templates ship with npm-style "*" for local workspace packages.
  * pnpm requires the explicit "workspace:*" protocol — without it pnpm treats
  * the dependency as an npm package and fails with a 404.
  */
 async function fixWorkspaceProtocol(targetDir: string): Promise<void> {
-  async function walkDir(dir: string): Promise<void> {
-    const entries = await fs.readdir(dir, { withFileTypes: true });
-    for (const entry of entries) {
-      const fullPath = path.join(dir, entry.name);
-      if (entry.name === 'node_modules' || entry.name === '.git') continue;
-      if (entry.isDirectory()) {
-        await walkDir(fullPath);
-      } else if (entry.name === 'package.json') {
-        try {
-          const raw = await fs.readFile(fullPath, 'utf-8');
-          const pkg = JSON.parse(raw);
-          let changed = false;
+  await walkFiles(targetDir, async (file) => {
+    if (path.basename(file) !== 'package.json') return;
+    const pkg = await readJson<PackageJson>(file);
+    if (!pkg) return;
 
-          for (const depField of ['dependencies', 'devDependencies', 'peerDependencies'] as const) {
-            const deps = pkg[depField] as Record<string, string> | undefined;
-            if (!deps) continue;
-            for (const [name, version] of Object.entries(deps)) {
-              if (name.startsWith('@repo/') && version === '*') {
-                deps[name] = 'workspace:*';
-                changed = true;
-              }
-            }
-          }
-
-          if (changed) {
-            await fs.writeFile(fullPath, JSON.stringify(pkg, null, 2) + '\n');
-          }
-        } catch {
-          // skip unreadable files
+    let changed = false;
+    for (const field of ['dependencies', 'devDependencies', 'peerDependencies'] as const) {
+      const deps = pkg[field];
+      if (!deps) continue;
+      for (const [name, version] of Object.entries(deps)) {
+        if (name.startsWith('@repo/') && version === '*') {
+          deps[name] = 'workspace:*';
+          changed = true;
         }
       }
     }
-  }
-  await walkDir(targetDir);
-}
-
-/**
- * Update environment variables template
- */
-async function updateEnvTemplate(
-  targetDir: string,
-  config: ProjectConfig
-): Promise<void> {
-  const envExamplePath = path.join(targetDir, 'apps', 'backend', '.env.example');
-
-  try {
-    let envContent = await fs.readFile(envExamplePath, 'utf-8');
-
-    // Update database URL based on selected database
-    const dbUrls: Record<string, string> = {
-      postgresql: 'postgresql://user:password@localhost:5432/{{PROJECT_NAME}}',
-      mysql: 'mysql://user:password@localhost:3306/{{PROJECT_NAME}}',
-      mongodb: 'mongodb://localhost:27017/{{PROJECT_NAME}}',
-      sqlite: 'file:./dev.db',
-    };
-
-    const dbUrl = dbUrls[config.apps.backend.database] || '';
-    envContent = envContent.replace(/DATABASE_URL=.*/g, `DATABASE_URL="${dbUrl}"`);
-    envContent = envContent.replace(/{{PROJECT_NAME}}/g, config.name);
-
-    await fs.writeFile(envExamplePath, envContent);
-  } catch (error) {
-    // .env.example might not exist
-  }
+    if (changed) await writeJson(file, pkg);
+  });
 }
 
 /**
@@ -875,12 +540,11 @@ async function updateEnvTemplate(
  */
 export async function initializeGit(targetDir: string, config: ProjectConfig): Promise<void> {
   try {
-    await execa('git', ['init'],                             { cwd: targetDir });
-    await execa('git', ['add', '.'],                         { cwd: targetDir });
-    await execa('git', ['commit', '-m', `Initial commit: ${config.name}`], { cwd: targetDir });
-    console.log('✓ Initialized git repository');
-  } catch {
-    console.warn('Warning: Git initialization failed');
+    await run('git', ['init'], { cwd: targetDir });
+    await run('git', ['add', '.'], { cwd: targetDir });
+    await run('git', ['commit', '-m', `Initial commit: ${config.name}`], { cwd: targetDir });
+  } catch (error) {
+    Logger.warn(`Git initialization failed: ${error instanceof Error ? error.message : String(error)}`);
   }
 }
 
@@ -893,13 +557,9 @@ export async function installDependencies(
 ): Promise<void> {
   try {
     console.log(`Installing dependencies with ${packageManager}...`);
-    await execa(packageManager, ['install'], {
-      cwd: targetDir,
-      stdio: 'inherit',
-    });
+    await run(packageManager, ['install'], { cwd: targetDir, stdio: 'inherit' });
     console.log('✓ Dependencies installed');
   } catch (error) {
     throw new Error(`Failed to install dependencies: ${error instanceof Error ? error.message : 'Unknown error'}`);
   }
 }
-

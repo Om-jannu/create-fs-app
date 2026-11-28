@@ -4,51 +4,64 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
+# This monorepo uses a single root pnpm-lock.yaml; templates ship without lockfiles
+package-lock.json
+yarn.lock
 
 # Build output
 dist/
 build/
+out/
 *.tsbuildinfo
+*.tgz
+.turbo
 
-# Environment variables
+# Next.js (apps/web)
+.next/
+.vercel
+next-env.d.ts
+
+# Environment variables (example files stay tracked)
 .env
-.env*.local
-
-# IDE
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
-
-# OS
-.DS_Store
-Thumbs.db
+.env.*
+!.env*.example
 
 # Testing
 coverage/
 .nyc_output/
 
-# Cache
+# Cache and scratch (.tmp/ holds workflow logs and test output)
 .cache/
 .temp/
 .tmp/
+temp/
 *.log
 
-# Misc
-*.pem
-.turbo
-temp/
-.npmrc
+# Running a template in place (inside templates/templates/*)
+templates/templates/*/apps/backend/generated/
+*.db
+*.db-journal
 
-# Claude Code internal
-.claude/
-# Next.js (apps/web)
-.next/
-out/
-.vercel
-next-env.d.ts
-# npm lockfiles (this monorepo uses a single root pnpm-lock.yaml)
-package-lock.json
-# Template projects ship their own .npmrc; keep them tracked despite the .npmrc rule above
+# Impeccable design tool: commit PRODUCT.md, DESIGN.md, config.json and surfaces/.
+# Runtime folders (questions/, mocks/, review/) ignore themselves.
+**/.impeccable/config.local.json
+apps/web/.impeccable/decision/*
+!apps/web/.impeccable/decision/assigned.html
+
+# Secrets
+*.pem
+.npmrc
+# Template projects ship their own .npmrc; keep them tracked despite the rule above
 !/templates/templates/*/.npmrc
+
+# IDE and editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.claude/
+
+# OS
+.DS_Store
+Thumbs.db

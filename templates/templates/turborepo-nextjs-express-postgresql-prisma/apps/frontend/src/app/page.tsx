@@ -107,7 +107,7 @@ export default function Home() {
           <div className="row">
             <span className="k">frontend</span>
             <span className="v">
-              Next.js 15 <span className="note">App Router · Tailwind v4</span>
+              Next.js 16 <span className="note">App Router · Tailwind v4</span>
             </span>
           </div>
           <div className="row">
@@ -118,7 +118,7 @@ export default function Home() {
           </div>
           <div className="row">
             <span className="k">orm</span>
-            <span className="v">Prisma 5</span>
+            <span className="v">Prisma 7</span>
           </div>
           <div className="row">
             <span className="k">database</span>

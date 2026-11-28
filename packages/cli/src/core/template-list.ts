@@ -1,19 +1,19 @@
 /**
  * Template listing, search, and selection utilities.
  *
- * Official templates  → shown by default in `cfs list`; selected by wizard/--yes/stack flags
- * Contributed templates → shown with `cfs list --contributed`; selected only via `--template`
+ * Official templates  → shown by default in `create-fs-app list`; selected by wizard/--yes/stack flags
+ * Contributed templates → shown with `list --contributed`; selected only via `--template <uuid>`
  */
 
-import chalk from 'chalk';
-import Table from 'cli-table3';
-import boxen from 'boxen';
+import pc from 'picocolors';
 import {
   listOfficialTemplates,
   listContributedTemplates,
-  TemplateMetadata,
+  type TemplateMatch,
 } from './template-registry.js';
-import { isValidUUID } from '../utils/validation.js';
+import { describeStack } from './stack.js';
+
+export type { TemplateMatch };
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -22,13 +22,8 @@ export interface ListOptions {
   contributed?: boolean;
   /** Show both official and contributed */
   all?: boolean;
-  /** Keyword filter — applied to key, description, features, contributor github */
+  /** Keyword filter — applied to key, description, features, stack, contributor github */
   search?: string;
-}
-
-export interface TemplateMatch {
-  key:      string;
-  metadata: TemplateMetadata;
 }
 
 export interface TemplateResolution {
@@ -38,35 +33,30 @@ export interface TemplateResolution {
 
 // ── Internal ──────────────────────────────────────────────────────────────────
 
-function applySearch(
-  templates: TemplateMatch[],
-  search?: string,
-): TemplateMatch[] {
+function applySearch(templates: TemplateMatch[], search?: string): TemplateMatch[] {
   if (!search) return templates;
   const q = search.toLowerCase();
   return templates.filter(({ key, metadata }) =>
     key.toLowerCase().includes(q) ||
     metadata.description.toLowerCase().includes(q) ||
     metadata.features.some(f => f.toLowerCase().includes(q)) ||
+    Object.values(metadata.stack).some(v => v.includes(q)) ||
     (metadata.contributor?.github.toLowerCase().includes(q) ?? false)
   );
 }
 
-function resolveFrom(
-  templates: TemplateMatch[],
-  name: string,
-): TemplateResolution {
+function resolveFrom(templates: TemplateMatch[], name: string): TemplateResolution {
   const q = name.toLowerCase();
 
-  const exactKey  = templates.find(t => t.key === name);
+  const exactKey = templates.find(t => t.key === name);
   if (exactKey) return { match: exactKey };
 
   const exactUUID = templates.find(t => t.metadata.id === name);
   if (exactUUID) return { match: exactUUID };
 
   const matches = templates.filter(t => t.key.toLowerCase().includes(q));
-  if (matches.length === 0)  return {};
-  if (matches.length === 1)  return { match: matches[0] };
+  if (matches.length === 0) return {};
+  if (matches.length === 1) return { match: matches[0] };
   return { ambiguous: matches };
 }
 
@@ -76,157 +66,92 @@ export function displayAvailableTemplates(opts: ListOptions = {}): void {
   const official    = listOfficialTemplates();
   const contributed = listContributedTemplates();
 
-  // Decide which sets to display
-  let showOfficial    = !opts.contributed;               // default: official
-  let showContributed = opts.contributed || opts.all;
+  const showOfficial    = opts.all || !opts.contributed;
+  const showContributed = opts.all || opts.contributed;
 
-  if (opts.all) { showOfficial = true; showContributed = true; }
-
-  let officialFiltered    = showOfficial    ? applySearch(official,    opts.search) : [];
-  let contributedFiltered = showContributed ? applySearch(contributed, opts.search) : [];
-
-  const totalShown = officialFiltered.length + contributedFiltered.length;
+  const officialShown    = showOfficial    ? applySearch(official,    opts.search) : [];
+  const contributedShown = showContributed ? applySearch(contributed, opts.search) : [];
+  const totalShown = officialShown.length + contributedShown.length;
   const totalAll   = official.length + contributed.length;
-
-  // ── Empty states ──────────────────────────────────────────────────────────
-  if (totalAll === 0) {
-    console.log(boxen(
-      chalk.yellow.bold('⚠️  No templates available yet\n\n') +
-      chalk.white('Templates are currently being created.\n') +
-      chalk.cyan('Visit: ') + chalk.underline.cyan('https://github.com/Om-jannu/create-fs-app-templates'),
-      { padding: 1, margin: 1, borderStyle: 'round', borderColor: 'yellow' }
-    ));
-    return;
-  }
 
   if (totalShown === 0) {
     const hint = opts.search
       ? `No templates match "${opts.search}".`
       : opts.contributed
-        ? 'No contributed templates yet — be the first!'
+        ? 'No contributed templates yet.'
         : 'No official templates found.';
-    console.log(boxen(
-      chalk.yellow(`⚠️  ${hint}\n\n`) +
-      chalk.gray('Run ') + chalk.cyan('create-fs-app list --all') + chalk.gray(' to see everything.'),
-      { padding: 1, margin: 1, borderStyle: 'round', borderColor: 'yellow' }
-    ));
+    console.log(`\n${pc.yellow(hint)} Run ${pc.cyan('create-fs-app list --all')} to see everything.\n`);
     return;
   }
 
-  // ── Header ────────────────────────────────────────────────────────────────
   console.log();
-  let heading = chalk.bold.cyan('  📋 Available Templates');
-  if (opts.all)         heading += chalk.gray(' — all');
-  if (opts.contributed) heading += chalk.gray(' — contributed');
-  if (opts.search)      heading += chalk.gray(` — search: "${opts.search}"`);
-  console.log(heading);
-  console.log(chalk.dim(`  ${totalShown} of ${totalAll} template${totalAll === 1 ? '' : 's'}`));
-  console.log();
+  console.log(pc.bold(`Templates (${totalShown} of ${totalAll})`) + (opts.search ? pc.dim(`  search: "${opts.search}"`) : ''));
 
-  // ── Official section ──────────────────────────────────────────────────────
-  if (officialFiltered.length > 0) {
-    if (opts.all) console.log(chalk.bold.green('  ✦ OFFICIAL'));
-
-    const grouped = officialFiltered.reduce((acc, item) => {
-      const mono = item.key.split('-')[0];
-      (acc[mono] = acc[mono] ?? []).push(item);
-      return acc;
-    }, {} as Record<string, TemplateMatch[]>);
-
-    Object.entries(grouped).forEach(([mono, items]) => {
-      if (!opts.all) console.log(chalk.bold.green(`  ${mono.toUpperCase()}`));
-
-      const table = new Table({
-        head: [chalk.cyan.bold('Template Key'), chalk.cyan.bold('Description'), chalk.cyan.bold('Features')],
-        style: { head: [], border: ['gray'] },
-        colWidths: [50, 38, 30],
-        wordWrap: true,
-      });
-
-      items.forEach(({ key, metadata }) => {
-        table.push([
-          chalk.white(key) + '\n' + chalk.green('✦ official'),
-          chalk.gray(metadata.description),
-          chalk.yellow(metadata.features.slice(0, 3).join(', ')),
-        ]);
-      });
-
-      console.log(table.toString());
-      console.log();
-    });
-  }
-
-  // ── Contributed section ───────────────────────────────────────────────────
-  if (contributedFiltered.length > 0) {
-    if (opts.all) console.log(chalk.bold.yellow('  ◆ CONTRIBUTED'));
-
-    const table = new Table({
-      head: [chalk.cyan.bold('Template Key'), chalk.cyan.bold('Description'), chalk.cyan.bold('Contributor')],
-      style: { head: [], border: ['gray'] },
-      colWidths: [50, 40, 26],
-      wordWrap: true,
-    });
-
-    contributedFiltered.forEach(({ key, metadata }) => {
-      const contrib = metadata.contributor;
-      const byLine  = contrib
-        ? chalk.cyan(`@${contrib.github}`) + '\n' + chalk.dim(contrib.repoUrl)
-        : chalk.dim('unknown');
-      table.push([
-        chalk.white(key) + '\n' + chalk.dim(metadata.id ?? 'no-uuid'),
-        chalk.gray(metadata.description),
-        byLine,
-      ]);
-    });
-
-    console.log(table.toString());
+  if (officialShown.length > 0) {
     console.log();
+    console.log(pc.green('Official'));
+    for (const { key, metadata } of officialShown) {
+      console.log(`  ${pc.bold(key)}`);
+      console.log(`    ${describeStack(metadata.stack)}`);
+      console.log(pc.dim(`    ${metadata.description}`));
+    }
   }
 
-  // ── Usage tip ─────────────────────────────────────────────────────────────
-  console.log(boxen(
-    chalk.white.bold('Official templates') + chalk.gray(' (wizard / stack flags):\n') +
-    chalk.cyan('  npx create-fs-app my-app\n') +
-    chalk.cyan('  npx create-fs-app my-app --frontend next.js --backend nest.js --database postgresql\n\n') +
-    chalk.white.bold('Contributed templates') + chalk.gray(' (--template UUID):\n') +
-    chalk.cyan('  npx create-fs-app my-app --template <uuid>\n') +
-    chalk.cyan('  npx create-fs-app list --contributed   # browse & copy UUID\n\n') +
-    chalk.white.bold('Filter & search:\n') +
-    chalk.cyan('  npx create-fs-app list --contributed\n') +
-    chalk.cyan('  npx create-fs-app list --all\n') +
-    chalk.cyan('  npx create-fs-app list graphql'),
-    {
-      padding: 1,
-      margin: { top: 0, bottom: 1, left: 2, right: 2 },
-      borderStyle: 'round', borderColor: 'blue',
-      title: chalk.bold.blue('💡 Tip'), titleAlignment: 'left',
+  if (contributedShown.length > 0) {
+    console.log();
+    console.log(pc.yellow('Contributed'));
+    for (const { key, metadata } of contributedShown) {
+      const by = metadata.contributor ? `  by @${metadata.contributor.github}` : '';
+      console.log(`  ${pc.bold(key)}${pc.dim(by)}`);
+      console.log(`    ${describeStack(metadata.stack)}`);
+      console.log(pc.dim(`    ${metadata.description}`));
+      console.log(pc.dim(`    --template ${metadata.id ?? '(no id)'}`));
     }
-  ));
+  }
+
+  console.log();
+  console.log(pc.dim('Create a project:'));
+  console.log(`  ${pc.cyan('npx create-fs-app my-app')}`);
+  console.log(`  ${pc.cyan('npx create-fs-app my-app --frontend next.js --backend nest.js --database postgresql')}`);
+  console.log(`  ${pc.cyan('npx create-fs-app my-app --template <uuid>')} ${pc.dim('(contributed)')}`);
+  console.log();
+}
+
+// ── displayTemplateInfo ───────────────────────────────────────────────────────
+
+/** `info`: details plus the exact command that creates this template. */
+export function displayTemplateInfo({ key, metadata }: TemplateMatch): void {
+  const s = metadata.stack;
+  console.log();
+  console.log(`${pc.bold(key)}  ${metadata.kind === 'official' ? pc.green('official') : pc.yellow('contributed')}`);
+  console.log(metadata.description);
+  console.log(pc.dim(`Stack: ${describeStack(s)} (${s.monorepo})`));
+  if (metadata.id) console.log(pc.dim(`ID:    ${metadata.id}`));
+  if (metadata.contributor) console.log(pc.dim(`By:    @${metadata.contributor.github} (${metadata.contributor.url})`));
+  console.log();
+  metadata.features.forEach(f => console.log(pc.green(`  ✓ ${f}`)));
+  if (!metadata.supports.docker) console.log(pc.dim('  (no Docker files)'));
+  console.log();
+  console.log(pc.dim('Create it:'));
+  console.log(`  ${pc.cyan(metadata.kind === 'official'
+    ? `npx create-fs-app my-app --frontend ${s.frontend} --backend ${s.backend} --database ${s.database} --orm ${s.orm}`
+    : `npx create-fs-app my-app --template ${metadata.id ?? key}`)}`);
+  console.log();
 }
 
 // ── Resolution functions ──────────────────────────────────────────────────────
 
-/**
- * Resolve a user-supplied name within the CONTRIBUTED registry only.
- * Used by the --template flag.
- */
+/** Resolve a user-supplied name within the CONTRIBUTED registry only. */
 export function getContributedByName(name: string): TemplateResolution {
   return resolveFrom(listContributedTemplates(), name);
 }
 
-/**
- * Resolve a contributed template by its exact UUID v4.
- * Used by --template flag (UUID-only mode).
- */
+/** Resolve a contributed template by its exact UUID v4 (--template). */
 export function getContributedByUUID(uuid: string): TemplateMatch | null {
-  const all = listContributedTemplates();
-  return all.find(t => t.metadata.id === uuid) ?? null;
+  return listContributedTemplates().find(t => t.metadata.id === uuid) ?? null;
 }
 
-/**
- * Resolve a user-supplied name within the OFFICIAL registry only.
- * Used by the `info` command when searching official templates.
- */
+/** Resolve a user-supplied name within the OFFICIAL registry only (`info`). */
 export function getOfficialByName(name: string): TemplateResolution {
   return resolveFrom(listOfficialTemplates(), name);
 }
@@ -237,17 +162,8 @@ export function getTemplateStats() {
   const official    = listOfficialTemplates();
   const contributed = listContributedTemplates();
   return {
-    total:      official.length + contributed.length,
-    official:   official.length,
+    total:       official.length + contributed.length,
+    official:    official.length,
     contributed: contributed.length,
   };
-}
-
-export function displayTemplateStats(): void {
-  const s = getTemplateStats();
-  console.log(chalk.bold.cyan('\n📊 Template Statistics\n'));
-  console.log(chalk.green(`Total:       ${s.total}`));
-  console.log(chalk.green(`Official:    ${s.official}`));
-  console.log(chalk.green(`Contributed: ${s.contributed}`));
-  console.log();
 }

@@ -36,10 +36,19 @@ jobs:
         run: npm install -g npm@latest
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile --filter create-fs-app
+        run: pnpm install --frozen-lockfile --filter create-fs-app...
 
       - name: Build
         run: pnpm run build
+
+      - name: Lint
+        run: pnpm run lint
+
+      - name: Typecheck
+        run: pnpm run typecheck
+
+      - name: Test
+        run: pnpm run test
 
       - name: Verify tag matches package.json version
         run: |
