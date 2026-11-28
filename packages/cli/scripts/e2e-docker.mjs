@@ -49,8 +49,6 @@ const AUTH_PASSWORD = 'e2e-password';
 const STEP_TIMEOUT = 20 * 60 * 1000;
 const START_TIMEOUT = 60 * 1000;
 const PROJECT_NAME = 'cfa-e2e-app';
-// next/font/google build error when fonts.googleapis.com is unreachable
-const FONT_FETCH_ERROR = /Failed to fetch .* from Google Fonts|internal\/font\/google/i;
 
 function usage(message) {
   if (message) console.error(`Error: ${message}`);
@@ -288,12 +286,7 @@ async function runOne(key, entry, pm, auth, start, realHome) {
       images.push(image);
       const buildStarted = Date.now();
       const buildArgs = ['build', '-f', `apps/${app}/Dockerfile`, '-t', image, '.'];
-      let built = await docker(buildArgs);
-      if (built.code !== 0 && FONT_FETCH_ERROR.test(built.output)) {
-        // next/font/google downloads fonts at build time; retry once on a network flake
-        console.error(`[e2e] ${key} (${pm}): Google Fonts fetch failed, retrying the ${app} build once`);
-        built = await docker(buildArgs);
-      }
+      const built = await docker(buildArgs);
       result[app].seconds = Math.round((Date.now() - buildStarted) / 1000);
       result[app].build = built.code === 0;
       if (!result[app].build) {

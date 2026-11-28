@@ -35,8 +35,6 @@ const PACKAGE_MANAGERS = ['npm', 'pnpm', 'yarn'];
 const STACK_FIELDS = ['monorepo', 'frontend', 'backend', 'database', 'orm'];
 const STEP_TIMEOUT = 20 * 60 * 1000;
 const PROJECT_NAME = 'e2e-app';
-// next/font/google build error when fonts.googleapis.com is unreachable
-const FONT_FETCH_ERROR = /Failed to fetch .* from Google Fonts|internal\/font\/google/i;
 
 function usage(message) {
   if (message) console.error(`Error: ${message}`);
@@ -172,12 +170,7 @@ async function runOne(key, entry, variant, pm, realHome) {
       return result;
     }
 
-    let built = await pmExec(['run', 'build']);
-    if (built.code !== 0 && FONT_FETCH_ERROR.test(built.output)) {
-      // next/font/google downloads fonts at build time; retry once on a network flake
-      console.error(`[e2e] ${key} (${variant}, ${pm}): Google Fonts fetch failed, retrying the build once`);
-      built = await pmExec(['run', 'build']);
-    }
+    const built = await pmExec(['run', 'build']);
     result.build = built.code === 0;
     if (!result.build) {
       fail(`${pm} run build`, built);

@@ -60,6 +60,7 @@ Versions prior to `2.0.0` predate this changelog — see the
 - `preset save` ignored the stack flags and saved defaults.
 - A failed scaffold left a half-written folder, so retrying failed with "Directory already exists". The CLI now removes the folder it created. A failed install keeps the project and tells you to run the install yourself.
 - `--local-templates` used the wrong path for contributed templates and custom subfolders.
+- `next build` in the Next.js templates no longer downloads JetBrains Mono from Google Fonts, so it works offline, behind firewalls and in Docker/CI. The fonts (JetBrains Mono v2.304, weights 400/500/600, SIL OFL 1.1) are bundled in `apps/frontend/src/app/fonts/` and loaded with `next/font/local`.
 
 ### Removed
 - `prompts`, `figlet`, `gradient-string`, `boxen`, `cli-table3`, `chalk`, `ora`, `execa` and `update-notifier` (and the update check on every run; use `npx create-fs-app@latest`).
