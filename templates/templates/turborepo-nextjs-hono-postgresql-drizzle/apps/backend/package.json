@@ -19,13 +19,16 @@
     "dotenv": "^16.4.7",
     "drizzle-orm": "^0.45.4",
     "hono": "^4.13.23",
+    "hono-rate-limiter": "^0.5.4",
     "pg": "^8.23.1",
+    "proxy-addr": "^2.0.8",
     "zod": "^3.24.1"
   },
   "devDependencies": {
     "@repo/typescript-config": "*",
     "@types/node": "^24.0.0",
     "@types/pg": "^8.23.1",
+    "@types/proxy-addr": "^2.0.3",
     "drizzle-kit": "^0.31.11",
     "eslint": "^9.18.0",
     "globals": "^17.0.0",

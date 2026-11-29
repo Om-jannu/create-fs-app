@@ -1,7 +1,9 @@
 import Fastify from 'fastify';
 import cors from '@fastify/cors';
+import rateLimit from '@fastify/rate-limit';
 import { ZodError } from 'zod';
 import { userRoutes } from './routes/users';
+import { rateLimitOptions, trustProxy } from './lib/rate-limit';
 
 function errorProp(err: unknown, prop: 'code' | 'statusCode'): unknown {
   return typeof err === 'object' && err !== null && prop in err
@@ -10,11 +12,13 @@ function errorProp(err: unknown, prop: 'code' | 'statusCode'): unknown {
 }
 
 export function buildApp() {
-  const app = Fastify({ logger: true });
+  const app = Fastify({ logger: true, trustProxy: trustProxy() });
 
   app.register(cors, { origin: process.env.FRONTEND_URL || 'http://localhost:3000' });
+  app.register(rateLimit, rateLimitOptions());
 
-  app.get('/health', async () => ({ status: 'ok' }));
+  // Container health checks must never get 429
+  app.get('/health', { config: { rateLimit: false } }, async () => ({ status: 'ok' }));
   app.register(userRoutes, { prefix: '/users' });
 
   app.setErrorHandler((err: unknown, request, reply) => {

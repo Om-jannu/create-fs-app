@@ -8,7 +8,9 @@ import {
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
+import { ParseObjectIdPipe } from '@nestjs/mongoose';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { Types } from 'mongoose';
 import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create-user.dto';
 
@@ -27,8 +29,9 @@ export class UsersController {
   @Get(':id')
   @ApiOperation({ summary: 'Get a user by ID' })
   @ApiResponse({ status: 200, description: 'Returns the user' })
+  @ApiResponse({ status: 400, description: 'Invalid id' })
   @ApiResponse({ status: 404, description: 'User not found' })
-  findOne(@Param('id') id: string) {
+  findOne(@Param('id', ParseObjectIdPipe) id: Types.ObjectId) {
     return this.usersService.findOne(id);
   }
 
@@ -44,8 +47,9 @@ export class UsersController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Delete a user by ID' })
   @ApiResponse({ status: 204, description: 'User deleted' })
+  @ApiResponse({ status: 400, description: 'Invalid id' })
   @ApiResponse({ status: 404, description: 'User not found' })
-  remove(@Param('id') id: string) {
+  remove(@Param('id', ParseObjectIdPipe) id: Types.ObjectId) {
     return this.usersService.remove(id);
   }
 }

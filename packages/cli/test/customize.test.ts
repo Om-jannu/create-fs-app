@@ -207,9 +207,18 @@ describe('JWT auth', () => {
     expect(env).toMatch(/^AUTH_USER_PASSWORD_HASH=$/m);
     expect(env).toContain('DATABASE_URL=');
 
-    expect(read(dir, 'README.md')).toContain('## Authentication');
-    expect(read(dir, 'README.md')).toContain('rate limit');
-    expect(read(dir, 'README.md')).toContain('`express-rate-limit`');
+    expect(env).toMatch(/^AUTH_RATE_LIMIT_MAX=5$/m);
+    expect(env).toMatch(/^AUTH_RATE_LIMIT_WINDOW_MS=900000$/m);
+    expect(pkg.dependencies['express-rate-limit']).toBe('^8.7.5');
+    const routes = read(dir, 'apps/backend/src/routes/auth.ts');
+    expect(routes).toContain("import { rateLimit } from 'express-rate-limit';");
+    expect(routes).toContain("authRouter.post('/login', loginLimiter, async");
+    expect(routes).toContain('Number(process.env.AUTH_RATE_LIMIT_MAX) || 5');
+    const readme = read(dir, 'README.md');
+    expect(readme).toContain('## Authentication');
+    expect(readme).toContain('5 attempts per 15 minutes per client IP');
+    expect(readme).toContain('`express-rate-limit`');
+    expect(readme).not.toContain('has no rate limit');
     expect(read(dir, 'apps/backend/src/auth/jwt.ts')).not.toMatch(/\bany\b/);
     noChangeMe(dir);
   });
@@ -230,8 +239,17 @@ describe('JWT auth', () => {
     expect(appModule).toMatch(/imports: \[AuthModule, /);
     expect(read(dir, 'apps/backend/src/auth/auth.module.ts')).toContain('secret: getJwtSecret()');
     expect(read(dir, 'apps/backend/.env.example')).toMatch(/^JWT_SECRET=$/m);
-    expect(read(dir, 'README.md')).toContain('rate limit');
-    expect(read(dir, 'README.md')).toContain('`@nestjs/throttler`');
+    expect(read(dir, 'apps/backend/.env.example')).toMatch(/^AUTH_RATE_LIMIT_MAX=5$/m);
+    expect(pkg.dependencies['@nestjs/throttler']).toBe('^6.8.0');
+    const controller = read(dir, 'apps/backend/src/auth/auth.controller.ts');
+    expect(controller).toContain("import { Throttle } from '@nestjs/throttler';");
+    expect(controller).toMatch(/@Post\('login'\)\n {2}@Throttle\(\{\n {4}default: \{\n {6}limit: Number\(process\.env\.AUTH_RATE_LIMIT_MAX\) \|\| 5,/);
+    // The template's global ThrottlerGuard applies the login route's @Throttle
+    expect(appModule).toContain('{ provide: APP_GUARD, useClass: ThrottlerGuard }');
+    const readme = read(dir, 'README.md');
+    expect(readme).toContain('5 attempts per 15 minutes per client IP');
+    expect(readme).toContain('`@nestjs/throttler`');
+    expect(readme).not.toContain('has no rate limit');
     noChangeMe(dir);
   });
 

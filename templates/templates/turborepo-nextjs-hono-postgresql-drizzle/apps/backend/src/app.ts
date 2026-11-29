@@ -1,8 +1,10 @@
+import type { HttpBindings } from '@hono/node-server';
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { HTTPException } from 'hono/http-exception';
 import { ZodError } from 'zod';
 import { userRoutes } from './routes/users';
+import { apiLimiter } from './lib/rate-limit';
 
 /** Postgres error code, also when the driver error is wrapped (Drizzle sets `cause`). */
 function pgErrorCode(err: unknown): string | undefined {
@@ -14,11 +16,14 @@ function pgErrorCode(err: unknown): string | undefined {
   return undefined;
 }
 
-export const app = new Hono();
+// HttpBindings: c.env.incoming is the Node request, used for the client IP in lib/rate-limit.ts
+export const app = new Hono<{ Bindings: HttpBindings }>();
 
 app.use('*', cors({ origin: process.env.FRONTEND_URL || 'http://localhost:3000' }));
 
 app.get('/health', (c) => c.json({ status: 'ok' }));
+// Registered after /health, so container health checks are never rate limited
+app.use('*', apiLimiter);
 app.route('/users', userRoutes);
 
 app.notFound((c) => c.json({ message: 'Not found' }, 404));
