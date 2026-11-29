@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 Versions prior to `2.0.0` predate this changelog — see the
 [full commit history](https://github.com/Om-jannu/create-fs-app/commits/master) for that era.
 
-## [3.0.0] - Unreleased
+## [3.0.0] - 2026-11-29
 
 ### Breaking
 - Node.js 20.19 or newer is required (was 18), because the Prisma 7 templates need Node `^20.19`. On older versions the CLI prints a clear error and exits 1.
