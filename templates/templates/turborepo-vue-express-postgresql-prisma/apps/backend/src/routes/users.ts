@@ -1,0 +1,11 @@
+import { Router } from 'express';
+import { z } from 'zod';
+import { prisma } from '../lib/prisma';
+export const userRouter = Router();
+const CreateUserSchema = z.object({ name: z.string().min(2), email: z.string().email() });
+const UpdateUserSchema = CreateUserSchema.partial();
+userRouter.get('/', async (_req, res) => { res.json(await prisma.user.findMany({ orderBy: { createdAt: 'desc' } })); });
+userRouter.get('/:id', async (req, res) => { res.json(await prisma.user.findUniqueOrThrow({ where: { id: req.params.id } })); });
+userRouter.post('/', async (req, res) => { res.status(201).json(await prisma.user.create({ data: CreateUserSchema.parse(req.body) })); });
+userRouter.patch('/:id', async (req, res) => { res.json(await prisma.user.update({ where: { id: req.params.id }, data: UpdateUserSchema.parse(req.body) })); });
+userRouter.delete('/:id', async (req, res) => { await prisma.user.delete({ where: { id: req.params.id } }); res.status(204).send(); });

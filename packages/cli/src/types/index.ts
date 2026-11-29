@@ -1,0 +1,45 @@
+import { z } from 'zod';
+
+/**
+ * A template's stack. Values are CLI values from the registry
+ * (e.g. frontend "next.js", backend "nest.js"); they are validated against
+ * the active registry, not against a hardcoded list.
+ */
+export const StackSchema = z.object({
+  monorepo: z.string().min(1),
+  frontend: z.string().min(1),
+  backend:  z.string().min(1),
+  database: z.string().min(1),
+  orm:      z.string().min(1),
+});
+
+export type Stack = z.infer<typeof StackSchema>;
+
+export const PACKAGE_MANAGERS = ['npm', 'pnpm', 'yarn'] as const;
+export const PackageManagerSchema = z.enum(PACKAGE_MANAGERS);
+export type PackageManager = z.infer<typeof PackageManagerSchema>;
+
+export const AUTH_STRATEGIES = ['none', 'jwt'] as const;
+export const AuthStrategySchema = z.enum(AUTH_STRATEGIES);
+export type AuthStrategy = z.infer<typeof AuthStrategySchema>;
+
+/** Everything about a project except its name (also the shape of a preset). */
+export const ProjectOptionsSchema = z.object({
+  /** Undefined for --template-url (custom) templates. */
+  stack:          StackSchema.optional(),
+  packageManager: PackageManagerSchema.default('npm'),
+  ci:             z.boolean().default(false),   // GitHub Actions CI workflow
+  eslint:         z.boolean().default(true),
+  prettier:       z.boolean().default(true),
+  docker:         z.boolean().default(true),
+  auth:           AuthStrategySchema.default('none'),
+  git:            z.boolean().default(true),    // git init + first commit
+  install:        z.boolean().default(false),   // install dependencies after scaffolding
+});
+
+export const ProjectConfigSchema = ProjectOptionsSchema.extend({
+  name: z.string().min(1),
+});
+
+export type ProjectOptions = z.infer<typeof ProjectOptionsSchema>;
+export type ProjectConfig = z.infer<typeof ProjectConfigSchema>;

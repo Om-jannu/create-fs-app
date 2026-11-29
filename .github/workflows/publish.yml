@@ -13,24 +13,42 @@ jobs:
   publish:
     runs-on: ubuntu-latest
 
+    # The published package lives in packages/cli of the monorepo.
+    defaults:
+      run:
+        working-directory: packages/cli
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
+
+      - name: Setup pnpm (version from root package.json "packageManager")
+        uses: pnpm/action-setup@v6
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
           node-version: '22'
           registry-url: 'https://registry.npmjs.org'
+          cache: 'pnpm'
 
       - name: Ensure npm supports OIDC trusted publishing (>=11.5.1)
         run: npm install -g npm@latest
 
       - name: Install dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile --filter create-fs-app...
 
       - name: Build
-        run: npm run build
+        run: pnpm run build
+
+      - name: Lint
+        run: pnpm run lint
+
+      - name: Typecheck
+        run: pnpm run typecheck
+
+      - name: Test
+        run: pnpm run test
 
       - name: Verify tag matches package.json version
         run: |
@@ -43,6 +61,7 @@ jobs:
           fi
           echo "✅ Tag $GITHUB_REF_NAME matches package.json"
 
+      # Publish with npm (not pnpm) so OIDC trusted publishing keeps working.
       - name: Publish to npm
         run: npm publish
 

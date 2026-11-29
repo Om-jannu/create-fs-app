@@ -1,0 +1,285 @@
+/* Home below the fold: the hero's column rule runs down the page. Headings
+   sit left like the remarks of a log sheet; the data sits right. */
+
+.section + .section { border-top: var(--rule); }
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: var(--page-max);
+  margin: 0 auto;
+}
+
+.aside {
+  min-width: 0;
+  padding: var(--space-8) var(--gutter) var(--space-5);
+}
+
+.aside h2 { max-width: 12ch; }
+
+.note {
+  max-width: 30em;
+  margin-top: var(--space-4);
+  font-size: var(--text-body);
+  color: var(--ink-2);
+}
+
+.more {
+  margin-top: var(--space-5);
+  font-weight: 600;
+}
+.more a::after {
+  content: '';
+  display: inline-block;
+  width: 1.25em;
+  height: 0.625em;
+  margin-left: 0.4em;
+  background: currentColor;
+  mask: var(--icon-arrow) no-repeat center / contain;
+}
+
+.body {
+  min-width: 0;
+  padding: var(--space-5) var(--gutter) var(--space-8);
+}
+
+@media (min-width: 1100px) {
+  .split { grid-template-columns: minmax(0, 4fr) minmax(0, 5fr); }
+  .aside { padding: var(--space-9) var(--space-7) var(--space-8) var(--gutter); }
+  .aside > :first-child { position: sticky; top: var(--space-6); }
+  .body {
+    padding: var(--space-9) clamp(32px, 3.9vw, 56px) var(--space-8) clamp(40px, 4.9vw, 70px);
+    border-left: var(--rule);
+  }
+}
+
+/* ── Layer legend ── */
+.legend {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: var(--rule);
+}
+
+.legendRow {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: var(--space-5);
+  padding: var(--space-5) 0;
+  border-bottom: var(--rule-dashed);
+}
+.legendRow:last-child { border-bottom: var(--rule); }
+
+.swatch {
+  width: 56px;
+  height: 56px;
+  border: var(--rule);
+}
+
+.legendText { min-width: 0; }
+.legendText > p { max-width: 36em; }
+
+.legendPaths {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--space-4);
+  margin-bottom: var(--space-2);
+  font-family: var(--mono);
+  font-size: 1.125rem;
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+.legendPaths code { font-size: inherit; overflow-wrap: anywhere; }
+
+.values {
+  margin-top: var(--space-2);
+  font-family: var(--mono);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.values > span { white-space: nowrap; }
+.sep { color: var(--rule-soft); }
+
+.notes {
+  margin-top: 2px;
+  font-family: var(--mono);
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+
+/* ── Session log sheet ── */
+.session {
+  margin: 0;
+  border: var(--rule);
+}
+
+.sessionHead {
+  display: flex;
+  flex-wrap: wrap;
+  border-bottom: var(--rule);
+  font-family: var(--mono);
+  font-size: var(--text-xs);
+}
+.sessionHead > span {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: 8px 12px;
+}
+.sessionHead > span + span { border-left: var(--rule); }
+.sessionHead code { font-size: inherit; font-weight: 500; }
+
+.sessionBody {
+  margin: 0;
+  padding: var(--space-5);
+  background: var(--ground-sunk);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  white-space: pre;
+}
+.sessionBody:focus-visible { outline-offset: -4px; }
+.prompt { font-weight: 700; }
+.dim { color: var(--muted); }
+.head { font-weight: 700; }
+
+/* ── Template tray (core box) ── */
+.tray {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.trayGroup h3 { margin-bottom: var(--space-2); }
+
+.trayRow {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: var(--rule);
+  border-left: var(--rule);
+}
+.trayRow > li {
+  display: flex;
+  border-right: var(--rule);
+  border-bottom: var(--rule);
+}
+
+.box {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  padding: 14px 16px 16px;
+  font-family: var(--mono);
+  text-decoration: none;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+.box:hover { background: var(--ground-sunk); }
+.box:focus-visible { outline-offset: -4px; }
+
+.strip {
+  margin-bottom: var(--space-2);
+  border: var(--rule);
+}
+.strip line { stroke: var(--ink); stroke-width: 1.5; }
+
+.boxStack {
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+.boxData { font-size: var(--text-sm); }
+.boxKey {
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+/* ── Comparison ── */
+.compare {
+  margin: 0;
+  border-top: var(--rule);
+}
+
+.compareRow {
+  display: grid;
+  grid-template-columns: minmax(0, 11rem) minmax(0, 1fr);
+  gap: var(--space-5);
+  padding: var(--space-4) 0;
+  border-bottom: var(--rule-dashed);
+}
+.compareRow:first-child dt { color: var(--ink); }
+.compareRow:first-child dd { font-weight: 600; }
+.compareRow:last-child { border-bottom: var(--rule); }
+.compareRow dt {
+  font-family: var(--mono);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  padding-top: 3px;
+}
+.compareRow dd {
+  margin: 0;
+  font-size: var(--text-lede);
+  line-height: 1.4;
+}
+
+@media (max-width: 560px) {
+  .compareRow { grid-template-columns: minmax(0, 1fr); gap: var(--space-1); }
+  .legendRow { grid-template-columns: 36px minmax(0, 1fr); gap: var(--space-4); }
+  .swatch { width: 36px; height: 36px; }
+  .legendPaths { font-size: 1rem; }
+  .sessionBody { padding: var(--space-4); font-size: 12px; }
+}
+
+/* ── Close ── */
+.close .aside h2 {
+  max-width: 6.5em;
+  font-size: var(--text-display);
+  line-height: 0.98;
+}
+
+.closeCommand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-5);
+  padding: 22px 24px;
+  background: var(--ink);
+  color: var(--on-ink);
+}
+.closeCommand code {
+  flex: 1 1 20em;
+  min-width: 0;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.nowrap { white-space: nowrap; }
+
+.closeNote {
+  margin-top: var(--space-4);
+  color: var(--ink-2);
+}
+
+.downloads {
+  margin-top: var(--space-6);
+  font-size: var(--text-sm);
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) 0;
+  margin-top: var(--space-4);
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+}
+.facts li + li::before {
+  content: '·';
+  padding: 0 var(--space-3);
+  color: var(--muted);
+}

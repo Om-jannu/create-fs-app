@@ -1,0 +1,206 @@
+/* create-fs-app · Drill Core Log
+   Limestone-paper ground, shale-ink text and 1.5px rules, the logo's tan,
+   orange and teal as lithology fills, slate for the database bedrock.
+   Square corners, no shadows. Component styles live in CSS Modules. */
+
+:root {
+  /* Ground and ink. Contrast on --ground: ink 12.2:1, ink-2 7.2:1, muted 5.4:1. */
+  --ground: #ece6d6;
+  --ground-sunk: #e3dcc9;   /* hover / pressed wells; muted on it 4.9:1 */
+  --ink: #23262b;
+  --ink-2: #4a4a44;         /* secondary reading text */
+  --muted: #5e5c54;         /* small labels, captions */
+  --rule-soft: #9b9584;     /* dashed dividers (non-text) */
+
+  /* On ink surfaces (command bar). Contrast on --ink: on-ink 12.2:1, on-ink-muted 7.2:1, orange 5.9:1. */
+  --on-ink: #ece6d6;
+  --on-ink-muted: #b9b2a0;
+
+  /* Logo colours (icon0.svg) */
+  --tan: #c2a173;
+  --orange: #ff7a52;
+  --teal: #2ec4b6;
+  --outline: #0c0c0d;
+
+  /* Lithology fills (HatchDefs) */
+  --litho-sand: #d9c49a;
+  --litho-sand-dot: #8a5a2b;
+  --litho-shale: #b9b7aa;
+  --litho-slate: #3b3f45;
+  --litho-slate-line: #8a8f86;
+
+  /* Text accents on --ground: rust 4.7:1, error 5.3:1 */
+  --rust: #8a5a2b;
+  --error: #a33a1c;
+
+  /* Rules */
+  --rule-w: 1.5px;
+  --rule: var(--rule-w) solid var(--ink);
+  --rule-dashed: var(--rule-w) dashed var(--rule-soft);
+
+  /* Spacing scale (4px base) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+  /* At least the side safe-area insets (landscape notch, viewport-fit=cover). */
+  --gutter: max(clamp(20px, 4.5vw, 64px), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  --page-max: 1440px;
+
+  /* Faces (next/font variables set on <html>) */
+  --display: var(--font-display), 'Arial Narrow', sans-serif;
+  --serif: var(--font-serif), Georgia, serif;
+  --mono: var(--font-mono), ui-monospace, Menlo, monospace;
+
+  /* Type ramp */
+  --text-display: clamp(2.75rem, 1.6rem + 3.6vw, 4.25rem); /* 44px → 68px */
+  --text-h2: clamp(2rem, 1.5rem + 1.6vw, 2.75rem);
+  --text-h3: 1.5rem;
+  --text-lede: clamp(1.125rem, 1rem + 0.4vw, 1.25rem);
+  --text-body: 1.0625rem;
+  --text-sm: 0.875rem;
+  --text-xs: 0.8125rem;
+  --text-label: 0.6875rem;  /* tracked uppercase labels */
+  --track-label: 0.14em;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 160ms;
+  --dur: 420ms;
+
+  /* Icons: one drawn arrow in the rule stroke, used as a mask so it takes currentColor. */
+  --icon-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 10'%3E%3Cpath d='M0 5h18.4M14 1l4.4 4-4.4 4' fill='none' stroke='black' stroke-width='1.5'/%3E%3C/svg%3E");
+
+  color-scheme: light;
+}
+
+/* ── Reset ───────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+img, svg, video, canvas { display: block; max-width: 100%; }
+input, button, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; }
+ul[role='list'], ol[role='list'] { list-style: none; padding: 0; }
+p, h1, h2, h3, h4, li, dd { overflow-wrap: break-word; }
+table { border-collapse: collapse; }
+
+/* ── Base elements ───────────────────────────────────── */
+html {
+  background: var(--ground);
+  color: var(--ink);
+  scrollbar-color: var(--ink) var(--ground-sunk);
+}
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--serif);
+  font-size: var(--text-body);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+body > main { flex: 1 0 auto; }
+
+h1, h2, h3, h4 {
+  font-family: var(--display);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+h1 { font-size: var(--text-display); line-height: 0.98; }
+h2 { font-size: var(--text-h2); }
+h3 { font-size: var(--text-h3); line-height: 1.1; letter-spacing: 0; }
+p { text-wrap: pretty; }
+
+a {
+  color: inherit;
+  text-decoration-thickness: var(--rule-w);
+  text-underline-offset: 0.22em;
+}
+a:hover { text-decoration-color: var(--orange); }
+
+code, kbd, samp, pre {
+  font-family: var(--mono);
+  font-size: 0.92em;
+  font-variant-ligatures: none;
+}
+pre { overflow-x: auto; }
+
+table, .num { font-variant-numeric: tabular-nums; }
+
+hr { border: 0; border-top: var(--rule); }
+
+::selection { background: var(--ink); color: var(--ground); }
+input, textarea { caret-color: var(--orange); }
+::placeholder { color: var(--muted); opacity: 1; }
+
+/* ── Focus ───────────────────────────────────────────── */
+:focus { outline: none; }
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+/* On ink surfaces the ring flips to the ground colour. */
+.on-ink :focus-visible { outline-color: var(--on-ink); }
+
+/* ── Shared primitives ───────────────────────────────── */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 100;
+  padding: var(--space-2) var(--space-4);
+  background: var(--ink);
+  color: var(--on-ink);
+  font-family: var(--mono);
+  font-size: var(--text-sm);
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+.skip-link:focus-visible {
+  transform: none;
+  outline-color: var(--ink);
+}
+
+/* Small tracked label used by log headers, chip rows and footer groups. */
+.label {
+  font-family: var(--mono);
+  font-size: var(--text-label);
+  font-weight: 700;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.mono { font-family: var(--mono); }
+
+/* ── Reduced motion ──────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

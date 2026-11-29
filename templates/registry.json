@@ -1,0 +1,892 @@
+{
+  "version": 3,
+  "repoUrl": "https://github.com/Om-jannu/create-fs-app",
+  "branch": "master",
+  "path": "templates",
+  "official": {
+    "turborepo-nextjs-nestjs-postgresql-prisma": {
+      "id": "e5f7cc74-816b-4b24-819b-b7478a917ac1",
+      "description": "Next.js 16 App Router + NestJS 11 REST API + PostgreSQL 16 + Prisma 7",
+      "features": [
+        "Turborepo monorepo",
+        "Next.js 16 (App Router, Tailwind CSS v4)",
+        "NestJS 11 — modular, decorators, DI",
+        "Swagger / OpenAPI docs at /api",
+        "Prisma 7 ORM + migrations",
+        "PostgreSQL 16 via Docker Compose",
+        "TypeScript strict — ESLint + Prettier"
+      ],
+      "stack": {
+        "monorepo": "turborepo",
+        "frontend": "next.js",
+        "backend": "nest.js",
+        "database": "postgresql",
+        "orm": "prisma"
+      },
+      "supports": {
+        "eslint": true,
+        "prettier": true,
+        "docker": true,
+        "turbopack": true
+      },
+      "node": ">=20.19.0",
+      "layers": {
+        "frontend": {
+          "path": "apps/frontend",
+          "name": "Next.js",
+          "package": "next",
+          "version": "16",
+          "port": 3000,
+          "notes": [
+            "App Router",
+            "Tailwind CSS 4"
+          ]
+        },
+        "packages": {
+          "path": "packages/*",
+          "notes": [
+            "eslint-config",
+            "typescript-config"
+          ]
+        },
+        "backend": {
+          "path": "apps/backend",
+          "name": "NestJS",
+          "package": "@nestjs/core",
+          "version": "11",
+          "port": 3001,
+          "notes": [
+            "REST",
+            "Swagger /api"
+          ]
+        },
+        "orm": {
+          "path": "apps/backend/prisma",
+          "name": "Prisma",
+          "package": "prisma",
+          "version": "7",
+          "notes": [
+            "schema",
+            "migrations"
+          ]
+        },
+        "database": {
+          "name": "PostgreSQL",
+          "version": "16",
+          "port": 5432
+        }
+      }
+    },
+    "turborepo-nextjs-express-postgresql-prisma": {
+      "id": "76af68d4-de73-4859-bc6a-2023a0850f17",
+      "description": "Next.js 16 App Router + Express 4 REST API + PostgreSQL 16 + Prisma 7",
+      "features": [
+        "Turborepo monorepo",
+        "Next.js 16 (App Router, Tailwind CSS v4)",
+        "Express 4 — lightweight, flexible",
+        "Zod request validation",
+        "Prisma 7 ORM + migrations",
+        "PostgreSQL 16 via Docker Compose",
+        "TypeScript strict — ESLint + Prettier"
+      ],
+      "stack": {
+        "monorepo": "turborepo",
+        "frontend": "next.js",
+        "backend": "express",
+        "database": "postgresql",
+        "orm": "prisma"
+      },
+      "supports": {
+        "eslint": true,
+        "prettier": true,
+        "docker": true,
+        "turbopack": true
+      },
+      "node": ">=20.19.0",
+      "layers": {
+        "frontend": {
+          "path": "apps/frontend",
+          "name": "Next.js",
+          "package": "next",
+          "version": "16",
+          "port": 3000,
+          "notes": [
+            "App Router",
+            "Tailwind CSS 4"
+          ]
+        },
+        "packages": {
+          "path": "packages/*",
+          "notes": [
+            "eslint-config",
+            "typescript-config"
+          ]
+        },
+        "backend": {
+          "path": "apps/backend",
+          "name": "Express",
+          "package": "express",
+          "version": "4",
+          "port": 3001,
+          "notes": [
+            "REST",
+            "Zod validation"
+          ]
+        },
+        "orm": {
+          "path": "apps/backend/prisma",
+          "name": "Prisma",
+          "package": "prisma",
+          "version": "7",
+          "notes": [
+            "schema",
+            "migrations"
+          ]
+        },
+        "database": {
+          "name": "PostgreSQL",
+          "version": "16",
+          "port": 5432
+        }
+      }
+    },
+    "turborepo-react-express-mongodb-mongoose": {
+      "id": "42df82b4-6bba-45ee-85c4-92786438cc12",
+      "description": "React 19 (Vite) SPA + Express 4 REST API + MongoDB 7 + Mongoose 8",
+      "features": [
+        "Turborepo monorepo",
+        "React 19 + Vite — fast HMR, SPA",
+        "Tailwind CSS v4 via Vite plugin",
+        "Express 4 — lightweight, flexible",
+        "Zod request validation",
+        "Mongoose 8 ODM + schema models",
+        "MongoDB 7 via Docker Compose",
+        "TypeScript strict — ESLint + Prettier"
+      ],
+      "stack": {
+        "monorepo": "turborepo",
+        "frontend": "react",
+        "backend": "express",
+        "database": "mongodb",
+        "orm": "mongoose"
+      },
+      "supports": {
+        "eslint": true,
+        "prettier": true,
+        "docker": true,
+        "turbopack": false
+      },
+      "node": ">=20.19.0",
+      "layers": {
+        "frontend": {
+          "path": "apps/frontend",
+          "name": "React",
+          "package": "react",
+          "version": "19",
+          "port": 3000,
+          "notes": [
+            "Vite",
+            "Tailwind CSS 4"
+          ]
+        },
+        "packages": {
+          "path": "packages/*",
+          "notes": [
+            "eslint-config",
+            "typescript-config"
+          ]
+        },
+        "backend": {
+          "path": "apps/backend",
+          "name": "Express",
+          "package": "express",
+          "version": "4",
+          "port": 3001,
+          "notes": [
+            "REST",
+            "Zod validation"
+          ]
+        },
+        "orm": {
+          "path": "apps/backend/src/models",
+          "name": "Mongoose",
+          "package": "mongoose",
+          "version": "8",
+          "notes": [
+            "schemas",
+            "timestamps"
+          ]
+        },
+        "database": {
+          "name": "MongoDB",
+          "version": "7",
+          "port": 27017
+        }
+      }
+    },
+    "turborepo-nextjs-express-mongodb-mongoose": {
+      "id": "869feb63-68b9-491f-9811-c9f2294549e9",
+      "description": "Next.js 16 App Router + Express 4 REST API + MongoDB 7 + Mongoose 8",
+      "features": [
+        "Turborepo monorepo",
+        "Next.js 16 (App Router, Tailwind CSS v4)",
+        "Express 4 — lightweight, flexible",
+        "Zod request validation",
+        "Mongoose 8 ODM + schema models",
+        "MongoDB 7 via Docker Compose",
+        "TypeScript strict — ESLint + Prettier"
+      ],
+      "stack": {
+        "monorepo": "turborepo",
+        "frontend": "next.js",
+        "backend": "express",
+        "database": "mongodb",
+        "orm": "mongoose"
+      },
+      "supports": {
+        "eslint": true,
+        "prettier": true,
+        "docker": true,
+        "turbopack": true
+      },
+      "node": ">=20.19.0",
+      "layers": {
+        "frontend": {
+          "path": "apps/frontend",
+          "name": "Next.js",
+          "package": "next",
+          "version": "16",
+          "port": 3000,
+          "notes": [
+            "App Router",
+            "Tailwind CSS 4"
+          ]
+        },
+        "packages": {
+          "path": "packages/*",
+          "notes": [
+            "eslint-config",
+            "typescript-config"
+          ]
+        },
+        "backend": {
+          "path": "apps/backend",
+          "name": "Express",
+          "package": "express",
+          "version": "4",
+          "port": 3001,
+          "notes": [
+            "REST",
+            "Zod validation"
+          ]
+        },
+        "orm": {
+          "path": "apps/backend/src/models",
+          "name": "Mongoose",
+          "package": "mongoose",
+          "version": "8",
+          "notes": [
+            "schemas",
+            "timestamps"
+          ]
+        },
+        "database": {
+          "name": "MongoDB",
+          "version": "7",
+          "port": 27017
+        }
+      }
+    },
+    "turborepo-nextjs-nestjs-mongodb-mongoose": {
+      "id": "5c739c25-6249-4415-808b-2dc305b8cc3a",
+      "description": "Next.js 16 App Router + NestJS 11 REST API + MongoDB 7 + Mongoose 8",
+      "features": [
+        "Turborepo monorepo",
+        "Next.js 16 (App Router, Tailwind CSS v4)",
+        "NestJS 11 — modular, decorators, DI",
+        "Swagger / OpenAPI docs at /api",
+        "@nestjs/mongoose — schema decorators",
+        "MongoDB 7 via Docker Compose",
+        "TypeScript strict — ESLint + Prettier"
+      ],
+      "stack": {
+        "monorepo": "turborepo",
+        "frontend": "next.js",
+        "backend": "nest.js",
+        "database": "mongodb",
+        "orm": "mongoose"
+      },
+      "supports": {
+        "eslint": true,
+        "prettier": true,
+        "docker": true,
+        "turbopack": true
+      },
+      "node": ">=20.19.0",
+      "layers": {
+        "frontend": {
+          "path": "apps/frontend",
+          "name": "Next.js",
+          "package": "next",
+          "version": "16",
+          "port": 3000,
+          "notes": [
+            "App Router",
+            "Tailwind CSS 4"
+          ]
+        },
+        "packages": {
+          "path": "packages/*",
+          "notes": [
+            "eslint-config",
+            "typescript-config"
+          ]
+        },
+        "backend": {
+          "path": "apps/backend",
+          "name": "NestJS",
+          "package": "@nestjs/core",
+          "version": "11",
+          "port": 3001,
+          "notes": [
+            "REST",
+            "Swagger /api"
+          ]
+        },
+        "orm": {
+          "path": "apps/backend/src/users/schemas",
+          "name": "Mongoose",
+          "package": "mongoose",
+          "version": "8",
+          "notes": [
+            "schemas",
+            "timestamps"
+          ]
+        },
+        "database": {
+          "name": "MongoDB",
+          "version": "7",
+          "port": 27017
+        }
+      }
+    },
+    "turborepo-react-nestjs-postgresql-prisma": {
+      "id": "8cba60d4-463a-45ef-9bb0-acb0676e04a2",
+      "description": "React 19 (Vite) SPA + NestJS 11 REST API + PostgreSQL 16 + Prisma 7",
+      "features": [
+        "Turborepo monorepo",
+        "React 19 + Vite — fast HMR, SPA",
+        "Tailwind CSS v4 via Vite plugin",
+        "NestJS 11 — modular, decorators, DI",
+        "Swagger / OpenAPI docs at /api",
+        "Prisma 7 ORM + migrations",
+        "PostgreSQL 16 via Docker Compose",
+        "TypeScript strict — ESLint + Prettier"
+      ],
+      "stack": {
+        "monorepo": "turborepo",
+        "frontend": "react",
+        "backend": "nest.js",
+        "database": "postgresql",
+        "orm": "prisma"
+      },
+      "supports": {
+        "eslint": true,
+        "prettier": true,
+        "docker": true,
+        "turbopack": false
+      },
+      "node": ">=20.19.0",
+      "layers": {
+        "frontend": {
+          "path": "apps/frontend",
+          "name": "React",
+          "package": "react",
+          "version": "19",
+          "port": 3000,
+          "notes": [
+            "Vite",
+            "Tailwind CSS 4"
+          ]
+        },
+        "packages": {
+          "path": "packages/*",
+          "notes": [
+            "eslint-config",
+            "typescript-config"
+          ]
+        },
+        "backend": {
+          "path": "apps/backend",
+          "name": "NestJS",
+          "package": "@nestjs/core",
+          "version": "11",
+          "port": 3001,
+          "notes": [
+            "REST",
+            "Swagger /api"
+          ]
+        },
+        "orm": {
+          "path": "apps/backend/prisma",
+          "name": "Prisma",
+          "package": "prisma",
+          "version": "7",
+          "notes": [
+            "schema",
+            "migrations"
+          ]
+        },
+        "database": {
+          "name": "PostgreSQL",
+          "version": "16",
+          "port": 5432
+        }
+      }
+    },
+    "turborepo-react-express-postgresql-prisma": {
+      "id": "8aab7d8e-b969-4c88-87ee-48fd343d0af3",
+      "description": "React 19 (Vite) SPA + Express 4 REST API + PostgreSQL 16 + Prisma 7",
+      "features": [
+        "Turborepo monorepo",
+        "React 19 + Vite — fast HMR, SPA",
+        "Tailwind CSS v4 via Vite plugin",
+        "Express 4 — lightweight, flexible",
+        "Zod request validation",
+        "Prisma 7 ORM + migrations",
+        "PostgreSQL 16 via Docker Compose",
+        "TypeScript strict — ESLint + Prettier"
+      ],
+      "stack": {
+        "monorepo": "turborepo",
+        "frontend": "react",
+        "backend": "express",
+        "database": "postgresql",
+        "orm": "prisma"
+      },
+      "supports": {
+        "eslint": true,
+        "prettier": true,
+        "docker": true,
+        "turbopack": false
+      },
+      "node": ">=20.19.0",
+      "layers": {
+        "frontend": {
+          "path": "apps/frontend",
+          "name": "React",
+          "package": "react",
+          "version": "19",
+          "port": 3000,
+          "notes": [
+            "Vite",
+            "Tailwind CSS 4"
+          ]
+        },
+        "packages": {
+          "path": "packages/*",
+          "notes": [
+            "eslint-config",
+            "typescript-config"
+          ]
+        },
+        "backend": {
+          "path": "apps/backend",
+          "name": "Express",
+          "package": "express",
+          "version": "4",
+          "port": 3001,
+          "notes": [
+            "REST",
+            "Zod validation"
+          ]
+        },
+        "orm": {
+          "path": "apps/backend/prisma",
+          "name": "Prisma",
+          "package": "prisma",
+          "version": "7",
+          "notes": [
+            "schema",
+            "migrations"
+          ]
+        },
+        "database": {
+          "name": "PostgreSQL",
+          "version": "16",
+          "port": 5432
+        }
+      }
+    },
+    "turborepo-react-nestjs-mongodb-mongoose": {
+      "id": "70ea0b03-bfec-45cf-a99b-a284368d9660",
+      "description": "React 19 (Vite) SPA + NestJS 11 REST API + MongoDB 7 + Mongoose 8",
+      "features": [
+        "Turborepo monorepo",
+        "React 19 + Vite — fast HMR, SPA",
+        "Tailwind CSS v4 via Vite plugin",
+        "NestJS 11 — modular, decorators, DI",
+        "Swagger / OpenAPI docs at /api",
+        "@nestjs/mongoose — schema decorators",
+        "MongoDB 7 via Docker Compose",
+        "TypeScript strict — ESLint + Prettier"
+      ],
+      "stack": {
+        "monorepo": "turborepo",
+        "frontend": "react",
+        "backend": "nest.js",
+        "database": "mongodb",
+        "orm": "mongoose"
+      },
+      "supports": {
+        "eslint": true,
+        "prettier": true,
+        "docker": true,
+        "turbopack": false
+      },
+      "node": ">=20.19.0",
+      "layers": {
+        "frontend": {
+          "path": "apps/frontend",
+          "name": "React",
+          "package": "react",
+          "version": "19",
+          "port": 3000,
+          "notes": [
+            "Vite",
+            "Tailwind CSS 4"
+          ]
+        },
+        "packages": {
+          "path": "packages/*",
+          "notes": [
+            "eslint-config",
+            "typescript-config"
+          ]
+        },
+        "backend": {
+          "path": "apps/backend",
+          "name": "NestJS",
+          "package": "@nestjs/core",
+          "version": "11",
+          "port": 3001,
+          "notes": [
+            "REST",
+            "Swagger /api"
+          ]
+        },
+        "orm": {
+          "path": "apps/backend/src/users/schemas",
+          "name": "Mongoose",
+          "package": "mongoose",
+          "version": "8",
+          "notes": [
+            "schemas",
+            "timestamps"
+          ]
+        },
+        "database": {
+          "name": "MongoDB",
+          "version": "7",
+          "port": 27017
+        }
+      }
+    },
+    "turborepo-nextjs-hono-postgresql-drizzle": {
+      "id": "1347fc22-6720-4e3a-a3b4-212e07fa6ae1",
+      "description": "Next.js 16 App Router + Hono 4 REST API + PostgreSQL 16 + Drizzle ORM",
+      "features": [
+        "Turborepo monorepo",
+        "Next.js 16 (App Router, Tailwind CSS v4)",
+        "Hono 4 on Node.js — small, fast, Web-standard API",
+        "Zod request validation",
+        "Drizzle ORM + drizzle-kit migrations",
+        "PostgreSQL 16 via Docker Compose",
+        "TypeScript strict — ESLint + Prettier"
+      ],
+      "stack": {
+        "monorepo": "turborepo",
+        "frontend": "next.js",
+        "backend": "hono",
+        "database": "postgresql",
+        "orm": "drizzle"
+      },
+      "supports": {
+        "eslint": true,
+        "prettier": true,
+        "docker": true,
+        "turbopack": true
+      },
+      "node": ">=20.19.0",
+      "layers": {
+        "frontend": {
+          "path": "apps/frontend",
+          "name": "Next.js",
+          "package": "next",
+          "version": "16",
+          "port": 3000,
+          "notes": [
+            "App Router",
+            "Tailwind CSS 4"
+          ]
+        },
+        "packages": {
+          "path": "packages/*",
+          "notes": [
+            "eslint-config",
+            "typescript-config"
+          ]
+        },
+        "backend": {
+          "path": "apps/backend",
+          "name": "Hono",
+          "package": "hono",
+          "version": "4",
+          "port": 3001,
+          "notes": [
+            "REST",
+            "Zod validation"
+          ]
+        },
+        "orm": {
+          "path": "apps/backend/src/db",
+          "name": "Drizzle",
+          "package": "drizzle-orm",
+          "version": "0.45",
+          "notes": [
+            "schema",
+            "migrations"
+          ]
+        },
+        "database": {
+          "name": "PostgreSQL",
+          "version": "16",
+          "port": 5432
+        }
+      }
+    },
+    "turborepo-nextjs-fastify-postgresql-prisma": {
+      "id": "25d4ee3e-503e-4c9d-9623-faf164572094",
+      "description": "Next.js 16 App Router + Fastify 5 REST API + PostgreSQL 16 + Prisma 7",
+      "features": [
+        "Turborepo monorepo",
+        "Next.js 16 (App Router, Tailwind CSS v4)",
+        "Fastify 5 — fast, low overhead",
+        "Zod request validation",
+        "Prisma 7 ORM + migrations",
+        "PostgreSQL 16 via Docker Compose",
+        "TypeScript strict — ESLint + Prettier"
+      ],
+      "stack": {
+        "monorepo": "turborepo",
+        "frontend": "next.js",
+        "backend": "fastify",
+        "database": "postgresql",
+        "orm": "prisma"
+      },
+      "supports": {
+        "eslint": true,
+        "prettier": true,
+        "docker": true,
+        "turbopack": true
+      },
+      "node": ">=20.19.0",
+      "layers": {
+        "frontend": {
+          "path": "apps/frontend",
+          "name": "Next.js",
+          "package": "next",
+          "version": "16",
+          "port": 3000,
+          "notes": [
+            "App Router",
+            "Tailwind CSS 4"
+          ]
+        },
+        "packages": {
+          "path": "packages/*",
+          "notes": [
+            "eslint-config",
+            "typescript-config"
+          ]
+        },
+        "backend": {
+          "path": "apps/backend",
+          "name": "Fastify",
+          "package": "fastify",
+          "version": "5",
+          "port": 3001,
+          "notes": [
+            "REST",
+            "Zod validation"
+          ]
+        },
+        "orm": {
+          "path": "apps/backend/prisma",
+          "name": "Prisma",
+          "package": "prisma",
+          "version": "7",
+          "notes": [
+            "schema",
+            "migrations"
+          ]
+        },
+        "database": {
+          "name": "PostgreSQL",
+          "version": "16",
+          "port": 5432
+        }
+      }
+    },
+    "turborepo-vue-express-postgresql-prisma": {
+      "id": "93df5f16-f00a-466b-8eef-1cf2982f4ba3",
+      "description": "Vue 3 (Vite) SPA + Express 4 REST API + PostgreSQL 16 + Prisma 7",
+      "features": [
+        "Turborepo monorepo",
+        "Vue 3 + Vite — fast HMR, SPA",
+        "Tailwind CSS v4 via Vite plugin",
+        "Express 4 — lightweight, flexible",
+        "Zod request validation",
+        "Prisma 7 ORM + migrations",
+        "PostgreSQL 16 via Docker Compose",
+        "TypeScript strict — ESLint + Prettier"
+      ],
+      "stack": {
+        "monorepo": "turborepo",
+        "frontend": "vue",
+        "backend": "express",
+        "database": "postgresql",
+        "orm": "prisma"
+      },
+      "supports": {
+        "eslint": true,
+        "prettier": true,
+        "docker": true,
+        "turbopack": false
+      },
+      "node": ">=20.19.0",
+      "layers": {
+        "frontend": {
+          "path": "apps/frontend",
+          "name": "Vue",
+          "package": "vue",
+          "version": "3",
+          "port": 3000,
+          "notes": [
+            "Vite",
+            "Tailwind CSS 4"
+          ]
+        },
+        "packages": {
+          "path": "packages/*",
+          "notes": [
+            "eslint-config",
+            "typescript-config"
+          ]
+        },
+        "backend": {
+          "path": "apps/backend",
+          "name": "Express",
+          "package": "express",
+          "version": "4",
+          "port": 3001,
+          "notes": [
+            "REST",
+            "Zod validation"
+          ]
+        },
+        "orm": {
+          "path": "apps/backend/prisma",
+          "name": "Prisma",
+          "package": "prisma",
+          "version": "7",
+          "notes": [
+            "schema",
+            "migrations"
+          ]
+        },
+        "database": {
+          "name": "PostgreSQL",
+          "version": "16",
+          "port": 5432
+        }
+      }
+    },
+    "turborepo-nextjs-express-sqlite-drizzle": {
+      "id": "11576280-d4ff-487a-93a3-56ab3d8695df",
+      "description": "Next.js 16 App Router + Express 4 REST API + SQLite (libSQL) + Drizzle ORM",
+      "features": [
+        "Turborepo monorepo",
+        "Next.js 16 (App Router, Tailwind CSS v4)",
+        "Express 4 — lightweight, flexible",
+        "Zod request validation",
+        "Drizzle ORM with libSQL — migrations applied on startup",
+        "SQLite file database — no Docker or setup needed",
+        "TypeScript strict — ESLint + Prettier"
+      ],
+      "stack": {
+        "monorepo": "turborepo",
+        "frontend": "next.js",
+        "backend": "express",
+        "database": "sqlite",
+        "orm": "drizzle"
+      },
+      "supports": {
+        "eslint": true,
+        "prettier": true,
+        "docker": false,
+        "turbopack": true
+      },
+      "node": ">=20.19.0",
+      "layers": {
+        "frontend": {
+          "path": "apps/frontend",
+          "name": "Next.js",
+          "package": "next",
+          "version": "16",
+          "port": 3000,
+          "notes": [
+            "App Router",
+            "Tailwind CSS 4"
+          ]
+        },
+        "packages": {
+          "path": "packages/*",
+          "notes": [
+            "eslint-config",
+            "typescript-config"
+          ]
+        },
+        "backend": {
+          "path": "apps/backend",
+          "name": "Express",
+          "package": "express",
+          "version": "4",
+          "port": 3001,
+          "notes": [
+            "REST",
+            "Zod validation"
+          ]
+        },
+        "orm": {
+          "path": "apps/backend/drizzle",
+          "name": "Drizzle",
+          "package": "drizzle-orm",
+          "version": "0.45",
+          "notes": [
+            "schema",
+            "migrations"
+          ]
+        },
+        "database": {
+          "name": "SQLite",
+          "notes": [
+            "libSQL",
+            "apps/backend/dev.db"
+          ]
+        }
+      }
+    }
+  },
+  "contributed": {}
+}

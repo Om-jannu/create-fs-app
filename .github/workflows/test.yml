@@ -8,48 +8,417 @@ on:
     branches:
       - master
       - main
+
   push:
     branches-ignore:
       - master
       - main
 
 jobs:
-  test:
+  cli:
+    name: CLI (Node ${{ matrix.node-version }})
     runs-on: ubuntu-latest
-    
     strategy:
+      fail-fast: false
       matrix:
-        node-version: [18, 20]
-    
+        node-version: [20, 22, 24]
+    defaults:
+      run:
+        working-directory: packages/cli
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
+
+      - name: Setup pnpm (version from root package.json "packageManager")
+        uses: pnpm/action-setup@v6
 
       - name: Setup Node.js ${{ matrix.node-version }}
         uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node-version }}
-          cache: 'npm'
+          cache: 'pnpm'
 
       - name: Install dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile --filter create-fs-app...
 
       - name: Build
-        run: npm run build
+        id: build
+        run: pnpm run build
 
-      - name: Check package size
-        run: npm run size
+      - name: Lint
+        id: lint
+        run: pnpm run lint
 
-      - name: Test package creation
+      - name: Typecheck
+        id: typecheck
+        run: pnpm run typecheck
+
+      - name: Test
+        id: test
+        run: pnpm run test
+
+      - name: Smoke test (no warnings on stderr)
+        id: smoke
         run: |
-          npm pack
-          echo "✅ Package created successfully"
-          ls -lh *.tgz
+          node dist/index.js --version
+          node dist/index.js --help
+          err=$(node dist/index.js --help 2>&1 >/dev/null)
+          if [ -n "$err" ]; then
+            echo "Unexpected stderr output from --help:"
+            echo "$err"
+            exit 1
+          fi
+
+      - name: Package contents
+        id: pack
+        run: npm pack --dry-run
+
+      - name: E2E matrix lists every official template
+        id: matrix
+        working-directory: .
+        run: |
+          node --input-type=module -e "
+          import fs from 'node:fs';
+          const official = JSON.parse(fs.readFileSync('templates/registry.json', 'utf-8')).official;
+          const workflow = fs.readFileSync('.github/workflows/test.yml', 'utf-8');
+          const listed = key => {
+            const block = workflow.split(new RegExp('^ {8}' + key + ':$', 'm'))[1].split(/^ {4}steps:$/m)[0];
+            return [...block.matchAll(/^ {10}- (\S+)$/gm)].map(m => m[1]).sort();
+          };
+          const checks = [
+            ['template', 'e2e', Object.keys(official).sort()],
+            ['docker-template', 'docker', Object.keys(official).filter(k => official[k].supports?.docker).sort()],
+          ];
+          let failed = false;
+          for (const [key, job, expected] of checks) {
+            const actual = listed(key);
+            if (JSON.stringify(expected) !== JSON.stringify(actual)) {
+              console.error('The ' + job + ' matrix (' + key + ') in .github/workflows/test.yml does not match templates/registry.json.');
+              console.error('Missing from the matrix:', expected.filter(k => !actual.includes(k)).join(', ') || '(none)');
+              console.error('Not expected:', actual.filter(k => !expected.includes(k)).join(', ') || '(none)');
+              failed = true;
+            } else {
+              console.log(job + ' matrix (' + key + ') matches the registry (' + actual.length + ' templates)');
+            }
+          }
+          if (failed) process.exit(1);
+          "
 
       - name: Summary
+        if: always()
         run: |
-          echo "## ✅ Tests Passed" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "**Node.js:** ${{ matrix.node-version }}" >> $GITHUB_STEP_SUMMARY
-          echo "**Build:** Success" >> $GITHUB_STEP_SUMMARY
-          echo "**Tests:** Passed" >> $GITHUB_STEP_SUMMARY
+          {
+            echo "## CLI (Node ${{ matrix.node-version }})"
+            echo ""
+            echo "| Step | Result |"
+            echo "|---|---|"
+            echo "| Build | ${{ steps.build.outcome }} |"
+            echo "| Lint | ${{ steps.lint.outcome }} |"
+            echo "| Typecheck | ${{ steps.typecheck.outcome }} |"
+            echo "| Tests | ${{ steps.test.outcome }} |"
+            echo "| Smoke test | ${{ steps.smoke.outcome }} |"
+            echo "| npm pack | ${{ steps.pack.outcome }} |"
+            echo "| E2E matrix check | ${{ steps.matrix.outcome }} |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  e2e:
+    # Scaffold each official template with the built CLI, then install, build and
+    # check the backend start entry (packages/cli/scripts/e2e-templates.mjs).
+    # Keep the template list equal to the keys of templates/registry.json "official"
+    # (the cli job's "E2E matrix lists every official template" step checks it).
+    name: E2E ${{ matrix.template }} (Node ${{ matrix.node-version }})
+    needs: cli
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [20, 22, 24]
+        template:
+          - turborepo-nextjs-nestjs-postgresql-prisma
+          - turborepo-nextjs-express-postgresql-prisma
+          - turborepo-react-express-mongodb-mongoose
+          - turborepo-nextjs-express-mongodb-mongoose
+          - turborepo-nextjs-nestjs-mongodb-mongoose
+          - turborepo-react-nestjs-postgresql-prisma
+          - turborepo-react-express-postgresql-prisma
+          - turborepo-react-nestjs-mongodb-mongoose
+          - turborepo-nextjs-hono-postgresql-drizzle
+          - turborepo-nextjs-fastify-postgresql-prisma
+          - turborepo-vue-express-postgresql-prisma
+          - turborepo-nextjs-express-sqlite-drizzle
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm (version from root package.json "packageManager")
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: 'pnpm'
+
+      - name: Install CLI dependencies
+        run: pnpm install --frozen-lockfile --filter create-fs-app...
+
+      - name: Build CLI
+        run: pnpm --filter create-fs-app run build
+
+      - name: Scaffold, install and build (plain and JWT variants)
+        run: node packages/cli/scripts/e2e-templates.mjs --template ${{ matrix.template }} --auth
+
+  e2e-pnpm:
+    name: E2E pnpm (turborepo-nextjs-nestjs-postgresql-prisma, Node 22)
+    needs: cli
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm (version from root package.json "packageManager")
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+
+      - name: Install CLI dependencies
+        run: pnpm install --frozen-lockfile --filter create-fs-app...
+
+      - name: Build CLI
+        run: pnpm --filter create-fs-app run build
+
+      - name: Scaffold, install and build with pnpm
+        run: node packages/cli/scripts/e2e-templates.mjs --template turborepo-nextjs-nestjs-postgresql-prisma --pm pnpm
+
+  e2e-yarn:
+    name: E2E yarn (turborepo-react-express-postgresql-prisma, Node 22)
+    needs: cli
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm (version from root package.json "packageManager")
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+
+      - name: Install CLI dependencies
+        run: pnpm install --frozen-lockfile --filter create-fs-app...
+
+      - name: Build CLI
+        run: pnpm --filter create-fs-app run build
+
+      - name: Scaffold, install and build with yarn (plain and JWT variants)
+        run: node packages/cli/scripts/e2e-templates.mjs --template turborepo-react-express-postgresql-prisma --pm yarn --auth
+
+  windows:
+    # Unit tests on Windows, then a real scaffold with npm install and git init
+    # (the cmd.exe branch of run() and the direct git spawn).
+    name: Windows (Node 22)
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Keep LF line endings
+        run: git config --global core.autocrlf false
+
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm (version from root package.json "packageManager")
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+
+      - name: Install CLI dependencies
+        run: pnpm install --frozen-lockfile --filter create-fs-app...
+
+      - name: Build
+        run: pnpm --filter create-fs-app run build
+
+      - name: Test
+        run: pnpm --filter create-fs-app run test
+
+      - name: Git identity for the scaffolded project
+        run: git config --global user.email ci@example.com && git config --global user.name CI
+
+      - name: Scaffold the SQLite template with npm install and git
+        working-directory: ${{ runner.temp }}
+        run: |
+          node "$GITHUB_WORKSPACE/packages/cli/dist/index.js" demo --frontend next.js --backend express --database sqlite --local-templates "$GITHUB_WORKSPACE/templates" --package-manager npm --install --yes
+          test -f demo/apps/backend/package.json
+          test -d demo/node_modules
+          subject=$(git -C demo log -1 --format=%s)
+          if [ "$subject" != "Initial commit: demo" ]; then
+            echo "Unexpected commit subject: $subject"
+            exit 1
+          fi
+
+  docker:
+    # Build the frontend and backend images of each template that ships Docker
+    # files, run them and check / and /health (packages/cli/scripts/e2e-docker.mjs).
+    # Keep the list equal to the official templates with supports.docker true
+    # (checked by the cli job's matrix step).
+    name: Docker ${{ matrix.docker-template }}
+    needs: cli
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        docker-template:
+          - turborepo-nextjs-nestjs-postgresql-prisma
+          - turborepo-nextjs-express-postgresql-prisma
+          - turborepo-react-express-mongodb-mongoose
+          - turborepo-nextjs-express-mongodb-mongoose
+          - turborepo-nextjs-nestjs-mongodb-mongoose
+          - turborepo-react-nestjs-postgresql-prisma
+          - turborepo-react-express-postgresql-prisma
+          - turborepo-react-nestjs-mongodb-mongoose
+          - turborepo-nextjs-hono-postgresql-drizzle
+          - turborepo-nextjs-fastify-postgresql-prisma
+          - turborepo-vue-express-postgresql-prisma
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm (version from root package.json "packageManager")
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+
+      - name: Install CLI dependencies
+        run: pnpm install --frozen-lockfile --filter create-fs-app...
+
+      - name: Build CLI
+        run: pnpm --filter create-fs-app run build
+
+      - name: Build and start the Docker images
+        run: node packages/cli/scripts/e2e-docker.mjs --template ${{ matrix.docker-template }} --start
+
+  docker-pm:
+    name: Docker ${{ matrix.pm }} (turborepo-nextjs-nestjs-postgresql-prisma)
+    needs: cli
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        pm: [pnpm, yarn]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm (version from root package.json "packageManager")
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+
+      - name: Install CLI dependencies
+        run: pnpm install --frozen-lockfile --filter create-fs-app...
+
+      - name: Build CLI
+        run: pnpm --filter create-fs-app run build
+
+      - name: Build and start the Docker images with ${{ matrix.pm }}
+        run: node packages/cli/scripts/e2e-docker.mjs --template turborepo-nextjs-nestjs-postgresql-prisma --pm ${{ matrix.pm }} --start
+  docker-auth:
+    # The backend image of an --auth jwt project, run with --env-file as the
+    # template README says: /health and POST /auth/login must answer.
+    name: Docker --auth jwt ${{ matrix.auth-template }}
+    needs: cli
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        auth-template:
+          - turborepo-react-express-postgresql-prisma
+          - turborepo-react-nestjs-mongodb-mongoose
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+      - name: Setup pnpm (version from root package.json "packageManager")
+        uses: pnpm/action-setup@v6
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+      - name: Install CLI dependencies
+        run: pnpm install --frozen-lockfile --filter create-fs-app...
+      - name: Build CLI
+        run: pnpm --filter create-fs-app run build
+      - name: Build and start the Docker images with --auth jwt
+        run: node packages/cli/scripts/e2e-docker.mjs --template ${{ matrix.auth-template }} --auth --start
+
+  web:
+    name: Website build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm (version from root package.json "packageManager")
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --filter create-fs-app-web --filter create-fs-app...
+
+      - name: Build
+        run: pnpm --filter create-fs-app-web run build
+
+      - name: Build CLI
+        run: pnpm --filter create-fs-app run build
+
+      # Dry-runs every command the site can show against the built CLI
+      # (apps/web/scripts/verify-commands.mjs; needs Node >= 22.18).
+      - name: Verify site commands
+        run: pnpm --filter create-fs-app-web run verify:commands
+
+  templates:
+    name: Validate template registry
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Validate registry.json
+        run: node templates/scripts/validate-registry.mjs

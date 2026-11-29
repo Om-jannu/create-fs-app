@@ -1,0 +1,70 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Drill Core Log</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1440px;height:900px;overflow:hidden;background:#ECE6D6;color:#23262B;font-family:"Avenir Next Condensed","Helvetica Neue",Arial,sans-serif}
+.mono{font-family:"SF Mono",Menlo,monospace}
+nav{display:flex;align-items:center;justify-content:space-between;padding:22px 64px;border-bottom:1.5px solid #23262B}
+.brand{display:flex;gap:12px;align-items:center;font-weight:700;font-size:20px;letter-spacing:.01em}
+.links{display:flex;gap:36px;font-size:16px;font-weight:600;text-transform:uppercase;letter-spacing:.08em}
+.links a:last-child{border:1.5px solid #23262B;padding:7px 14px}
+main{display:grid;grid-template-columns:640px 1fr;height:820px}
+.left{padding:56px 0 0 64px;position:relative}
+.kick{font-size:13px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:#8A5A2B}
+h1{font-size:68px;line-height:.98;font-weight:700;letter-spacing:-.015em;margin:18px 0 22px;max-width:560px}
+.lede{font-size:20px;line-height:1.45;max-width:500px;font-family:Georgia,serif}
+.cmd{position:relative;margin-top:40px;width:760px;background:#23262B;color:#ECE6D6;padding:26px 30px;display:flex;justify-content:space-between;align-items:center;z-index:2;box-shadow:0 0 0 1.5px #23262B}
+.cmd code{font-size:38px;font-weight:600}
+.cmd code b{color:#FF7A52;font-weight:600}
+.copy{font-size:14px;letter-spacing:.14em;text-transform:uppercase;border:1.5px solid #ECE6D6;padding:10px 16px;font-weight:700}
+.chips{margin-top:28px;display:grid;grid-template-columns:120px 1fr;row-gap:12px;font-size:15px;align-items:center}
+.chips span.l{font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:#6b6a62}
+.chips div{display:flex;gap:8px}
+.c{border:1.5px solid #23262B;padding:6px 12px;font-weight:600}
+.c.on{background:#23262B;color:#ECE6D6}
+.right{border-left:1.5px solid #23262B;position:relative;padding:40px 56px 0 70px}
+.hdr{display:grid;grid-template-columns:repeat(4,auto);gap:0;border:1.5px solid #23262B;font-size:12px;width:640px}
+.hdr div{padding:8px 12px;border-right:1.5px solid #23262B}.hdr div:last-child{border:0}
+.hdr small{display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#6b6a62;margin-bottom:3px}
+.log{display:grid;grid-template-columns:54px 150px 1fr;margin-top:26px;height:640px}
+.scale{position:relative;border-right:1.5px solid #23262B}
+.scale i{position:absolute;right:0;width:10px;border-top:1.5px solid #23262B}
+.scale i.m{width:20px}
+.scale em{position:absolute;right:26px;font-style:normal;font-size:11px;transform:translateY(-50%)}
+.core{border-right:1.5px solid #23262B;border-left:0;display:flex;flex-direction:column}
+.core div{border-bottom:1.5px solid #23262B}
+.desc{display:flex;flex-direction:column}
+.desc div{border-bottom:1.5px dashed #9b9584;padding:14px 0 0 22px}
+.desc b{font-size:22px;font-weight:700;display:block}
+.desc p{font-size:13px;margin-top:4px;color:#4a4a44}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<pattern id="sand" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#D9C49A"/><circle cx="2" cy="3" r="1" fill="#8A5A2B"/><circle cx="7" cy="8" r=".9" fill="#8A5A2B"/></pattern>
+<pattern id="shale" width="16" height="6" patternUnits="userSpaceOnUse"><rect width="16" height="6" fill="#B9B7AA"/><path d="M0 3h9" stroke="#23262B" stroke-width="1"/></pattern>
+<pattern id="brick" width="24" height="12" patternUnits="userSpaceOnUse"><rect width="24" height="12" fill="#FF7A52"/><path d="M0 0h24M0 6h24M8 0v6M20 6v6" stroke="#23262B" stroke-width="1.2" fill="none"/></pattern>
+<pattern id="wave" width="20" height="8" patternUnits="userSpaceOnUse"><rect width="20" height="8" fill="#2EC4B6"/><path d="M0 4q5-4 10 0t10 0" stroke="#23262B" stroke-width="1.1" fill="none"/></pattern>
+<pattern id="bed" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#3B3F45"/><path d="M0 10L10 0M-2 2L2-2M8 12l4-4" stroke="#8A8F86" stroke-width="1.1"/></pattern>
+</defs></svg>
+<nav><div class="brand"><svg width="30" height="30" viewBox="0 0 512 512"><polygon points="140,360 372,360 256,280" fill="#2ec4b6"/><polygon points="256,120 140,360 256,280" fill="#c2a173"/><polygon points="256,120 372,360 256,280" fill="#ff7a52"/><polygon points="256,120 140,360 372,360" fill="none" stroke="#23262B" stroke-width="14" stroke-linejoin="round"/></svg>create-fs-app</div>
+<div class="links"><a>Builder</a><a>Templates</a><a>Docs</a><a>GitHub</a></div></nav>
+<main><section class="left">
+<div class="kick mono">Core sample CFA-01 · 12 templates logged</div>
+<h1>A frontend, a backend and a database. One command.</h1>
+<p class="lede">create-fs-app drills out a whole Turborepo: a Next.js app, a NestJS service and PostgreSQL in Docker, already wired together.</p>
+<div class="cmd mono"><code>npx create-fs-app <b>my-app</b></code><span class="copy">Copy</span></div>
+<div class="chips mono">
+<span class="l">Frontend</span><div><span class="c on">Next.js</span><span class="c">React</span><span class="c">Vue</span></div>
+<span class="l">Backend</span><div><span class="c on">NestJS</span><span class="c">Express</span><span class="c">Fastify</span><span class="c">Hono</span></div>
+<span class="l">Data</span><div><span class="c on">PostgreSQL · Prisma</span><span class="c">MongoDB · Mongoose</span><span class="c">SQLite · Drizzle</span></div>
+</div></section>
+<section class="right">
+<div class="hdr mono"><div><small>Borehole</small>turborepo-nextjs-nestjs-postgresql-prisma</div><div><small>Layers</small>5</div><div><small>Node</small>≥ 20</div><div><small>PM</small>pnpm</div></div>
+<div class="log mono">
+<div class="scale"><i class="m" style="top:0"></i><em style="top:0">0</em><i style="top:64px"></i><i class="m" style="top:128px"></i><em style="top:128px">1</em><i style="top:192px"></i><i class="m" style="top:256px"></i><em style="top:256px">2</em><i style="top:320px"></i><i class="m" style="top:384px"></i><em style="top:384px">3</em><i style="top:448px"></i><i class="m" style="top:512px"></i><em style="top:512px">4</em><i style="top:576px"></i><i class="m" style="top:638px"></i><em style="top:630px">5</em></div>
+<div class="core"><svg width="150" height="640"><rect y="0" width="150" height="176" fill="url(#sand)"/><rect y="176" width="150" height="70" fill="url(#shale)"/><rect y="246" width="150" height="176" fill="url(#brick)"/><rect y="422" width="150" height="70" fill="url(#wave)"/><rect y="492" width="150" height="148" fill="url(#bed)"/><path d="M0 176h150M0 246h150M0 422h150M0 492h150" stroke="#23262B" stroke-width="1.5"/></svg></div>
+<div class="desc">
+<div style="height:176px"><b>apps/frontend</b><p>Next.js 16 · App Router · Tailwind CSS 4 · :3000</p></div>
+<div style="height:70px"><b>packages/*</b><p>shared types · eslint · tsconfig</p></div>
+<div style="height:176px"><b>apps/backend</b><p>NestJS 11 · REST · Swagger at /api · :4000</p></div>
+<div style="height:70px"><b>Prisma 5</b><p>schema · migrations · client</p></div>
+<div style="height:148px;border:0"><b>PostgreSQL 16</b><p>docker-compose.yml · volume pgdata · :5432</p></div>
+</div></div></section></main></body></html>

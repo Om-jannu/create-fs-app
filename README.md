@@ -8,7 +8,7 @@
   [![npm version](https://img.shields.io/npm/v/create-fs-app.svg)](https://www.npmjs.com/package/create-fs-app)
   [![npm downloads](https://img.shields.io/npm/dm/create-fs-app.svg)](https://www.npmjs.com/package/create-fs-app)
   [![License: ISC](https://img.shields.io/npm/l/create-fs-app.svg)](https://opensource.org/licenses/ISC)
-  [![Node.js ≥18](https://img.shields.io/badge/node-%3E%3D18-brightgreen)](https://nodejs.org)
+  [![Node.js ≥20.19](https://img.shields.io/badge/node-%3E%3D20.19-brightgreen)](https://nodejs.org)
 </div>
 
 ---
@@ -19,7 +19,8 @@
 - [Interactive Wizard](#interactive-wizard)
 - [Stack Flags](#stack-flags)
 - [Official Templates](#official-templates)
-- [Contributed Templates](#contributed-templates)
+- [JWT Authentication](#jwt-authentication)
+- [Contributed and Custom Templates](#contributed-and-custom-templates)
 - [All CLI Options](#all-cli-options)
 - [Presets](#presets)
 - [Commands Reference](#commands-reference)
@@ -32,246 +33,346 @@
 ## Quick Start
 
 ```bash
-# Interactive wizard — guides you through every choice
-npx create-fs-app my-app
+# Interactive wizard: asks for everything you did not pass
+npx create-fs-app@latest my-app
 
 # Pick your stack and skip all prompts
-npx create-fs-app my-app \
+npx create-fs-app@latest my-app \
   --frontend next.js \
   --backend  nest.js \
   --database postgresql \
-  --orm      prisma \
-  --yes
+  --orm      prisma
 
-# Use a saved preset
-npx create-fs-app my-app --preset saas-starter
+# Let the CLI choose defaults for anything missing
+npx create-fs-app@latest my-app --frontend vue --yes
+
+# See what would be created, without writing anything
+npx create-fs-app@latest my-app --frontend next.js --backend hono --dry-run
+
+# Use a preset
+npx create-fs-app@latest my-app --preset saas-starter
 ```
+
+Use `npx create-fs-app@latest` to always get the newest CLI; it does not check for updates itself.
 
 ---
 
 ## Interactive Wizard
 
-Running `npx create-fs-app <name>` without stack flags launches a guided wizard:
+When you run the CLI in a terminal and a required value is missing (the project name or a stack field), a short wizard asks for it. Values you passed as flags or through `--preset` are filled in and their questions are skipped.
 
-| Step | Options |
+| Step | Choices |
 |------|---------|
-| Monorepo tool | Turborepo, Nx |
-| Frontend | Next.js, React (Vite), Vue, Nuxt, Angular |
-| Backend | NestJS, Express, Fastify (TS), Koa |
-| Database | PostgreSQL, MongoDB, MySQL, SQLite |
-| ORM / ODM | Prisma, TypeORM, Mongoose, Drizzle |
-| Package manager | npm, yarn, pnpm |
-| Styling | Tailwind CSS, CSS, SCSS, styled-components |
-| API style | REST, GraphQL, both |
-| Auth scaffolding | None, JWT |
-| Extras | ESLint, Prettier, Docker, Turbopack, GitHub Actions CI |
+| Project name | validated as an npm package name and checked against existing folders |
+| Monorepo | Turborepo |
+| Frontend | Next.js, React (Vite), Vue (Vite) |
+| Backend | NestJS, Express, Hono, Fastify |
+| Database | PostgreSQL, MongoDB, SQLite |
+| ORM / ODM | Prisma, Mongoose, Drizzle |
+| Package manager | npm, pnpm, yarn (default: the one you ran the CLI with) |
+| Extras | ESLint, Prettier, Docker (database compose file and app Dockerfiles, only if the template has Docker files), GitHub Actions CI, initialize git |
+| Auth | None or JWT (only for NestJS and Express) |
+| Install dependencies | yes / no (default: no) |
 
-After selection the CLI:
-1. Fetches the best-matching official template from GitHub
-2. Renames every placeholder to your project name
-3. Initialises a git repository
-4. Installs dependencies with your chosen package manager, if `--install` was passed
+Every list only shows values that have an official template with your earlier answers. For example, Vue only offers Express, MongoDB only offers Mongoose, and SQLite only offers Drizzle. When only one value is left, the wizard picks it for you and says so.
+
+Each choice has a short hint next to it. Stack hints come from the template registry (for example `v16 · App Router` for Next.js, or `libSQL · no Docker` for SQLite); the package manager you ran the CLI with is marked `detected`.
+
+The wizard ends with a **Review** step: the layer log of the project (each app and package, its framework version and port) plus your extras, auth and install choice. Then pick **Create project**, **Change an answer** (choose the answer to change; later stack answers that no longer fit are asked again) or **Cancel**. Ctrl+C prints `Cancelled` and exits without writing anything.
+
+```
+  demo  Turborepo · npm · node ≥20.19
+  ├─ apps/frontend        Next.js 16     :3000  App Router · Tailwind CSS 4
+  ├─ packages/*           eslint-config · typescript-config
+  ├─ apps/backend         NestJS 11      :3001  REST · Swagger /api
+  ├─ apps/backend/prisma  Prisma 7              schema · migrations
+  └─ database             PostgreSQL 16  :5432  docker compose
+```
+
+After you confirm, the CLI:
+1. Copies the matching official template (from GitHub, the 24-hour cache, or `--local-templates`)
+2. Sets the package names and replaces `{{PROJECT_NAME}}` with your project name
+3. Applies your extras (removes ESLint, Prettier or Docker files you turned off, adds CI or JWT auth)
+4. Initializes a git repository, unless you passed `--no-git`
+5. Installs dependencies, only if you chose to (or passed `--install`)
+
+Each step prints one line with its time when it finishes, for example `✓ Template copied from local templates  0.1s` or `✓ Dependencies installed (npm)  41.0s` (in a terminal, a spinner runs while the step works). At the end the CLI prints `✓ <name> is ready` with the total time, the layer log, and the next steps in order: `cd`, install (unless it already ran), copy the `.env.example` files, for `--auth jwt` how to set `JWT_SECRET` and create the password hash, `docker compose up -d` if the project has a `docker-compose.yml`, and `<pm> run dev`.
 
 ---
 
 ## Stack Flags
 
-Bypass the wizard by passing flags directly. Any flag you omit is prompted for (or uses the `--yes` default).
+Pass the stack as flags to skip those questions.
 
 ```bash
-npx create-fs-app my-app \
+npx create-fs-app@latest my-app \
   --monorepo   turborepo \
   --frontend   next.js \
-  --backend    nest.js \
+  --backend    express \
   --database   postgresql \
   --orm        prisma \
-  --styling    tailwind \
-  --api-style  rest \
   --auth       jwt \
-  --turbopack \
   --ci \
-  --package-manager pnpm \
-  --yes
+  --package-manager pnpm
 ```
 
 ### Available values
 
 | Flag | Values |
 |------|--------|
-| `--monorepo` | `turborepo`, `nx` |
-| `--frontend` | `next.js`, `react`, `vue`, `nuxt`, `angular` |
-| `--backend` | `nest.js`, `express`, `fastify-ts`, `koa` |
-| `--database` | `postgresql`, `mongodb`, `mysql`, `sqlite` |
-| `--orm` | `prisma`, `typeorm`, `mongoose`, `drizzle` |
-| `--package-manager` | `npm`, `yarn`, `pnpm` |
-| `--styling` | `tailwind`, `css`, `scss`, `styled-components` |
-| `--api-style` | `rest`, `graphql`, `both` |
-| `--auth` | `none`, `jwt` |
+| `--monorepo` | `turborepo` |
+| `--frontend` | `next.js`, `react`, `vue` |
+| `--backend` | `nest.js`, `express`, `hono`, `fastify` |
+| `--database` | `postgresql`, `mongodb`, `sqlite` |
+| `--orm` | `prisma`, `mongoose`, `drizzle` |
+| `--package-manager` | `npm`, `pnpm`, `yarn` |
+| `--auth` | `none`, `jwt` (`jwt` only with `nest.js` or `express`) |
+
+Values are case-insensitive. Aliases: `nextjs` → `next.js`, `nestjs` → `nest.js`, `fastify-ts` → `fastify`, `postgres` → `postgresql`, `mongo` → `mongodb`.
+
+You do not need to pass a field that has only one possible value: `--frontend vue --database postgresql` picks Express and Prisma, and `--monorepo` is always `turborepo`.
+
+### Missing or invalid values
+
+- **In a terminal:** the wizard asks for the missing values.
+- **With `--yes`:** missing values get defaults (Next.js, NestJS, PostgreSQL, Prisma when available, otherwise the first value that fits).
+- **Without a terminal (CI, scripts, piped input) and without `--yes`:** the CLI exits with code 1, lists the missing flags and their values, and suggests the `--yes` defaults:
+
+  ```
+  ✗ Missing required options: --backend, --database, --orm
+    No terminal to ask in.
+      --backend   nest.js, express, hono, fastify
+      --database  postgresql, mongodb, sqlite
+      --orm       prisma, mongoose, drizzle
+    Try: --backend nest.js --database postgresql --orm prisma
+  ```
+
+- **A value without a template** exits with code 1 and names the values that fit:
+
+  ```
+  ✗ No template for Vue + NestJS
+    Vue works with: express
+    Try: --backend express
+  ```
+
+The CLI never prompts when stdin or stdout is not a terminal, or when the `CI` environment variable is set.
 
 ---
 
 ## Official Templates
 
-Official templates are built and maintained by the create-fs-app team. The wizard and stack flags select from this set automatically.
+Official templates live in [`templates/`](./templates) of this repository and are built in CI on Node 20, 22 and 24. Every template is a Turborepo with `apps/frontend`, `apps/backend` and shared `packages/{eslint-config,typescript-config}`, written in strict TypeScript with Tailwind CSS v4.
 
 | Template | Stack |
 |----------|-------|
-| `turborepo-nextjs-nestjs-postgresql-prisma` | Next.js 16 + NestJS 11 + PostgreSQL 16 + Prisma 5 |
-| `turborepo-nextjs-express-postgresql-prisma` | Next.js 15 + Express 4 + PostgreSQL 16 + Prisma 5 |
+| `turborepo-nextjs-nestjs-postgresql-prisma` | Next.js 16 + NestJS 11 + PostgreSQL 16 + Prisma 7 |
 | `turborepo-nextjs-nestjs-mongodb-mongoose` | Next.js 16 + NestJS 11 + MongoDB 7 + Mongoose 8 |
-| `turborepo-nextjs-express-mongodb-mongoose` | Next.js 15 + Express 4 + MongoDB 7 + Mongoose 8 |
-| `turborepo-react-nestjs-postgresql-prisma` | React 19 (Vite) + NestJS 11 + PostgreSQL 16 + Prisma 5 |
-| `turborepo-react-express-postgresql-prisma` | React 19 (Vite) + Express 4 + PostgreSQL 16 + Prisma 5 |
+| `turborepo-nextjs-express-postgresql-prisma` | Next.js 16 + Express 4 + PostgreSQL 16 + Prisma 7 |
+| `turborepo-nextjs-express-mongodb-mongoose` | Next.js 16 + Express 4 + MongoDB 7 + Mongoose 8 |
+| `turborepo-nextjs-express-sqlite-drizzle` | Next.js 16 + Express 4 + SQLite (libSQL) + Drizzle (no Docker or database setup) |
+| `turborepo-nextjs-hono-postgresql-drizzle` | Next.js 16 + Hono 4 + PostgreSQL 16 + Drizzle |
+| `turborepo-nextjs-fastify-postgresql-prisma` | Next.js 16 + Fastify 5 + PostgreSQL 16 + Prisma 7 |
+| `turborepo-react-nestjs-postgresql-prisma` | React 19 (Vite) + NestJS 11 + PostgreSQL 16 + Prisma 7 |
 | `turborepo-react-nestjs-mongodb-mongoose` | React 19 (Vite) + NestJS 11 + MongoDB 7 + Mongoose 8 |
+| `turborepo-react-express-postgresql-prisma` | React 19 (Vite) + Express 4 + PostgreSQL 16 + Prisma 7 |
 | `turborepo-react-express-mongodb-mongoose` | React 19 (Vite) + Express 4 + MongoDB 7 + Mongoose 8 |
+| `turborepo-vue-express-postgresql-prisma` | Vue 3 (Vite) + Express 4 + PostgreSQL 16 + Prisma 7 |
 
-Browse them:
+PostgreSQL and MongoDB templates include a `docker-compose.yml` for the database and a Dockerfile for each app (`apps/frontend`, `apps/backend`) that builds from the project root after you install dependencies (the image installs from your npm, pnpm or yarn lockfile). The SQLite template stores data in `apps/backend/dev.db` and applies its migrations on startup, so `npm run dev` works right away.
 
 ```bash
-npx create-fs-app list
-npx create-fs-app list graphql   # keyword search
+npx create-fs-app@latest list          # all official templates
+npx create-fs-app@latest list prisma   # keyword search
+npx create-fs-app@latest info nextjs-hono-postgresql-drizzle   # details and the exact flags
 ```
 
 ---
 
-## Contributed Templates
+## JWT Authentication
 
-Community-built variants extend the official stacks with additional tooling (GraphQL, tRPC, Redis, Sentry, etc.).  
-Each contributed template is identified by a permanent **UUID v4**.
+`--auth jwt` (or "JWT" in the wizard) adds login to NestJS and Express backends. It is not offered for Hono and Fastify.
+
+The generated code adds `POST /auth/login` and `GET /auth/me`. NestJS uses `@nestjs/jwt` with a guard; Express uses `jsonwebtoken` with a `requireAuth` middleware. There is no default secret and no "accept any password" shortcut:
+
+1. Set `JWT_SECRET` in `apps/backend/.env`, for example with `openssl rand -hex 32`. The backend refuses to start without it.
+2. Set `AUTH_USER_EMAIL`, then create the password hash and put it in `AUTH_USER_PASSWORD_HASH`:
+   ```bash
+   cd apps/backend && npm run auth:hash-password -- 'your-password'
+   ```
+3. Log in and call the protected route:
+   ```bash
+   curl -s -X POST http://localhost:3001/auth/login -H 'content-type: application/json' \
+     -d '{"email":"you@example.com","password":"your-password"}'
+   curl -s http://localhost:3001/auth/me -H "Authorization: Bearer <access_token>"
+   ```
+
+Wrong credentials get a 401. The password is checked with async scrypt from `node:crypto`, and tokens are signed and verified with HS256 only. When you add real user accounts, replace `verifyCredentials()` in `apps/backend/src/auth/credentials.ts` with a database lookup. The generated project's README has the same instructions.
+
+---
+
+## Contributed and Custom Templates
+
+### Contributed templates
+
+Community templates are listed in the registry with a permanent **UUID v4**.
 
 ```bash
-# Browse contributed templates — shows UUID and contributor
-npx create-fs-app list --contributed
-
-# Scaffold from a contributed template using its UUID
-npx create-fs-app my-app --template bc75b4fb-3d42-4f6e-a8c1-0123456789ab
+npx create-fs-app@latest list --contributed               # shows UUID and contributor
+npx create-fs-app@latest my-app --template <uuid>         # scaffold one
 ```
 
-> **Why UUID?**  
-> Keys can be renamed or refactored; UUIDs are permanent. A UUID you copy today will always resolve to the same template.
+To add a template, see [templates/CONTRIBUTING.md](./templates/CONTRIBUTING.md).
 
-To add your own template to the contributed registry, see the [templates repo contributing guide](https://github.com/Om-jannu/create-fs-app-templates/blob/master/CONTRIBUTING.md).
+### Any GitHub repository
+
+```bash
+npx create-fs-app@latest my-app --template-url https://github.com/owner/repo
+npx create-fs-app@latest my-app --template-url https://github.com/owner/repo/tree/main/path/to/template
+```
+
+The CLI downloads the repository as a tarball (no git needed). A URL without `/tree/<branch>` uses the repository's default branch. For custom templates the CLI only sets the root package name and `packageManager`, replaces `{{PROJECT_NAME}}`, applies the pnpm workspace settings for `--package-manager pnpm`, and adds CI with `--ci`. `--auth jwt`, `--no-eslint`, `--no-prettier` and `--no-docker` are not applied to custom templates (the CLI warns).
+
+> create-fs-app 2.x reads its templates from the old `create-fs-app-templates` repository. 3.x reads them from [`templates/`](./templates) of this repository.
 
 ---
 
 ## All CLI Options
 
 ```
-npx create-fs-app <project-name> [options]
+npx create-fs-app@latest [name] [options]
 
-Stack selection
-  --monorepo <framework>      turborepo | nx
-  --frontend <framework>      next.js | react | vue | nuxt | angular
-  --backend  <framework>      nest.js | express | fastify-ts | koa
-  --database <db>             postgresql | mongodb | mysql | sqlite
-  --orm      <orm>            prisma | typeorm | mongoose | drizzle
+Template source
+  -t, --template <uuid>       Use a contributed template by UUID
+  --template-url <url>        Use a custom template from a GitHub URL
+  --preset <name>             Use a configuration preset
+  --local-templates <dir>     Use templates from a local directory that contains registry.json
 
-Customisation
-  --styling  <style>          tailwind | css | scss | styled-components
-  --api-style <style>         rest | graphql | both  (default: rest)
-  --auth     <strategy>       none | jwt              (default: none)
-  --turbopack                 Enable Turbopack dev server (Next.js only)
-  --ci                        Add GitHub Actions CI workflow
-  --no-eslint                 Disable ESLint
-  --no-prettier               Disable Prettier
-  --no-docker                 Skip Docker Compose
+Stack
+  --monorepo <tool>           turborepo
+  --frontend <framework>      next.js | react | vue
+  --backend <framework>       nest.js | express | hono | fastify
+  --database <db>             postgresql | mongodb | sqlite
+  --orm <orm>                 prisma | mongoose | drizzle
 
-Template sources
-  --template  <uuid>          Use a contributed template by UUID v4
-  --template-url <url>        Use any GitHub repo as a template source
-  --preset    <name>          Use a saved configuration preset
+Project options
+  --package-manager <pm>      npm | pnpm | yarn
+  --eslint / --no-eslint      Keep (default) or remove ESLint configs and lint scripts
+  --prettier / --no-prettier  Keep (default) or remove Prettier and the format script
+  --docker / --no-docker      Keep (default) or remove Docker files
+  --ci / --no-ci              Add a GitHub Actions CI workflow (default: no)
+  --auth <strategy>           none | jwt (jwt: nest.js, express)
 
-Behaviour
-  --package-manager <pm>      npm | yarn | pnpm
+Behavior
   --no-git                    Skip git initialization
   --install                   Install dependencies after scaffolding (default: false)
-  --no-cache                  Force fresh download, skip cache
-  -y, --yes                   Accept all defaults, skip prompts
-
-Development
-  --local-templates <path>    Use a local templates repo instead of GitHub
+  --no-cache                  Skip the template cache
+  --dry-run                   Show what would be created without writing anything
+  -y, --yes                   Use defaults for missing options (no prompts)
+  -V, --version               Print the version
+  -h, --help                  Show help
 ```
+
+`--dry-run` resolves the template exactly like a real run and prints the template, the layer log, a "Would create" list (the root files and each `apps/*` and `packages/*` folder with its file count, after the files your options remove or add; for a template that would be downloaded, the layer folders and the download URL), every customization, and whether git init and install would run. The last line is `Nothing was written.` It creates no files and does not touch the cache.
+
+`--styling`, `--api-style` and `--turbopack` from 2.x are still accepted but ignored with a warning: all templates use Tailwind CSS and REST, and Next.js 16 already uses Turbopack.
+
+When one of its checks fails (an unavailable option, an invalid name, a missing template, a failed download), the CLI prints what failed, why, and what to try, and exits with code 1 (set `DEBUG=1` for the stack trace):
+
+```
+✗ --auth jwt is not available for hono
+  JWT auth works with: nest.js, express
+  Try: --auth none
+```
+
+Option parse errors, such as an unknown option or a missing option value, print commander's one-line `error: ...` message and also exit 1.
+
+If scaffolding fails, the CLI removes the folder it created, so you can simply retry.
+
+### Output and colours
+
+Colours and symbols are only for terminals. `NO_COLOR`, output that is not a terminal (pipes, files) and `CI` give plain text with no ANSI codes; `TERM=dumb` does too. Terminals that report 24-bit colour (`COLORTERM=truecolor`, Windows Terminal) get the full palette, others 16 colours. Legacy Windows consoles get ASCII symbols (`|-`, `+`, `x`) instead of `├─`, `✓`, `✗`.
 
 ---
 
 ## Presets
 
-Save a flag combination as a named preset and re-use it with a single word.
+A preset stores a stack and project options under a name.
 
 ```bash
-# Save a preset
-npx create-fs-app preset save my-stack \
-  --description "NestJS + Next.js + PostgreSQL"
+# Save a preset (stack fields you leave out get the --yes defaults)
+npx create-fs-app@latest preset save my-stack \
+  --frontend react --backend express --database mongodb \
+  --description "React + Express + MongoDB"
 
-# List all presets (built-ins + yours)
-npx create-fs-app preset list
+# List presets (built-ins and yours)
+npx create-fs-app@latest preset list
 
-# Use a preset
-npx create-fs-app new-project --preset my-stack
+# Use a preset; flags you pass on top override it (preset stack values that no
+# longer fit those flags are dropped and picked again as if not given)
+npx create-fs-app@latest new-project --preset my-stack
 
-# Overwrite a preset
-npx create-fs-app preset save my-stack --force
-
-# Delete a preset
-npx create-fs-app preset delete my-stack
+# Overwrite or delete a preset
+npx create-fs-app@latest preset save my-stack --frontend next.js --force
+npx create-fs-app@latest preset delete my-stack
 ```
+
+Presets are stored in `~/.create-fs-app/presets/presets.json`. Presets saved with 2.x are converted when they are read.
 
 ### Built-in presets (read-only)
 
 | Name | Stack |
 |------|-------|
-| `saas-starter` | Next.js + NestJS + PostgreSQL + Prisma + JWT + Docker |
-| `mern-stack` | React (Vite) + Express + MongoDB + Mongoose |
-| `t3-inspired` | Next.js + NestJS + PostgreSQL + Prisma + GraphQL |
+| `saas-starter` | Next.js + NestJS + PostgreSQL + Prisma, pnpm |
+| `ecommerce` | React (Vite) + Express + MongoDB + Mongoose, npm |
+| `minimal` | React (Vite) + Express + PostgreSQL + Prisma, npm, without ESLint, Prettier and Docker |
 
 ---
 
 ## Commands Reference
 
-### `list [search]`
+### `list [search]` (alias `ls`)
+
+Lists official templates grouped by frontend, one line each with the backend, the database and ORM, and notes (`no Docker`, `JWT available`). Contributed templates follow with their author and `--template <uuid>`. The footer shows an `info` command and example create commands.
 
 ```bash
-npx create-fs-app list                  # official templates
-npx create-fs-app list --contributed    # community templates
-npx create-fs-app list --all            # both sections
-npx create-fs-app list graphql          # keyword search
+npx create-fs-app@latest list                  # official templates
+npx create-fs-app@latest list --contributed    # community templates
+npx create-fs-app@latest list --all            # both
+npx create-fs-app@latest list drizzle          # keyword search
 ```
 
 ### `info <template>`
 
-Show full details for any template.
+Shows the details of a template (by key, part of a key, or UUID): its description, the layer log, its features and, for official templates, the exact flags that select it.
 
 ```bash
-npx create-fs-app info turborepo-nextjs-nestjs-postgresql-prisma
-npx create-fs-app info graphql
+npx create-fs-app@latest info turborepo-nextjs-nestjs-postgresql-prisma
 ```
 
 ### `preset <subcommand>`
 
 ```bash
-npx create-fs-app preset list
-npx create-fs-app preset save  <name> [--description "..."] [--force]
-npx create-fs-app preset delete <name>
+npx create-fs-app@latest preset list
+npx create-fs-app@latest preset save <name> [stack flags] [--description "..."] [--force]
+npx create-fs-app@latest preset delete <name>
 ```
 
 ### `health`
 
-Verify your environment is ready.
-
 ```bash
-npx create-fs-app health
+npx create-fs-app@latest health
 ```
 
-Checks: **Node.js ≥ 18**, **Git**, **Docker** (binary + daemon), **npm**, **pnpm**, **yarn**.
+Required: **Node.js ≥ 20.19** and **npm**. Optional: **git** (only needed for `git init`), **Docker** (binary and daemon), **pnpm**, **yarn**. Exits with code 1 only when a required tool is missing.
 
 ### `cache <subcommand>`
 
 ```bash
-npx create-fs-app cache stats   # show cache size and template count
-npx create-fs-app cache clear   # wipe cached templates
+npx create-fs-app@latest cache stats   # cache size and template count
+npx create-fs-app@latest cache clear   # remove cached templates and the cached registry
 ```
 
-Cache location: `~/.create-fs-app/`
+Downloaded templates are cached in `~/.create-fs-app/cache` for 24 hours. After that the CLI downloads them again; when you are offline it uses the old copy and warns. The template registry is cached for 1 hour, and a copy is bundled with the CLI for offline use.
 
 ---
 
@@ -282,45 +383,42 @@ Cache location: `~/.create-fs-app/`
 git clone https://github.com/Om-jannu/create-fs-app.git
 cd create-fs-app
 
-# 2. Install
-npm install
+# 2. Install (pnpm workspace: packages/cli, apps/web)
+pnpm install
 
-# 3. Build (TypeScript → dist/)
-npm run build
+# 3. Build (CLI → packages/cli/dist/, website → apps/web/.next/)
+pnpm build
 
-# 4. Link globally
-npm link
+# 4. Link the CLI globally
+cd packages/cli && npm link
 
-# 5. Test
+# 5. Try it
 create-fs-app my-test-app
 
 # 6. Unlink when done
 npm unlink -g create-fs-app
 ```
 
-### Point at a local templates repo
+### Use the local templates
 
 ```bash
-git clone https://github.com/Om-jannu/create-fs-app-templates.git ../create-fs-app-templates
-
 create-fs-app my-app \
-  --frontend next.js --backend nest.js --database postgresql --orm prisma \
-  --local-templates ../create-fs-app-templates \
-  --yes
+  --frontend next.js --backend nest.js --database postgresql \
+  --local-templates /path/to/create-fs-app/templates
 ```
 
-This skips GitHub entirely and copies the template straight from your local clone.
+`--local-templates` takes the folder that contains `registry.json` (`templates/` in this repo). The CLI then reads that registry and copies the template from your checkout, without network access.
 
 ---
 
 ## Requirements
 
-| Tool | Minimum version |
-|------|----------------|
-| Node.js | **18.0.0** |
-| npm | bundled with Node.js |
-| Git | any recent |
-| Docker | optional — used inside generated projects only |
+| Tool | Version |
+|------|---------|
+| Node.js | **20.19.0** or newer |
+| npm, pnpm or yarn | npm comes with Node.js |
+| git | optional, only for `git init` in the new project |
+| Docker | optional, runs the database of the generated project and builds its app images |
 
 ---
 
@@ -329,13 +427,13 @@ This skips GitHub entirely and copies the template straight from your local clon
 See **[CONTRIBUTING.md](./CONTRIBUTING.md)** for:
 
 - Reporting bugs and requesting features
-- Development environment setup
+- Development environment setup, tests and the template e2e script
 - Pull request process and code standards
-- How to contribute a template to the community registry
+- How to add a template
 
 Please also read our **[Code of Conduct](./CODE_OF_CONDUCT.md)**.
 
-Found a security issue? See **[SECURITY.md](./SECURITY.md)** — please don't open a public issue for vulnerabilities.
+Found a security issue? See **[SECURITY.md](./SECURITY.md)** and please don't open a public issue for vulnerabilities.
 
 See **[CHANGELOG.md](./CHANGELOG.md)** for release history.
 

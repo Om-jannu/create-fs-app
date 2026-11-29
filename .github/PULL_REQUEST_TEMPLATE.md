@@ -16,7 +16,7 @@
 
 ## Checklist
 
-- [ ] `npm run build` completes without errors
+- [ ] `pnpm build` completes without errors
 - [ ] I tested this manually with `create-fs-app <name> [flags]`
 - [ ] I updated `README.md` if this changes CLI behavior or flags
 - [ ] Commit messages follow the [format in CONTRIBUTING.md](../CONTRIBUTING.md#commit-message-format) (`type: short description`)

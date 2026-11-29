@@ -1,0 +1,78 @@
+{
+  "name": "create-fs-app",
+  "version": "2.0.5",
+  "description": "A CLI tool to create customizable full-stack monorepo applications",
+  "main": "./dist/index.js",
+  "bin": {
+    "create-fs-app": "./dist/index.js"
+  },
+  "type": "module",
+  "files": [
+    "dist/**/*",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "prebuild": "node scripts/sync-registry.mjs",
+    "build": "tsc",
+    "dev": "tsc -w",
+    "lint": "eslint . --max-warnings 0",
+    "lint:fix": "eslint . --fix",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e-templates": "node scripts/e2e-templates.mjs",
+    "test:e2e-docker": "node scripts/e2e-docker.mjs",
+    "sync-registry": "node scripts/sync-registry.mjs",
+    "postbuild": "node -e \"require('fs').chmodSync('dist/index.js', 0o755)\"",
+    "prepublishOnly": "npm run build",
+    "size": "npm pack --dry-run 2>&1 | grep -E 'package size|Tarball Contents'",
+    "size:full": "npm pack --dry-run",
+    "release:patch": "npm version patch --no-git-tag-version && V=$(node -p \"require('./package.json').version\") && git commit -m \"Release v$V\" -- package.json && git tag -a \"v$V\" -m \"Release v$V\" && git push --follow-tags",
+    "release:minor": "npm version minor --no-git-tag-version && V=$(node -p \"require('./package.json').version\") && git commit -m \"Release v$V\" -- package.json && git tag -a \"v$V\" -m \"Release v$V\" && git push --follow-tags",
+    "release:major": "npm version major --no-git-tag-version && V=$(node -p \"require('./package.json').version\") && git commit -m \"Release v$V\" -- package.json && git tag -a \"v$V\" -m \"Release v$V\" && git push --follow-tags",
+    "release:check": "npm run build && npm pack --dry-run",
+    "release:test": "npm run build && npm pack && echo 'Test the .tgz file before publishing'"
+  },
+  "keywords": [
+    "full-stack",
+    "monorepo",
+    "turborepo",
+    "react",
+    "next.js",
+    "express",
+    "nest.js",
+    "typescript",
+    "cli",
+    "scaffolding",
+    "boilerplate"
+  ],
+  "author": "Om Jannu",
+  "license": "ISC",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Om-jannu/create-fs-app.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Om-jannu/create-fs-app/issues"
+  },
+  "homepage": "https://create-fs-app.vercel.app/",
+  "dependencies": {
+    "@clack/prompts": "^1.9.0",
+    "commander": "^14.0.1",
+    "picocolors": "^1.1.1",
+    "tar": "^7.5.0",
+    "zod": "^4.1.12"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.2",
+    "@types/node": "^24.8.1",
+    "@typescript-eslint/eslint-plugin": "^8.46.1",
+    "@typescript-eslint/parser": "^8.46.1",
+    "eslint": "^9.38.0",
+    "typescript": "^5.9.3",
+    "vitest": "^4.0.0"
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  }
+}

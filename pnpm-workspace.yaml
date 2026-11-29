@@ -1,0 +1,11 @@
+# Only the CLI and the website are workspace packages.
+# templates/ holds standalone template projects that the CLI copies to users;
+# it is intentionally NOT listed here so pnpm and Turborepo ignore its package.json files.
+packages:
+  - packages/*
+  - apps/*
+
+# Carried over from apps/web/package.json "overrides" (npm), which pnpm does not read.
+overrides:
+  postcss: ^8.5.25
+  sharp: ^0.35.3
