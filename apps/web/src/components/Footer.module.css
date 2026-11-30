@@ -1,4 +1,5 @@
 .footer {
+  container: footer / inline-size;
   border-top: var(--rule);
   margin-top: var(--space-9);
 }
@@ -64,4 +65,24 @@
 @media (max-width: 720px) {
   .inner { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .brandBlock { grid-column: 1 / -1; }
+}
+
+/* Large text on a phone (the footer is under 16em wide, 272px at normal
+   text): one link column, so "Contribute a template" fits. */
+@container footer (max-width: 16em) {
+  .inner { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Touch: 44px rows for the footer links. */
+@media (pointer: coarse) {
+  .brand { min-height: 44px; }
+
+  .group ul { gap: 0; }
+
+  .group a {
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
 }

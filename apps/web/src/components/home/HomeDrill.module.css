@@ -64,7 +64,9 @@
 /* Command bar: solid ink. Line 1 is the base command at display scale,
    line 2 the stack flags, Copy on the right of line 2. */
 .command {
-  --cmd-size: clamp(1.0625rem, 4.4vw, 1.875rem);
+  /* Line 1 ("npx create-fs-app@latest my-app", 31 characters) scales with
+     the viewport so it stays on one line inside the gutter. */
+  --cmd-size: clamp(0.8125rem, calc((100vw - 72px) / 19.5), 1.875rem);
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas:
@@ -72,8 +74,10 @@
     'flags copy';
   align-items: end;
   gap: 14px var(--space-5);
-  margin: var(--space-6) calc(-1 * var(--gutter)) 0 0;
-  padding: 22px var(--gutter) 22px 20px;
+  /* Stacked layouts keep the bar inside the gutter; it crosses the column
+     rule only in the two-column layout (min-width: 1100px). */
+  margin: var(--space-6) 0 0;
+  padding: 22px 20px;
   background: var(--ink);
   color: var(--on-ink);
   font-family: var(--mono);
@@ -84,7 +88,14 @@
   font-size: var(--cmd-size);
   font-weight: 600;
   line-height: 1.1;
-  white-space: nowrap;
+}
+
+/* Words and flag pairs move to the next line whole; one longer than the
+   line (only at large text sizes) breaks inside as a last resort. */
+.word {
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 .cmdBase b {
   color: var(--orange);
@@ -270,7 +281,7 @@
   .left { padding-top: var(--space-6); padding-bottom: var(--space-6); }
   .title { margin: 14px 0 14px; }
   .lede { font-size: 1.0625rem; }
-  .command { margin-top: var(--space-5); padding-top: 18px; padding-bottom: 18px; gap: 12px; }
+  .command { margin-top: var(--space-5); padding: 18px 16px; gap: 12px; }
   .right { padding-top: var(--space-5); }
   .command {
     grid-template-columns: minmax(0, 1fr);
@@ -279,4 +290,12 @@
   }
   .cmdFlags { font-size: 12px; }
   .chip { font-size: var(--text-xs); }
+}
+
+
+/* Touch: 44px tall chips and template link. */
+@media (pointer: coarse) {
+  .chip { min-height: 44px; }
+
+  .factLink { padding-block: 11px; }
 }

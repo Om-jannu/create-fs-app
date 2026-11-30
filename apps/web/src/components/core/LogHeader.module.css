@@ -26,17 +26,16 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Short facts (Layers, Node, PM, Docker) stay on one line. */
-.cell + .cell .value {
-  overflow-wrap: normal;
-  white-space: nowrap;
-}
+/* Short facts (Layers, Node, PM, Docker) keep their words whole: they wrap
+   between words only when the cell is narrower than the fact (large text). */
+.cell + .cell .value { overflow-wrap: break-word; }
 
-/* Narrow: the first cell (template key) gets its own row. */
+/* Narrow: the first cell (template key) gets its own row. The column minimum
+   is in em (64px at normal text), so large text gets fewer, wider columns. */
 @media (max-width: 560px) {
   .header {
     grid-auto-flow: row;
-    grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 3.75em), 1fr));
   }
   .cell:first-child {
     grid-column: 1 / -1;
@@ -44,4 +43,15 @@
   }
   .cell + .cell { border-left: 0; }
   .cell:not(:first-child) + .cell { border-left: var(--rule); }
+}
+
+/* Touch: a linked value (the template key) takes the whole cell as its target. */
+@media (pointer: coarse) {
+  .cell { position: relative; }
+
+  .value a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
 }

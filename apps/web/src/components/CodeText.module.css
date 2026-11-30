@@ -1,0 +1,54 @@
+/* Code and output lines: each line wraps between words with a hanging indent
+   instead of running past the block's edge. A token longer than the line (a
+   URL, a long path) breaks as a last resort. */
+
+.text {
+  display: block;
+  container: code / inline-size;
+}
+
+.line {
+  display: block;
+  padding-left: 4ch;
+  text-indent: -4ch;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* A block narrower than the layer log (its rows run to about 80 characters):
+   each row keeps the tree and the path on one line and lists the name and
+   version, port and notes under it:
+     ├─ apps/frontend
+     │  Next.js 16 · :3000 · App Router · Tailwind CSS 4 */
+@container code (max-width: 80ch) {
+  .layer {
+    padding-left: 0;
+    text-indent: 0;
+  }
+
+  .cells {
+    position: relative;
+    display: block;
+    padding-left: 5ch;
+    text-indent: 0;
+  }
+
+  /* The tree line under ├, placed by position so the glyph's own width
+     (box drawing may come from a fallback font) never shifts the text. */
+  .cells::before {
+    content: '│';
+    content: '│' / '';
+    position: absolute;
+    top: 0;
+    left: 2ch;
+  }
+
+  .last .cells::before { content: none; }
+
+  .gap { display: none; }
+
+  .cell ~ .cell::before {
+    content: ' · ';
+    content: ' · ' / ' ';
+  }
+}

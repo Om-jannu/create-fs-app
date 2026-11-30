@@ -233,3 +233,18 @@
 .shell:focus-visible { outline-offset: 2px; }
 
 .contributedBody a { font-weight: 600; }
+
+/* Touch: 44px tall jump chips and links. */
+@media (pointer: coarse) {
+  .jump a {
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .links a,
+  .contributedBody a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}

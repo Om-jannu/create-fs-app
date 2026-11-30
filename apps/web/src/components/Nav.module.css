@@ -28,6 +28,7 @@
 
 .links {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: clamp(var(--space-4), 2.5vw, 36px);
   padding: 0;
@@ -73,4 +74,20 @@
     gap: var(--space-3);
   }
   .link { font-size: var(--text-sm); letter-spacing: 0.06em; }
+}
+
+/* Touch: 44px tall targets; the links keep their look, the bar grows. */
+@media (pointer: coarse) {
+  .brand { min-height: 44px; }
+
+  .link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding-block: 0;
+  }
+
+  .inner { padding-block: 8px; }
 }
