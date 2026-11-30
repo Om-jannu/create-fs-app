@@ -129,12 +129,20 @@
 }
 .sessionHead > span {
   display: inline-flex;
+  /* Large text: the value moves under its label and stays inside the sheet. */
+  flex-wrap: wrap;
+  max-width: 100%;
   align-items: baseline;
   gap: var(--space-2);
   padding: 8px 12px;
 }
 .sessionHead > span + span { border-left: var(--rule); }
-.sessionHead code { font-size: inherit; font-weight: 500; }
+.sessionHead code {
+  min-width: 0;
+  font-size: inherit;
+  font-weight: 500;
+  overflow-wrap: break-word;
+}
 
 .sessionBody {
   margin: 0;

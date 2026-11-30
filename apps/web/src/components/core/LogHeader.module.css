@@ -30,19 +30,24 @@
    between words only when the cell is narrower than the fact (large text). */
 .cell + .cell .value { overflow-wrap: break-word; }
 
-/* Narrow: the first cell (template key) gets its own row. The column minimum
-   is in em (64px at normal text), so large text gets fewer, wider columns. */
+/* Narrow: the first cell (template key) gets its own row and the facts share
+   the next one, each at least as wide as its content. At large text a fact
+   that no longer fits moves to a new row, and every row stays filled. */
 @media (max-width: 560px) {
   .header {
-    grid-auto-flow: row;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 3.75em), 1fr));
+    display: flex;
+    flex-wrap: wrap;
   }
-  .cell:first-child {
-    grid-column: 1 / -1;
-    border-bottom: var(--rule);
+  .cell { flex: 1 1 auto; }
+  .cell:first-child { flex-basis: 100%; }
+  /* Every fact cell draws its own top and left rule, pulled over the frame's
+     left edge, so rows that wrap at large text keep one rule between cells
+     and none doubled at the frame. */
+  .cell + .cell {
+    margin: calc(-1 * var(--rule-w)) 0 0 calc(-1 * var(--rule-w));
+    border-top: var(--rule);
+    border-left: var(--rule);
   }
-  .cell + .cell { border-left: 0; }
-  .cell:not(:first-child) + .cell { border-left: var(--rule); }
 }
 
 /* Touch: a linked value (the template key) takes the whole cell as its target. */

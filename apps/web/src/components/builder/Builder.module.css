@@ -293,7 +293,7 @@
   :global(html):has(.bar) { scroll-padding-bottom: 9rem; }
 }
 
-/* Under 360px the bar's command wraps to about seven lines (161px), taller
+/* Under 360px the bar's command wraps to about eight lines (180px), taller
    than the 9rem above; keep focused fields clear of it. */
 @media (max-width: 359.98px) {
   :global(html):has(.bar) { scroll-padding-bottom: 11.5rem; }
