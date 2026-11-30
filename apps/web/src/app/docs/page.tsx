@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { OG_IMAGE } from '@/lib/og';
 import Link from 'next/link';
+import { Children, cloneElement, isValidElement } from 'react';
+import CodeText from '@/components/CodeText';
 import CopyButton from '@/components/CopyButton';
 import DocsActiveLink from '@/components/DocsActiveLink';
 import LogHeader from '@/components/core/LogHeader';
@@ -296,7 +298,9 @@ function Code({ label: kind, children, copy }: { label: string; children: string
         {copy ? <CopyButton text={copy} subject="command" className={styles.codeCopy} /> : null}
       </figcaption>
       <pre tabIndex={0} aria-label={kind} className={kind === 'Output' ? styles.output : undefined}>
-        <code>{children}</code>
+        <code>
+          <CodeText lines={children.split('\n')} />
+        </code>
       </pre>
     </figure>
   );
@@ -315,18 +319,71 @@ function Section({ id, children }: { id: string; children: React.ReactNode }) {
   );
 }
 
+const TABLE_ROLES: Record<string, string> = {
+  thead: 'rowgroup',
+  tbody: 'rowgroup',
+  tr: 'row',
+  th: 'columnheader',
+  td: 'cell',
+};
+
+/** Text of the header cells, in column order. */
+function columnNames(node: React.ReactNode): string[] {
+  const names: string[] = [];
+  Children.forEach(node, child => {
+    if (!isValidElement<{ children?: React.ReactNode }>(child)) return;
+    if (child.type === 'th') names.push(String(child.props.children ?? ''));
+    else if (child.type === 'thead' || child.type === 'tr') names.push(...columnNames(child.props.children));
+  });
+  return names;
+}
+
+/**
+ * Phones stack each row (CSS sets the table parts to display: block), so every
+ * table part gets its role explicitly, which keeps the table semantics where a
+ * display change would drop them, and every cell gets its column name for the
+ * stacked label.
+ */
+function withRoles(node: React.ReactNode, columns: string[]): React.ReactNode {
+  return Children.map(node, child => {
+    if (!isValidElement<{ children?: React.ReactNode }>(child) || typeof child.type !== 'string') return child;
+    const role = TABLE_ROLES[child.type];
+    if (!role) return child;
+    if (child.type === 'tr') {
+      let column = 0;
+      const cells = Children.map(child.props.children, cell => {
+        if (!isValidElement<{ children?: React.ReactNode }>(cell) || typeof cell.type !== 'string') return cell;
+        const label = cell.type === 'td' && column > 0 ? columns[column] : undefined;
+        column += 1;
+        return cloneElement(cell as React.ReactElement<Record<string, unknown>>, {
+          role: TABLE_ROLES[cell.type],
+          'data-label': label,
+        });
+      });
+      return cloneElement(child as React.ReactElement<Record<string, unknown>>, { role }, cells);
+    }
+    return cloneElement(child as React.ReactElement<Record<string, unknown>>, { role }, withRoles(child.props.children, columns));
+  });
+}
+
 function Table({ caption, children }: { caption: string; children: React.ReactNode }) {
+  const columns = columnNames(children);
   return (
     <div className={styles.tableWrap} role="region" aria-label={caption} tabIndex={0}>
-      <table className={styles.table}>
+      <table className={columns.length > 2 ? `${styles.table} ${styles.labelled}` : styles.table} role="table">
         <caption className="visually-hidden">{caption}</caption>
-        {children}
+        {withRoles(children, columns)}
       </table>
     </div>
   );
 }
 
-const C = ({ children }: { children: React.ReactNode }) => <code>{children}</code>;
+/** Inline code. A flag (`--frontend vue`) never breaks inside a word, so it moves to the next line whole. */
+const C = ({ children }: { children: React.ReactNode }) => {
+  const parts = Children.toArray(children);
+  const flag = parts.every(p => typeof p === 'string' || typeof p === 'number') && parts.join('').startsWith('-');
+  return <code className={flag ? styles.flag : undefined}>{children}</code>;
+};
 
 /* ── Page ─────────────────────────────────────────────── */
 

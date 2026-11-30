@@ -54,6 +54,15 @@
 
 .navGroup a:focus-visible { outline-offset: 0; }
 
+/* Touch: 44px rows for the section links. */
+@media (pointer: coarse) {
+  .navGroup a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
 /* ── Reading column ── */
 
 .main {
@@ -99,6 +108,17 @@
 .anchor { text-decoration: none; }
 .anchor:hover { text-decoration: underline; text-decoration-color: var(--orange); }
 
+/* Touch: heading links and table links grow their hit area to 44px; padding
+   on an inline link (offset by a negative margin) moves no text. */
+@media (pointer: coarse) {
+  .anchor {
+    padding: 8px 10px;
+    margin-inline: -10px;
+  }
+
+  .table td a { padding-block: 12px; }
+}
+
 .section > p,
 .section > ul,
 .section > ol {
@@ -114,6 +134,12 @@
   background: var(--ground-sunk);
   font-size: 0.86em;
   overflow-wrap: anywhere;
+}
+
+/* A flag moves to the next line whole instead of breaking after a hyphen. */
+.section code.flag {
+  display: inline-block;
+  max-width: 100%;
 }
 
 .note {
@@ -150,6 +176,10 @@
   font-size: var(--text-label);
 }
 
+@media (pointer: coarse) {
+  .codeCopy button { min-height: 44px; }
+}
+
 .code pre {
   margin: 0;
   padding: var(--space-4) var(--space-5);
@@ -174,6 +204,7 @@
 /* ── Tables ── */
 
 .tableWrap {
+  container: table / inline-size;
   max-width: 56rem;
   overflow-x: auto;
 }
@@ -209,8 +240,89 @@
 
 .table td:first-child { font-weight: 600; }
 
+/* Flags, preset names and template keys in the first column never break
+   inside the word. */
+.table td:first-child code { white-space: nowrap; }
+
 @media (max-width: 560px) {
   .code pre { padding: var(--space-3) var(--space-4); font-size: 12px; }
+}
+
+/* Narrow tables (phones, or large text on any screen): each row stacks, its
+   first cell as the row's heading and the other cells under it, labelled
+   with their column name in three-column tables. The thead stays for
+   assistive tech, and Table() sets the table roles explicitly so the display
+   change keeps the table semantics. The query is in em, so it follows the
+   text size as well as the width. */
+@container table (max-width: 33em) {
+  .table,
+  .table tbody,
+  .table tr,
+  .table td { display: block; }
+
+  .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .table tbody { border-top: var(--rule); }
+
+  .table tr {
+    padding: 10px 0;
+    border-bottom: var(--rule-dashed);
+  }
+
+  .table tr:last-child { border-bottom: var(--rule); }
+
+  .table td,
+  .table tr:last-child td {
+    padding: 0;
+    border: 0;
+  }
+
+  .table td + td { margin-top: var(--space-1); }
+
+  .table td:empty { display: none; }
+
+  /* A template key longer than the line breaks after a hyphen. */
+  .table td:first-child code {
+    white-space: normal;
+    overflow-wrap: normal;
+  }
+
+  .labelled tr td[data-label] {
+    position: relative;
+    padding-left: 5.25rem;
+  }
+
+  .labelled tr td[data-label]::before {
+    content: attr(data-label);
+    content: attr(data-label) / '';
+    position: absolute;
+    top: 0.25em;
+    left: 0;
+    font-family: var(--mono);
+    font-size: var(--text-label);
+    font-weight: 700;
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+}
+
+/* Large text on a phone (the table is under 15em wide, 255px at normal
+   text): the column labels sit above their values instead of beside them. */
+@container table (max-width: 15em) {
+  .labelled tr td[data-label] { padding-left: 0; }
+
+  .labelled tr td[data-label]::before {
+    position: static;
+    display: block;
+  }
 }
 
 @media (min-width: 1000px) {
@@ -230,6 +342,17 @@
   }
 
   .nav { columns: auto; }
+
+  /* Touch screens shorter than the sidebar (with 44px links it runs to about
+     1250px): the sidebar flows with the page instead of scrolling inside a
+     pinned box that shows no scrollbar. */
+  @media (pointer: coarse) and (max-height: 1279.98px) {
+    .sideInner {
+      position: static;
+      max-height: none;
+      overflow-y: visible;
+    }
+  }
 
   .main { padding: var(--space-7) clamp(32px, 4.9vw, 72px) var(--space-9); }
 

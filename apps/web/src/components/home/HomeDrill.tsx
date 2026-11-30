@@ -11,7 +11,7 @@
  * is instant (see HomeDrill.module.css).
  */
 import Link from 'next/link';
-import { useId, useState } from 'react';
+import { Fragment, useId, useState } from 'react';
 import CopyButton from '@/components/CopyButton';
 import CoreColumn from '@/components/core/CoreColumn';
 import LogHeader from '@/components/core/LogHeader';
@@ -59,7 +59,8 @@ export default function HomeDrill({ templates, dataPairs, initial, projectName =
   const template = findTemplate(templates, stack) ?? templates[0];
   const rows = rowsOf(template);
   const command = buildCommand({ name: projectName, stack, supportsDocker: template.supports.docker });
-  const flagLines = [command.lines.slice(1, 3).join(' '), command.lines.slice(3).join(' ')];
+  const flagLines = [command.lines.slice(1, 3), command.lines.slice(3)];
+  const baseWords = COMMAND_PREFIX.split(' ');
 
   const frontends = availableOptions(templates, 'frontend', {});
   const backends = availableOptions(templates, 'backend', {});
@@ -139,11 +140,23 @@ export default function HomeDrill({ templates, dataPairs, initial, projectName =
           <div className={`${styles.command} on-ink`} role="group" aria-label="Command">
             <code className="visually-hidden">{command.text}</code>
             <span className={styles.cmdBase} aria-hidden="true">
-              {COMMAND_PREFIX} <b>{projectName}</b>
+              {baseWords.map(word => (
+                <Fragment key={word}>
+                  <span className={styles.word}>{word}</span>{' '}
+                </Fragment>
+              ))}
+              <b className={styles.word}>{projectName}</b>
             </span>
             <span className={styles.cmdFlags} aria-hidden="true">
-              {flagLines.map(line => (
-                <span key={line}>{line}</span>
+              {flagLines.map(pairs => (
+                <span key={pairs.join(' ')}>
+                  {pairs.map((pair, i) => (
+                    <Fragment key={pair}>
+                      {i > 0 ? ' ' : null}
+                      <span className={styles.word}>{pair}</span>
+                    </Fragment>
+                  ))}
+                </span>
               ))}
             </span>
             <CopyButton text={command.text} tone="ink" className={styles.copy} />

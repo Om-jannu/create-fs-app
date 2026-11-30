@@ -44,14 +44,18 @@
   right: calc(100% + 6px);
   font-style: normal;
   font-size: 11px;
-  line-height: 1;
+  /* Taller than the glyphs' content box, so the first and last numbers stay
+     inside the clipped hero column at any text size. */
+  line-height: 1.4;
   color: var(--muted);
   transform: translateY(-50%);
   font-variant-numeric: tabular-nums;
 }
 .compact .scale em { font-size: 10px; }
 .scale > span:first-child em { transform: none; }
-.scale > span:last-child em { transform: translateY(-100%); }
+/* The last tick sits on the bottom edge; its number clears the tick's rule so
+   the clipped hero column does not cut it. */
+.scale > span:last-child em { transform: translateY(calc(-100% - var(--rule-w))); }
 
 /* ── Layers ── */
 .layers {

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Fragment } from 'react';
+import CodeText from '@/components/CodeText';
 import CopyButton from '@/components/CopyButton';
 import { HATCH_ID } from '@/components/core/HatchDefs';
 import HomeDrill, { type DrillTemplate } from '@/components/home/HomeDrill';
@@ -299,12 +300,7 @@ export default async function HomePage() {
                 </span>
               </figcaption>
               <pre className={styles.sessionBody} tabIndex={0} aria-label="Terminal output">
-                {session.map((line, i) => (
-                  <span key={i} className={line.kind ? styles[line.kind] : undefined}>
-                    {line.text}
-                    {'\n'}
-                  </span>
-                ))}
+                <CodeText lines={session.map(line => ({ text: line.text, className: line.kind && styles[line.kind] }))} />
               </pre>
             </figure>
           </div>
@@ -383,7 +379,7 @@ export default async function HomePage() {
                   .map((part, i) => (
                     <Fragment key={i}>
                       {i > 0 ? ' ' : null}
-                      <span className={styles.nowrap}>{part}</span>
+                      <span className={styles.word}>{part}</span>
                     </Fragment>
                   ))}
               </code>

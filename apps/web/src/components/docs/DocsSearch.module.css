@@ -73,3 +73,9 @@
   font-size: var(--text-xs);
   color: var(--muted);
 }
+
+@media (pointer: coarse) {
+  .input { min-height: 44px; }
+
+  .results a { min-height: 44px; }
+}

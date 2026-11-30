@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { OG_IMAGE } from '@/lib/og';
 import Link from 'next/link';
+import CodeText from '@/components/CodeText';
 import CopyButton from '@/components/CopyButton';
 import CoreColumn from '@/components/core/CoreColumn';
 import LogHeader from '@/components/core/LogHeader';
@@ -186,7 +187,9 @@ export default function TemplatesPage() {
             </p>
             <pre className={styles.shell} tabIndex={0} aria-label="Contributed template commands">
               <code>
-                {`npx create-fs-app@latest list --contributed\nnpx create-fs-app@latest ${PROJECT} --template <uuid>`}
+                <CodeText
+                  lines={['npx create-fs-app@latest list --contributed', `npx create-fs-app@latest ${PROJECT} --template <uuid>`]}
+                />
               </code>
             </pre>
             <p>

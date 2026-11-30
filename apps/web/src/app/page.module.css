@@ -99,7 +99,12 @@
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
-.values > span { white-space: nowrap; }
+/* Each value moves to the next line whole; only one longer than the line
+   (large text sizes) breaks inside. */
+.values > span {
+  display: inline-block;
+  max-width: 100%;
+}
 .sep { color: var(--rule-soft); }
 
 .notes {
@@ -124,12 +129,20 @@
 }
 .sessionHead > span {
   display: inline-flex;
+  /* Large text: the value moves under its label and stays inside the sheet. */
+  flex-wrap: wrap;
+  max-width: 100%;
   align-items: baseline;
   gap: var(--space-2);
   padding: 8px 12px;
 }
 .sessionHead > span + span { border-left: var(--rule); }
-.sessionHead code { font-size: inherit; font-weight: 500; }
+.sessionHead code {
+  min-width: 0;
+  font-size: inherit;
+  font-weight: 500;
+  overflow-wrap: break-word;
+}
 
 .sessionBody {
   margin: 0;
@@ -257,7 +270,13 @@
   font-weight: 500;
   line-height: 1.5;
 }
-.nowrap { white-space: nowrap; }
+/* Words and flag pairs move to the next line whole; one longer than the line
+   (large text sizes) breaks inside as a last resort. */
+.word {
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
 
 .closeNote {
   margin-top: var(--space-4);
@@ -282,4 +301,16 @@
   content: '·';
   padding: 0 var(--space-3);
   color: var(--muted);
+}
+
+/* Touch: 44px tall targets for the standalone links. */
+@media (pointer: coarse) {
+  .more a,
+  .facts a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
 }

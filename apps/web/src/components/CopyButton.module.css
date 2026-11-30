@@ -41,3 +41,8 @@
   cursor: not-allowed;
   opacity: 0.55;
 }
+
+/* Touch: a 44px tall target. */
+@media (pointer: coarse) {
+  .button { min-height: 44px; }
+}
