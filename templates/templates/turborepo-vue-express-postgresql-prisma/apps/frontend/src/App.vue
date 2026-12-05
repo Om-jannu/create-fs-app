@@ -112,11 +112,11 @@ onUnmounted(() => {
         </div>
         <div class="row">
           <span class="k">frontend</span>
-          <span class="v">Vue 3 <span class="note">Vite 6 · Tailwind v4</span></span>
+          <span class="v">Vue 3 <span class="note">Vite 8 · Tailwind v4</span></span>
         </div>
         <div class="row">
           <span class="k">backend</span>
-          <span class="v">Express 4 <span class="note">Zod · ts-node-dev</span></span>
+          <span class="v">Express 5 <span class="note">Zod · ts-node-dev</span></span>
         </div>
         <div class="row">
           <span class="k">orm</span>

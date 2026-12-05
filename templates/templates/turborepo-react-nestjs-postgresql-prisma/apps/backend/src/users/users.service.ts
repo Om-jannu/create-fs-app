@@ -1,6 +1,7 @@
 import { Injectable, ConflictException, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateUserDto } from './dto/create-user.dto';
+import { UpdateUserDto } from './dto/update-user.dto';
 import type { User } from '../../generated/prisma/client';
 
 @Injectable()
@@ -25,6 +26,19 @@ export class UsersService {
     return this.prisma.user.create({ data: dto });
   }
 
+  async update(id: number, dto: UpdateUserDto): Promise<User> {
+    await this.findOne(id);
+    if (dto.email !== undefined) {
+      const taken = await this.prisma.user.findFirst({
+        where: { email: dto.email, id: { not: id } },
+      });
+      if (taken) throw new ConflictException(`Email ${dto.email} already in use`);
+    }
+    return this.prisma.user.update({
+      where: { id },
+      data: { name: dto.name, email: dto.email },
+    });
+  }
   async remove(id: number): Promise<User> {
     await this.findOne(id);
     return this.prisma.user.delete({ where: { id } });

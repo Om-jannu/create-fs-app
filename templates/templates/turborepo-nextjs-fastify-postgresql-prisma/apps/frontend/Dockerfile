@@ -1,4 +1,5 @@
 # Build from the project root: docker build -f apps/frontend/Dockerfile -t my-app-frontend .
+# Another backend URL: add --build-arg NEXT_PUBLIC_API_URL=https://api.example.com
 # Run your package manager's install first: the image installs from the lockfile.
 FROM node:22-alpine AS base
 RUN apk add --no-cache libc6-compat
@@ -12,15 +13,18 @@ RUN if [ -f package-lock.json ]; then npm ci; \
     elif [ -f yarn.lock ]; then corepack enable yarn && yarn install --frozen-lockfile; \
     else echo "No lockfile found. Run npm/pnpm/yarn install in the project root before docker build." && exit 1; \
     fi
+# NEXT_PUBLIC_API_URL is built into the browser bundle; NEXT_OUTPUT=standalone switches next.config.ts to standalone output
+ARG NEXT_PUBLIC_API_URL=http://localhost:3001
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL NEXT_OUTPUT=standalone
 RUN ./node_modules/.bin/turbo run build --filter=./apps/frontend
 
 FROM base AS runner
 ENV NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0
-COPY --from=builder --chown=node:node /app/package.json ./package.json
-COPY --from=builder --chown=node:node /app/node_modules ./node_modules
-COPY --from=builder --chown=node:node /app/packages ./packages
-COPY --from=builder --chown=node:node /app/apps/frontend ./apps/frontend
+# Standalone output: server.js and only the files it needs, plus the static assets
+COPY --from=builder --chown=node:node /app/apps/frontend/.next/standalone ./
+COPY --from=builder --chown=node:node /app/apps/frontend/.next/static ./apps/frontend/.next/static
+# If you add apps/frontend/public, copy it here as well:
+# COPY --from=builder --chown=node:node /app/apps/frontend/public ./apps/frontend/public
 USER node
-WORKDIR /app/apps/frontend
 EXPOSE 3000
-CMD ["npm", "run", "start"]
+CMD ["node", "apps/frontend/server.js"]

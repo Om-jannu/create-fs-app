@@ -105,13 +105,13 @@ function App() {
           <div className="row">
             <span className="k">frontend</span>
             <span className="v">
-              React 19 <span className="note">Vite 6 · Tailwind v4</span>
+              React 19 <span className="note">Vite 8 · Tailwind v4</span>
             </span>
           </div>
           <div className="row">
             <span className="k">backend</span>
             <span className="v">
-              Express 4 <span className="note">Zod · ts-node-dev</span>
+              Express 5 <span className="note">Zod · ts-node-dev</span>
             </span>
           </div>
           <div className="row">

@@ -14,12 +14,22 @@ RUN if [ -f package-lock.json ]; then npm ci; \
     fi
 RUN ./node_modules/.bin/turbo run build --filter=./apps/backend
 
+# Production dependencies only, with their install scripts (e.g. the Prisma engines).
+# pnpm: `rebuild` runs the dependencies' scripts but not the backend's own postinstall,
+# which can need devDependencies that are not installed here; dist/ comes from the builder.
+FROM base AS prod-deps
+COPY . .
+RUN if [ -f package-lock.json ]; then npm ci --omit=dev --workspace=apps/backend; \
+    elif [ -f pnpm-lock.yaml ]; then corepack enable pnpm && pnpm install --prod --frozen-lockfile --filter ./apps/backend --ignore-scripts && pnpm --filter ./apps/backend rebuild; \
+    elif [ -f yarn.lock ]; then corepack enable yarn && yarn install --production --frozen-lockfile; \
+    else echo "No lockfile found. Run npm/pnpm/yarn install in the project root before docker build." && exit 1; \
+    fi
 FROM base AS runner
 ENV NODE_ENV=production
-COPY --from=builder --chown=node:node /app/package.json ./package.json
-COPY --from=builder --chown=node:node /app/node_modules ./node_modules
-COPY --from=builder --chown=node:node /app/packages ./packages
-COPY --from=builder --chown=node:node /app/apps/backend ./apps/backend
+COPY --from=prod-deps --chown=node:node /app/package.json ./package.json
+COPY --from=prod-deps --chown=node:node /app/node_modules ./node_modules
+COPY --from=prod-deps --chown=node:node /app/apps/backend ./apps/backend
+COPY --from=builder --chown=node:node /app/apps/backend/dist ./apps/backend/dist
 USER node
 WORKDIR /app/apps/backend
 EXPOSE 3001

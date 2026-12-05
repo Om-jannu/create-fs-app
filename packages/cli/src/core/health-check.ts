@@ -63,15 +63,19 @@ export function displayHealthCheckResults(result: HealthCheckResult): void {
 
 // ── Individual checks ─────────────────────────────────────────────────────────
 
+/** Same rule as the guard in src/index.ts and engines.node: ^20.19.0 || ^22.12.0 || >=24.0.0. */
+export function isSupportedNode(version: string): boolean {
+  const [major = 0, minor = 0] = version.replace(/^v/, '').split('.').map(Number);
+  return (major === 20 && minor >= 19) || (major === 22 && minor >= 12) || major >= 24;
+}
 /** The Node.js running the CLI is the one that matters. */
 async function checkNode() {
   const raw = process.version;                      // e.g. "v20.19.0"
-  const [major = 0, minor = 0] = raw.slice(1).split('.').map(Number);
-  const ok = major > 20 || (major === 20 && minor >= 19);
+  const ok = isSupportedNode(raw);
   return {
     name:       'Node.js',
     passed:     ok,
-    message:    `${raw} detected${ok ? '' : ' (v20.19+ required)'}`,
+    message:    `${raw} detected${ok ? '' : ' (v20.19+, v22.12+ or v24+ required)'}`,
     suggestion: ok ? undefined : 'Download from https://nodejs.org (LTS recommended)',
   };
 }

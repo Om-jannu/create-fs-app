@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
  * Full end-to-end check of the official templates: scaffold each one with the
- * built CLI (--local-templates), install its dependencies, build it, and check
- * that the file the backend `start` script runs exists (catches wrong
- * outDir/rootDir settings).
+ * built CLI (--local-templates), install its dependencies, build it, run its
+ * tests (`<pm> run test`), and check that the file the backend `start` script
+ * runs exists (catches wrong outDir/rootDir settings).
  *
  * Usage:
  *   node scripts/e2e-templates.mjs (--template <key> | --all) [--auth] [--pm npm|pnpm|yarn] [--out <file.json>]
@@ -117,7 +117,7 @@ async function runOne(key, entry, variant, pm, realHome) {
   const started = Date.now();
   const result = {
     key, variant, pm, node: process.version,
-    install: null, build: null, entry: null, seconds: 0, error: null,
+    install: null, build: null, test: null, entry: null, seconds: 0, error: null,
   };
   const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cfa-e2e-'));
   const cliHome = path.join(workDir, 'home');
@@ -183,6 +183,13 @@ async function runOne(key, entry, variant, pm, realHome) {
       return result;
     }
 
+    const tested = await pmExec(['run', 'test']);
+    result.test = tested.code === 0;
+    if (!result.test) {
+      fail(`${pm} run test`, tested);
+      return result;
+    }
+
     const entryFile = startEntry(projectDir);
     if (entryFile && fs.existsSync(path.join(projectDir, entryFile))) {
       result.entry = entryFile;
@@ -201,16 +208,16 @@ async function runOne(key, entry, variant, pm, realHome) {
 }
 
 function passed(r) {
-  return r.install === true && r.build === true && typeof r.entry === 'string' && !r.error;
+  return r.install === true && r.build === true && r.test === true && typeof r.entry === 'string' && !r.error;
 }
 
 function table(results) {
   const mark = v => (v === true ? 'ok' : v === false ? 'FAIL' : '-');
   const rows = results.map(r =>
-    `| ${r.key} | ${r.variant} | ${r.pm} | ${r.node} | ${mark(r.install)} | ${mark(r.build)} | ${typeof r.entry === 'string' ? r.entry : mark(r.entry)} | ${r.seconds} | ${passed(r) ? 'pass' : `FAIL: ${r.error}`} |`);
+    `| ${r.key} | ${r.variant} | ${r.pm} | ${r.node} | ${mark(r.install)} | ${mark(r.build)} | ${mark(r.test)} | ${typeof r.entry === 'string' ? r.entry : mark(r.entry)} | ${r.seconds} | ${passed(r) ? 'pass' : `FAIL: ${r.error}`} |`);
   return [
-    '| Template | Variant | PM | Node | Install | Build | Start entry | Seconds | Result |',
-    '|---|---|---|---|---|---|---|---|---|',
+    '| Template | Variant | PM | Node | Install | Build | Test | Start entry | Seconds | Result |',
+    '|---|---|---|---|---|---|---|---|---|---|',
     ...rows,
   ].join('\n');
 }

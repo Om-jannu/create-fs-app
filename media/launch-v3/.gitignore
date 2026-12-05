@@ -1,0 +1,37 @@
+# HyperFrames project: commit source (index.html, compositions/, small assets/, *.md) only.
+
+# HyperFrames state, caches and artifacts (snapshots, checks, credentials, history)
+.hyperframes/
+.cache/
+.thumbnails/
+.waveform-cache/
+
+# Renders and review frames
+renders/
+render/
+snapshots/
+snapshot/
+*.mp4
+*.mov
+*.webm
+!assets/**/*.mp4
+
+# Website captures (copy the frames you use into assets/)
+captures/
+capture/
+
+# Downloaded tooling and packages
+node_modules/
+bin/
+.tools/
+.npm/
+
+# Workflow notes
+.workflow/
+
+# OS and logs
+.DS_Store
+*.log
+
+# media-use ledger and cache (chosen files are copied into assets/audio/)
+.media/

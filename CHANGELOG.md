@@ -8,6 +8,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 Versions prior to `2.0.0` predate this changelog — see the
 [full commit history](https://github.com/Om-jannu/create-fs-app/commits/master) for that era.
 
+## [3.1.0] - Unreleased
+
+A minor release: the CLI's flags and prompts are unchanged. Its output changes only in the Node version messages, the `info` header and the registry-driven layer log. The templates get dependency upgrades, tests and smaller Docker images.
+
+### Added
+- Vitest 3.2 tests in all 12 official templates (vitest 4.1 and newer make `npm install` crash with `Cannot read properties of null (reading 'edgesOut')` on Node 22's bundled npm 10.9, so the templates stay on `~3.2.4`; the NestJS backends add `unplugin-swc` and `@swc/core` because esbuild does not emit decorator metadata). Each backend tests `GET /health` and the users routes without a running database (Prisma and Mongoose are mocked, Hono's Drizzle client is stubbed, and the SQLite template uses an in-memory libSQL database). Each frontend renders its page in jsdom with a stubbed `fetch` and checks the call against the API URL the app uses (`NEXT_PUBLIC_API_URL` or `VITE_API_URL`, default `http://localhost:3001`), so a URL set in `apps/frontend/.env` does not fail the test. The NestJS backend tests allow 30 s for hooks and tests, because creating the Nest testing module can take over 10 s on a busy machine. Run them with `npm run test` (Turborepo runs `test` in each app). The template READMEs have a "Testing" section.
+- `packages/cli/scripts/e2e-templates.mjs` runs each template's tests after the build (a `Test` column), so CI scaffolds, installs, builds and tests every template on Node 20, 22 and 24.
+
+### Changed
+- Template upgrades: Express 5 (`express ^5.3.0`; `express-async-errors` removed, because Express 5 passes rejected promises to the error handler), NestJS 12 (`@nestjs/common`, `core`, `platform-express`, `testing` `^12.6.3`, `@nestjs/swagger ^12.1.3`, `@nestjs/cli ^12.0.15`, `@nestjs/mongoose ^12.0.2`; `@nestjs/schematics` stays `^11.1.0` because 12.x needs TypeScript 6), Mongoose 9 (`^9.13.1`; updates use `returnDocument: 'after'`), Vite 8 (`vite ^8.4.0`, `@vitejs/plugin-react ^6.3.0`, `@vitejs/plugin-vue ^6.0.11`, `@tailwindcss/vite ^4.3.5`) and Next.js 16.4.6 (with `@next/eslint-plugin-next ^16.4.6`). Prisma stays on 7 and TypeScript on 5.9. The stack card on each template's start page shows the new versions.
+- Docker images hold production dependencies only. Next.js frontends use standalone output inside Docker (`NEXT_OUTPUT=standalone`, set only by the Dockerfile, so local `next start` keeps working), and backends install production dependencies in a separate stage. The 22 images of the 11 Docker templates went from 19.25 GB to 8.34 GB (-56.7%, npm): Next.js frontends 0.93-1.51 GB to 302 MB, Mongoose and Drizzle backends 544 MB-1.11 GB to 262-378 MB, Prisma backends 0.95-1.51 GB to 713-800 MB. Vite frontends (nginx) stay at about 102 MB.
+- The frontend API URL is a build argument: `docker build --build-arg NEXT_PUBLIC_API_URL=...` (Next.js) or `--build-arg VITE_API_URL=...` (Vite), default `http://localhost:3001`. Both variables are declared in the template `turbo.json`.
+- In the 6 Prisma templates, `prisma` moved from devDependencies to dependencies, so `npx prisma migrate deploy` works in the backend image. The template READMEs show the command.
+- Node.js `^20.19.0 || ^22.12.0 || >=24.0.0` for the CLI and the templates (was `>=20.19.0`). Node 21 and 23 are no longer accepted: the CLI's startup check and `health` say `20.19+, 22.12+ or 24+`.
+- The Vite templates (React and Vue) bundle JetBrains Mono (v2.304, weights 400/500/600, SIL OFL 1.1) in `apps/frontend/src/assets/fonts/` instead of loading it from Google Fonts, like the Next.js templates.
+- Rate limiting shows in the registry: every official template has a "Rate limiting per client IP" feature and a `rate limit` backend note, so `info`, `--dry-run`, the success screen and the website list it. The registry format is unchanged. The backend notes are shorter so the note fits the 80-column layer log, also in create-fs-app 3.0.0: `Zod · rate limit` (Express, Fastify, Hono; was `REST · Zod validation`) and `Swagger · rate limit` (NestJS; was `REST · Swagger /api`). With `--auth jwt`, `JWT /auth` now fits as well, except in the 2 NestJS + Mongoose templates, whose long ORM path leaves too little room (as in 3.0.0).
+- `info` puts the header facts (`Turborepo · node ...`) on a second line when they do not fit beside the template key, instead of dropping them.
+- `--auth jwt` adds `@nestjs/jwt` 12 (`^12.0.5`) to NestJS backends.
+- The 4 NestJS templates override `@nestjs/jwt` to `^12.0.5` in their root `package.json`. create-fs-app 3.0.0 adds `@nestjs/jwt ^11.0.2` for `--auth jwt`, which does not accept NestJS 12, so `npm install` would fail with ERESOLVE; with the override, 3.0.0 `--auth jwt` projects still install with npm. The same override is in `resolutions` for yarn and in a root `.pnpmfile.cjs` hook for pnpm (pnpm 11 and later ignore the `pnpm` field of `package.json`, and the CLI writes its own `pnpm-workspace.yaml`), so pnpm and yarn projects get `@nestjs/jwt` 12 too.
+
+### Fixed
+- NestJS templates now have `PATCH /users/:id`, as their READMEs say (`UpdateUserDto`, 404 for an unknown user, 409 for an email that another user has).
+- With pnpm, the Express + Mongoose backends build again: `tsc` no longer emits declaration files there (it failed with TS2742 on the exported Express app and routers, including the `--auth jwt` router), and the error handler takes `MongoServerError` from Mongoose's own driver (`mongoose.mongo`) instead of importing `mongodb`, which is not a direct dependency (TS2307).
+- The README banner (`assets/banner.png`, from `assets/brand/banner.html`; mark in `assets/brand/mark.svg`) replaces the v2 rainbow wordmark and matches the website. It uses an absolute image URL, so it renders on npmjs.com.
+### Known limitations
+- The GitHub Actions workflow that `--ci` generates installs, lints and builds, but does not run the template tests yet.
+- `assets/logo-no-bg.png` is no longer used, but the 3.0.0 README on npmjs.com still links to it. Delete it once 3.1.0 is on npm.
+
 ## [3.0.0] - 2026-11-29
 
 ### Breaking
@@ -115,7 +143,8 @@ Versions prior to `2.0.0` predate this changelog — see the
 ### Added
 - Initial `2.x` release: rebuilt template registry, scaffolding pipeline, and website scaffolding.
 
-[3.0.0]: https://github.com/Om-jannu/create-fs-app/compare/v2.0.5...HEAD
+[3.1.0]: https://github.com/Om-jannu/create-fs-app/compare/v3.0.0...HEAD
+[3.0.0]: https://github.com/Om-jannu/create-fs-app/compare/v2.0.5...v3.0.0
 [2.0.5]: https://github.com/Om-jannu/create-fs-app/compare/v2.0.3...v2.0.5
 [2.0.3]: https://github.com/Om-jannu/create-fs-app/compare/v2.0.2...v2.0.3
 [2.0.2]: https://github.com/Om-jannu/create-fs-app/compare/v2.0.1...v2.0.2

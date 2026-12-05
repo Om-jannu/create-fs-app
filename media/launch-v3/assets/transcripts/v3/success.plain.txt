@@ -1,0 +1,21 @@
+create-fs-app v3.0.0  Creating my-app
+✓ Template from cache (cached 11/29/2026, 9:47:34 PM)  0.0s
+✓ Project customized  0.1s
+
+✓ my-app is ready  0.1s
+
+  my-app  Turborepo · npm · node ≥20.19
+  ├─ apps/frontend        Next.js 16     :3000  App Router · Tailwind CSS 4
+  ├─ packages/*           eslint-config · typescript-config
+  ├─ apps/backend         NestJS 11      :3001  REST · Swagger /api
+  ├─ apps/backend/prisma  Prisma 7              schema · migrations
+  └─ database             PostgreSQL 16  :5432  docker compose
+
+Next steps
+  cd my-app
+  npm install
+  cp apps/backend/.env.example apps/backend/.env
+  cp apps/frontend/.env.local.example apps/frontend/.env.local
+  docker compose up -d
+  npm run dev
+

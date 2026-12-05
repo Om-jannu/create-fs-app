@@ -315,7 +315,8 @@ async function updatePackageJson(
  *
  *   All templates          → sharp, unrs-resolver, esbuild
  *   Prisma templates       → @prisma/engines, prisma
- *   NestJS templates       → @nestjs/core, @scarf/scarf (NestJS telemetry)
+ *   NestJS templates       → @nestjs/core, @scarf/scarf (NestJS telemetry), @swc/core (decorator
+ *                            metadata for the backend tests)
  */
 export function buildAllowList(config: ProjectConfig): string[] {
   const list = ['sharp', 'unrs-resolver', 'esbuild'];
@@ -325,7 +326,7 @@ export function buildAllowList(config: ProjectConfig): string[] {
   }
 
   if (config.stack?.backend === 'nest.js') {
-    list.push('@nestjs/core', '@scarf/scarf');
+    list.push('@nestjs/core', '@scarf/scarf', '@swc/core');
   }
 
   return list;

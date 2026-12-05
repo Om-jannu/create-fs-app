@@ -2,6 +2,10 @@
   "extends": "@repo/typescript-config/node.json",
   "compilerOptions": {
     "baseUrl": ".",
+    // An app, not a library: no .d.ts files. With pnpm, declarations for the
+    // exported Express app and routers fail with TS2742 (types under node_modules/.pnpm)
+    "declaration": false,
+    "declarationMap": false,
     "outDir": "./dist",
     "rootDir": "./src"
   },

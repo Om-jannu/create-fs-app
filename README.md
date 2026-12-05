@@ -1,14 +1,19 @@
 <div align="center">
-  <img src="./assets/logo-no-bg.png" alt="create-fs-app" width="500"/>
+  <img src="https://raw.githubusercontent.com/Om-jannu/create-fs-app/master/assets/banner.png" alt="create-fs-app: the triangle logo, the wordmark and the tagline &quot;Stop configuring. Start building.&quot;, beside a hatched column of the five project layers" width="1200"/>
 
   **Stop configuring. Start building.**
 
-  Production-ready full-stack monorepo in 60 seconds.
+  A frontend, a backend and a database, wired together from one command.
 
   [![npm version](https://img.shields.io/npm/v/create-fs-app.svg)](https://www.npmjs.com/package/create-fs-app)
   [![npm downloads](https://img.shields.io/npm/dm/create-fs-app.svg)](https://www.npmjs.com/package/create-fs-app)
   [![License: ISC](https://img.shields.io/npm/l/create-fs-app.svg)](https://opensource.org/licenses/ISC)
-  [![Node.js ≥20.19](https://img.shields.io/badge/node-%3E%3D20.19-brightgreen)](https://nodejs.org)
+  [![Node.js ^20.19 || ^22.12 || >=24](https://img.shields.io/badge/node-%5E20.19%20%7C%7C%20%5E22.12%20%7C%7C%20%3E%3D24-brightgreen)](https://nodejs.org)
+
+  <img src="https://raw.githubusercontent.com/Om-jannu/create-fs-app/master/assets/command-run.png" alt="create-fs-app in a terminal: the success screen with the project ready, the layer log of apps and packages with versions and ports, and the next steps" width="800"/>
+
+  <!-- Maintainer: to play the video inline on GitHub, edit README.md on github.com, drag assets/create-fs-app.mp4 into the editor and replace the link below with the user-attachments URL that GitHub inserts. -->
+  ▶ [Watch the launch video (36 s)](https://github.com/Om-jannu/create-fs-app/blob/master/assets/create-fs-app.mp4)
 </div>
 
 ---
@@ -55,6 +60,8 @@ npx create-fs-app@latest my-app --preset saas-starter
 
 Use `npx create-fs-app@latest` to always get the newest CLI; it does not check for updates itself.
 
+> **Windows:** the commands in this README are written for a POSIX shell (bash, zsh, Git Bash, WSL). In PowerShell, put each command on one line (or end a line with a backtick instead of `\`) and use `curl.exe` instead of `curl`.
+
 ---
 
 ## Interactive Wizard
@@ -80,11 +87,11 @@ Each choice has a short hint next to it. Stack hints come from the template regi
 
 The wizard ends with a **Review** step: the layer log of the project (each app and package, its framework version and port) plus your extras, auth and install choice. Then pick **Create project**, **Change an answer** (choose the answer to change; later stack answers that no longer fit are asked again) or **Cancel**. Ctrl+C prints `Cancelled` and exits without writing anything.
 
-```
-  demo  Turborepo · npm · node ≥20.19
+```text
+  demo  Turborepo · npm · node ^20.19.0 || ^22.12.0 || >=24.0.0
   ├─ apps/frontend        Next.js 16     :3000  App Router · Tailwind CSS 4
   ├─ packages/*           eslint-config · typescript-config
-  ├─ apps/backend         NestJS 11      :3001  REST · Swagger /api
+  ├─ apps/backend         NestJS 12      :3001  Swagger · rate limit
   ├─ apps/backend/prisma  Prisma 7              schema · migrations
   └─ database             PostgreSQL 16  :5432  docker compose
 ```
@@ -138,7 +145,7 @@ You do not need to pass a field that has only one possible value: `--frontend vu
 - **With `--yes`:** missing values get defaults (Next.js, NestJS, PostgreSQL, Prisma when available, otherwise the first value that fits).
 - **Without a terminal (CI, scripts, piped input) and without `--yes`:** the CLI exits with code 1, lists the missing flags and their values, and suggests the `--yes` defaults:
 
-  ```
+  ```text
   ✗ Missing required options: --backend, --database, --orm
     No terminal to ask in.
       --backend   nest.js, express, hono, fastify
@@ -149,7 +156,7 @@ You do not need to pass a field that has only one possible value: `--frontend vu
 
 - **A value without a template** exits with code 1 and names the values that fit:
 
-  ```
+  ```text
   ✗ No template for Vue + NestJS
     Vue works with: express
     Try: --backend express
@@ -161,24 +168,26 @@ The CLI never prompts when stdin or stdout is not a terminal, or when the `CI` e
 
 ## Official Templates
 
-Official templates live in [`templates/`](./templates) of this repository and are built in CI on Node 20, 22 and 24. Every template is a Turborepo with `apps/frontend`, `apps/backend` and shared `packages/{eslint-config,typescript-config}`, written in strict TypeScript with Tailwind CSS v4.
+Official templates live in [`templates/`](https://github.com/Om-jannu/create-fs-app/tree/master/templates) of this repository and are built and tested in CI on Node 20, 22 and 24. Every template is a Turborepo with `apps/frontend`, `apps/backend` and shared `packages/{eslint-config,typescript-config}`, written in strict TypeScript with Tailwind CSS v4.
 
 | Template | Stack |
 |----------|-------|
-| `turborepo-nextjs-nestjs-postgresql-prisma` | Next.js 16 + NestJS 11 + PostgreSQL 16 + Prisma 7 |
-| `turborepo-nextjs-nestjs-mongodb-mongoose` | Next.js 16 + NestJS 11 + MongoDB 7 + Mongoose 8 |
-| `turborepo-nextjs-express-postgresql-prisma` | Next.js 16 + Express 4 + PostgreSQL 16 + Prisma 7 |
-| `turborepo-nextjs-express-mongodb-mongoose` | Next.js 16 + Express 4 + MongoDB 7 + Mongoose 8 |
-| `turborepo-nextjs-express-sqlite-drizzle` | Next.js 16 + Express 4 + SQLite (libSQL) + Drizzle (no Docker or database setup) |
+| `turborepo-nextjs-nestjs-postgresql-prisma` | Next.js 16 + NestJS 12 + PostgreSQL 16 + Prisma 7 |
+| `turborepo-nextjs-nestjs-mongodb-mongoose` | Next.js 16 + NestJS 12 + MongoDB 7 + Mongoose 9 |
+| `turborepo-nextjs-express-postgresql-prisma` | Next.js 16 + Express 5 + PostgreSQL 16 + Prisma 7 |
+| `turborepo-nextjs-express-mongodb-mongoose` | Next.js 16 + Express 5 + MongoDB 7 + Mongoose 9 |
+| `turborepo-nextjs-express-sqlite-drizzle` | Next.js 16 + Express 5 + SQLite (libSQL) + Drizzle (no Docker or database setup) |
 | `turborepo-nextjs-hono-postgresql-drizzle` | Next.js 16 + Hono 4 + PostgreSQL 16 + Drizzle |
 | `turborepo-nextjs-fastify-postgresql-prisma` | Next.js 16 + Fastify 5 + PostgreSQL 16 + Prisma 7 |
-| `turborepo-react-nestjs-postgresql-prisma` | React 19 (Vite) + NestJS 11 + PostgreSQL 16 + Prisma 7 |
-| `turborepo-react-nestjs-mongodb-mongoose` | React 19 (Vite) + NestJS 11 + MongoDB 7 + Mongoose 8 |
-| `turborepo-react-express-postgresql-prisma` | React 19 (Vite) + Express 4 + PostgreSQL 16 + Prisma 7 |
-| `turborepo-react-express-mongodb-mongoose` | React 19 (Vite) + Express 4 + MongoDB 7 + Mongoose 8 |
-| `turborepo-vue-express-postgresql-prisma` | Vue 3 (Vite) + Express 4 + PostgreSQL 16 + Prisma 7 |
+| `turborepo-react-nestjs-postgresql-prisma` | React 19 (Vite) + NestJS 12 + PostgreSQL 16 + Prisma 7 |
+| `turborepo-react-nestjs-mongodb-mongoose` | React 19 (Vite) + NestJS 12 + MongoDB 7 + Mongoose 9 |
+| `turborepo-react-express-postgresql-prisma` | React 19 (Vite) + Express 5 + PostgreSQL 16 + Prisma 7 |
+| `turborepo-react-express-mongodb-mongoose` | React 19 (Vite) + Express 5 + MongoDB 7 + Mongoose 9 |
+| `turborepo-vue-express-postgresql-prisma` | Vue 3 (Vite) + Express 5 + PostgreSQL 16 + Prisma 7 |
 
 PostgreSQL and MongoDB templates include a `docker-compose.yml` for the database and a Dockerfile for each app (`apps/frontend`, `apps/backend`) that builds from the project root after you install dependencies (the image installs from your npm, pnpm or yarn lockfile). The SQLite template stores data in `apps/backend/dev.db` and applies its migrations on startup, so `npm run dev` works right away.
+
+Every generated project includes Vitest tests for the frontend and the backend that need no running database; run them with `npm run test` (Turborepo runs `test` in each app).
 
 ```bash
 npx create-fs-app@latest list          # all official templates
@@ -221,7 +230,7 @@ npx create-fs-app@latest list --contributed               # shows UUID and contr
 npx create-fs-app@latest my-app --template <uuid>         # scaffold one
 ```
 
-To add a template, see [templates/CONTRIBUTING.md](./templates/CONTRIBUTING.md).
+To add a template, see [templates/CONTRIBUTING.md](https://github.com/Om-jannu/create-fs-app/blob/master/templates/CONTRIBUTING.md).
 
 ### Any GitHub repository
 
@@ -232,13 +241,13 @@ npx create-fs-app@latest my-app --template-url https://github.com/owner/repo/tre
 
 The CLI downloads the repository as a tarball (no git needed). A URL without `/tree/<branch>` uses the repository's default branch. For custom templates the CLI only sets the root package name and `packageManager`, replaces `{{PROJECT_NAME}}`, applies the pnpm workspace settings for `--package-manager pnpm`, and adds CI with `--ci`. `--auth jwt`, `--no-eslint`, `--no-prettier` and `--no-docker` are not applied to custom templates (the CLI warns).
 
-> create-fs-app 2.x reads its templates from the old `create-fs-app-templates` repository. 3.x reads them from [`templates/`](./templates) of this repository.
+> create-fs-app 2.x reads its templates from the old `create-fs-app-templates` repository. 3.x reads them from [`templates/`](https://github.com/Om-jannu/create-fs-app/tree/master/templates) of this repository.
 
 ---
 
 ## All CLI Options
 
-```
+```text
 npx create-fs-app@latest [name] [options]
 
 Template source
@@ -278,7 +287,7 @@ Behavior
 
 When one of its checks fails (an unavailable option, an invalid name, a missing template, a failed download), the CLI prints what failed, why, and what to try, and exits with code 1 (set `DEBUG=1` for the stack trace):
 
-```
+```text
 ✗ --auth jwt is not available for hono
   JWT auth works with: nest.js, express
   Try: --auth none
@@ -363,7 +372,7 @@ npx create-fs-app@latest preset delete <name>
 npx create-fs-app@latest health
 ```
 
-Required: **Node.js ≥ 20.19** and **npm**. Optional: **git** (only needed for `git init`), **Docker** (binary and daemon), **pnpm**, **yarn**. Exits with code 1 only when a required tool is missing.
+Required: **Node.js 20.19+, 22.12+ or 24+** and **npm**. Optional: **git** (only needed for `git init`), **Docker** (binary and daemon), **pnpm**, **yarn**. Exits with code 1 only when a required tool is missing.
 
 ### `cache <subcommand>`
 
@@ -415,7 +424,7 @@ create-fs-app my-app \
 
 | Tool | Version |
 |------|---------|
-| Node.js | **20.19.0** or newer |
+| Node.js | **20.19+**, **22.12+** or **24+** (Node.js 21 and 23 are not supported) |
 | npm, pnpm or yarn | npm comes with Node.js |
 | git | optional, only for `git init` in the new project |
 | Docker | optional, runs the database of the generated project and builds its app images |
@@ -424,21 +433,21 @@ create-fs-app my-app \
 
 ## Contributing
 
-See **[CONTRIBUTING.md](./CONTRIBUTING.md)** for:
+See **[CONTRIBUTING.md](https://github.com/Om-jannu/create-fs-app/blob/master/CONTRIBUTING.md)** for:
 
 - Reporting bugs and requesting features
 - Development environment setup, tests and the template e2e script
 - Pull request process and code standards
 - How to add a template
 
-Please also read our **[Code of Conduct](./CODE_OF_CONDUCT.md)**.
+Please also read our **[Code of Conduct](https://github.com/Om-jannu/create-fs-app/blob/master/CODE_OF_CONDUCT.md)**.
 
-Found a security issue? See **[SECURITY.md](./SECURITY.md)** and please don't open a public issue for vulnerabilities.
+Found a security issue? See **[SECURITY.md](https://github.com/Om-jannu/create-fs-app/blob/master/SECURITY.md)** and please don't open a public issue for vulnerabilities.
 
-See **[CHANGELOG.md](./CHANGELOG.md)** for release history.
+See **[CHANGELOG.md](https://github.com/Om-jannu/create-fs-app/blob/master/CHANGELOG.md)** for release history.
 
 ---
 
 ## License
 
-ISC © [Om-jannu](https://github.com/Om-jannu) — see **[LICENSE](./LICENSE)**.
+ISC © [Om-jannu](https://github.com/Om-jannu) — see **[LICENSE](https://github.com/Om-jannu/create-fs-app/blob/master/LICENSE)**.

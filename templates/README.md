@@ -24,18 +24,18 @@ Official templates are maintained by the create-fs-app team. The wizard and the 
 
 | Key | Stack |
 |-----|-------|
-| `turborepo-nextjs-nestjs-postgresql-prisma` | Next.js 16 · NestJS 11 · PostgreSQL 16 · Prisma 7 |
-| `turborepo-nextjs-nestjs-mongodb-mongoose` | Next.js 16 · NestJS 11 · MongoDB 7 · Mongoose 8 |
-| `turborepo-nextjs-express-postgresql-prisma` | Next.js 16 · Express 4 · PostgreSQL 16 · Prisma 7 |
-| `turborepo-nextjs-express-mongodb-mongoose` | Next.js 16 · Express 4 · MongoDB 7 · Mongoose 8 |
-| `turborepo-nextjs-express-sqlite-drizzle` | Next.js 16 · Express 4 · SQLite (libSQL) · Drizzle |
+| `turborepo-nextjs-nestjs-postgresql-prisma` | Next.js 16 · NestJS 12 · PostgreSQL 16 · Prisma 7 |
+| `turborepo-nextjs-nestjs-mongodb-mongoose` | Next.js 16 · NestJS 12 · MongoDB 7 · Mongoose 9 |
+| `turborepo-nextjs-express-postgresql-prisma` | Next.js 16 · Express 5 · PostgreSQL 16 · Prisma 7 |
+| `turborepo-nextjs-express-mongodb-mongoose` | Next.js 16 · Express 5 · MongoDB 7 · Mongoose 9 |
+| `turborepo-nextjs-express-sqlite-drizzle` | Next.js 16 · Express 5 · SQLite (libSQL) · Drizzle |
 | `turborepo-nextjs-hono-postgresql-drizzle` | Next.js 16 · Hono 4 · PostgreSQL 16 · Drizzle |
 | `turborepo-nextjs-fastify-postgresql-prisma` | Next.js 16 · Fastify 5 · PostgreSQL 16 · Prisma 7 |
-| `turborepo-react-nestjs-postgresql-prisma` | React 19 (Vite) · NestJS 11 · PostgreSQL 16 · Prisma 7 |
-| `turborepo-react-nestjs-mongodb-mongoose` | React 19 (Vite) · NestJS 11 · MongoDB 7 · Mongoose 8 |
-| `turborepo-react-express-postgresql-prisma` | React 19 (Vite) · Express 4 · PostgreSQL 16 · Prisma 7 |
-| `turborepo-react-express-mongodb-mongoose` | React 19 (Vite) · Express 4 · MongoDB 7 · Mongoose 8 |
-| `turborepo-vue-express-postgresql-prisma` | Vue 3 (Vite) · Express 4 · PostgreSQL 16 · Prisma 7 |
+| `turborepo-react-nestjs-postgresql-prisma` | React 19 (Vite) · NestJS 12 · PostgreSQL 16 · Prisma 7 |
+| `turborepo-react-nestjs-mongodb-mongoose` | React 19 (Vite) · NestJS 12 · MongoDB 7 · Mongoose 9 |
+| `turborepo-react-express-postgresql-prisma` | React 19 (Vite) · Express 5 · PostgreSQL 16 · Prisma 7 |
+| `turborepo-react-express-mongodb-mongoose` | React 19 (Vite) · Express 5 · MongoDB 7 · Mongoose 9 |
+| `turborepo-vue-express-postgresql-prisma` | Vue 3 (Vite) · Express 5 · PostgreSQL 16 · Prisma 7 |
 
 ### Common to all official templates
 
@@ -45,9 +45,10 @@ Official templates are maintained by the create-fs-app team. The wizard and the 
 - A status page in the frontend that calls the backend's `/health` endpoint
 - A `users` CRUD API with request validation
 - Docker Compose for the database (PostgreSQL and MongoDB templates; the SQLite template needs no database server)
-- Root `engines.node` `>=20.19.0`
+- Vitest tests for the frontend and the backend (`npm run test`, no running database needed)
+- Root `engines.node` `^20.19.0 || ^22.12.0 || >=24.0.0`
 
-CI scaffolds every official template with the CLI, installs it and builds it on Node 20, 22 and 24, also with `--auth jwt` for NestJS and Express backends (`packages/cli/scripts/e2e-templates.mjs`).
+CI scaffolds every official template with the CLI, installs it, builds it and runs its tests on Node 20, 22 and 24, also with `--auth jwt` for NestJS and Express backends (`packages/cli/scripts/e2e-templates.mjs`).
 
 ---
 
@@ -103,7 +104,7 @@ Use `{{PROJECT_NAME}}` everywhere else, for example in `docker-compose.yml`, `.e
 
 ### Build check
 
-A template must pass, from a fresh copy: `npm install`, `npm run build`, `npm run lint`, and the backend `start` script must point at a file that exists after the build. The e2e script checks the first two and the entry file:
+A template must pass, from a fresh copy: `npm install`, `npm run build`, `npm run lint`, and the backend `start` script must point at a file that exists after the build. The e2e script checks the first two and the entry file, and also runs `npm run test` (official templates have tests; a template without a `test` script fails this step):
 
 ```bash
 pnpm --filter create-fs-app run build
@@ -126,7 +127,7 @@ The CLI reads `templates/registry.json` from `https://raw.githubusercontent.com/
     "turborepo-nextjs-hono-postgresql-drizzle": {
       "id": "<uuid-v4>",
       "description": "Next.js 16 App Router + Hono 4 REST API + PostgreSQL 16 + Drizzle ORM",
-      "features": ["Turborepo monorepo", "Hono 4 on Node.js"],
+      "features": ["Turborepo monorepo", "Hono 4 on Node.js", "Rate limiting per client IP (hono-rate-limiter)"],
       "stack": {
         "monorepo": "turborepo",
         "frontend": "next.js",
@@ -135,11 +136,11 @@ The CLI reads `templates/registry.json` from `https://raw.githubusercontent.com/
         "orm": "drizzle"
       },
       "supports": { "eslint": true, "prettier": true, "docker": true, "turbopack": true },
-      "node": ">=20.19.0",
+      "node": "^20.19.0 || ^22.12.0 || >=24.0.0",
       "layers": {
         "frontend": { "path": "apps/frontend", "name": "Next.js", "package": "next", "version": "16", "port": 3000, "notes": ["App Router", "Tailwind CSS 4"] },
         "packages": { "path": "packages/*", "notes": ["eslint-config", "typescript-config"] },
-        "backend":  { "path": "apps/backend", "name": "Hono", "package": "hono", "version": "4", "port": 3001, "notes": ["REST", "Zod validation"] },
+        "backend":  { "path": "apps/backend", "name": "Hono", "package": "hono", "version": "4", "port": 3001, "notes": ["Zod", "rate limit"] },
         "orm":      { "path": "apps/backend/src/db", "name": "Drizzle", "package": "drizzle-orm", "version": "0.45", "notes": ["schema", "migrations"] },
         "database": { "name": "PostgreSQL", "version": "16", "port": 5432 }
       }
@@ -170,7 +171,7 @@ The CLI reads `templates/registry.json` from `https://raw.githubusercontent.com/
 | `stack` | The five values the CLI matches against `--monorepo`, `--frontend`, `--backend`, `--database`, `--orm`. The CLI never parses keys. |
 | `supports.docker` | `false` hides the Docker question and the `docker compose up -d` step |
 | `supports.eslint`, `supports.prettier`, `supports.turbopack` | Informational |
-| `node` | The template's root `package.json` `engines.node`, e.g. `>=20.19.0`. Required for official entries, optional for contributed ones |
+| `node` | The template's root `package.json` `engines.node`, e.g. `^20.19.0 \|\| ^22.12.0 \|\| >=24.0.0`. Required for official entries, optional for contributed ones |
 | `layers` | What the CLI shows for each part of the project (the layer log in create, dry-run and `info`). Keys: `frontend`, `backend`, `orm`, `database` (required inside `layers`) and `packages` (optional). Each layer may have `path` (folder in the template; `packages/*` style globs allowed), `name`, `package` (npm package that sets the version), `version` (major, `0.x` as `0.45`), `port` (integer) and `notes` (short facts). Required for official entries, optional for contributed ones; without it the CLI falls back to the stack labels |
 
 Do not put `docker compose` in `notes`: the CLI adds it to the database layer when the template supports Docker and Docker is on. Read every `layers` value from the template's files; the validator checks them.

@@ -46,15 +46,15 @@ describe('RegistrySchema', () => {
   it('every official template has node and the four required layers', () => {
     const parsed = RegistrySchema.parse(realRegistry);
     for (const [key, entry] of Object.entries(parsed.official)) {
-      expect(entry.node, key).toBe('>=20.19.0');
+      expect(entry.node, key).toBe('^20.19.0 || ^22.12.0 || >=24.0.0');
       expect(entry.layers?.frontend.version, key).toBeTruthy();
       expect(entry.layers?.backend.version, key).toBeTruthy();
       expect(entry.layers?.orm.version, key).toBeTruthy();
       expect(entry.layers?.database.name, key).toBeTruthy();
     }
     const t = toTemplates(parsed).official.find(x => x.key === 'turborepo-nextjs-nestjs-postgresql-prisma')!;
-    expect(t.node).toBe('>=20.19.0');
-    expect(t.layers?.backend).toMatchObject({ name: 'NestJS', version: '11', port: 3001 });
+    expect(t.node).toBe('^20.19.0 || ^22.12.0 || >=24.0.0');
+    expect(t.layers?.backend).toMatchObject({ name: 'NestJS', version: '12', port: 3001 });
   });
 
   it('parses an entry without node and layers (contributed style)', () => {

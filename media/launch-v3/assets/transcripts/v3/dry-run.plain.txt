@@ -1,0 +1,29 @@
+create-fs-app v3.0.0  Planning my-app
+
+Dry run  turborepo-nextjs-nestjs-postgresql-prisma (official)
+
+  my-app  Turborepo · npm · node ≥20.19
+  ├─ apps/frontend        Next.js 16     :3000  App Router · Tailwind CSS 4
+  ├─ packages/*           eslint-config · typescript-config
+  ├─ apps/backend         NestJS 11      :3001  REST · Swagger /api
+  ├─ apps/backend/prisma  Prisma 7              schema · migrations
+  └─ database             PostgreSQL 16  :5432  docker compose
+
+Would create  my-app/
+  .dockerignore · .gitignore · .npmrc · docker-compose.yml · package.json
+  README.md · turbo.json
+  apps/backend/                20 files
+  apps/frontend/               14 files
+  packages/eslint-config/       5 files
+  packages/typescript-config/   6 files
+
+Customizations
+  - Set package names: my-app, my-app-frontend, my-app-backend
+  - Set packageManager to npm
+  - Replace {{PROJECT_NAME}} and stack placeholders (project name "my-app")
+
+Git init  yes
+Install   no (run npm install yourself)
+
+Nothing was written.
+

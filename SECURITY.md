@@ -7,8 +7,9 @@ with security fixes.
 
 | Version | Supported |
 | ------- | --------- |
-| 2.x (latest) | ✅ |
-| < 2.0   | ❌ |
+| 3.x (latest) | ✅ |
+| 2.x          | ❌ (end of life, upgrade with `npx create-fs-app@latest`) |
+| < 2.0        | ❌ |
 
 ## Reporting a Vulnerability
 
@@ -32,5 +33,5 @@ credited in the advisory unless you'd prefer to remain anonymous.
 ## Scope
 
 This policy covers the `create-fs-app` CLI itself (this repository). Vulnerabilities
-in scaffolded project templates should be reported to the
-[templates repository](https://github.com/Om-jannu/create-fs-app-templates) instead.
+in scaffolded project templates (the `templates/` folder of this repository) are also in
+scope: report them the same way.
