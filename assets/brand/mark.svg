@@ -1,9 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="126 106 260 268" width="260" height="268" role="img" aria-label="create-fs-app">
-  <polygon points="140,360 372,360 256,280" fill="#2ec4b6"/>
-  <polygon points="256,120 140,360 256,280" fill="#c2a173"/>
-  <polygon points="256,120 372,360 256,280" fill="#ff7a52"/>
-  <g stroke="#0c0c0d" stroke-linejoin="round" stroke-linecap="round" fill="none">
-    <polygon points="256,120 140,360 372,360" stroke-width="16"/>
-    <path d="M256 120V280M140 360L256 280M372 360L256 280" stroke-width="8"/>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="268" aria-label="create-fs-app" role="img" viewBox="126 106 260 268"><polygon fill="#2ec4b6" points="140 360 372 360 256 280"/><polygon fill="#c2a173" points="256 120 140 360 256 280"/><polygon fill="#ff7a52" points="256 120 372 360 256 280"/><g fill="none" stroke="#0c0c0d" stroke-linecap="round" stroke-linejoin="round"><polygon stroke-width="16" points="256 120 140 360 372 360"/><path stroke-width="8" d="M256 120V280M140 360L256 280M372 360L256 280"/></g></svg>
