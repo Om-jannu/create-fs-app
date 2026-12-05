@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 Versions prior to `2.0.0` predate this changelog — see the
 [full commit history](https://github.com/Om-jannu/create-fs-app/commits/master) for that era.
 
-## [Unreleased]
+## [3.2.0] - 2026-12-6
 ### Added
 - A welcome page as the start page of every generated project (`<cfa-welcome>`, in `apps/frontend/src/cfa-welcome/`). It shows the frontend, the backend and the database as three connected panels, checks them live against the project's own backend, and shows the exact command that fixes a broken part (database not started, missing `JWT_SECRET`, CORS, first-run migrations). Light and dark follow the system setting. It makes no outside requests and stores nothing. The element ships inside the CLI package (9 KB gzipped), so older CLIs are not affected.
 - `--welcome` / `--no-welcome` (default: on), also an entry in the wizard's Extras and saved in presets. `--no-welcome` keeps the template's plain start page.
