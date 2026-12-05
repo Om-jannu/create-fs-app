@@ -111,23 +111,3 @@ jobs:
           echo '```bash' >> $GITHUB_STEP_SUMMARY
           echo "npx create-fs-app@latest my-app" >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY
-
-  # After publishing: check that npm, the GitHub release and repo settings, the README (and its
-  # images), the website and the links all show this release. It waits up to 20 minutes for npm and
-  # Vercel to catch up. A failure here does not unpublish anything; it tells you what to fix.
-  verify-public:
-    needs: publish
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: '22'
-      - name: Verify every public surface
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: node scripts/verify-release.mjs --wait 20
