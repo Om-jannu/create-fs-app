@@ -223,13 +223,13 @@ describe('JWT auth', () => {
     noChangeMe(dir);
   });
 
-  it('NestJS: @nestjs/jwt 11 only, guard, wiring', async () => {
+  it('NestJS: @nestjs/jwt 12 only, guard, wiring', async () => {
     const dir = await scaffold(NEST, { auth: 'jwt' });
     for (const rel of ['auth.module.ts', 'auth.service.ts', 'auth.controller.ts', 'jwt-auth.guard.ts', 'credentials.ts']) {
       expect(fs.existsSync(path.join(dir, 'apps/backend/src/auth', rel)), rel).toBe(true);
     }
     const pkg = json(dir, 'apps/backend/package.json');
-    expect(pkg.dependencies['@nestjs/jwt']).toBe('^11.0.2');
+    expect(pkg.dependencies['@nestjs/jwt']).toBe('^12.0.5');
     const allDeps = JSON.stringify({ ...pkg.dependencies, ...pkg.devDependencies });
     expect(allDeps).not.toContain('passport');
     expect(allDeps).not.toContain('^10.');

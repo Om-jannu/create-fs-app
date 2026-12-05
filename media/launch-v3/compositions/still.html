@@ -1,0 +1,142 @@
+<template>
+  <style>
+    @font-face { font-family: "Barlow Condensed"; font-weight: 700; src: url("assets/fonts/BarlowCondensed-Bold.ttf") format("truetype"); }
+    @font-face { font-family: "JetBrains Mono"; font-weight: 400; src: url("assets/fonts/JetBrainsMono-Regular.woff2") format("woff2"); }
+    @font-face { font-family: "JetBrains Mono"; font-weight: 500; src: url("assets/fonts/JetBrainsMono-Medium.woff2") format("woff2"); }
+    @font-face { font-family: "JetBrains Mono"; font-weight: 600; src: url("assets/fonts/JetBrainsMono-SemiBold.woff2") format("woff2"); }
+    @font-face { font-family: "JetBrains Mono"; font-weight: 700; src: url("assets/fonts/JetBrainsMono-Bold.ttf") format("truetype"); }
+    #root {
+      position: absolute; inset: 0; overflow: hidden;
+      background: var(--color-ground, #ece6d6); color: var(--color-ink, #23262b);
+      font-family: "JetBrains Mono", monospace;
+      --ink: var(--color-ink, #23262b); --paper: var(--color-ground, #ece6d6); --orange: var(--color-accent, #ff7a52);
+      --muted: #5e5c54; --rule: #9b9584; --on-ink: #ece6d6; --on-ink-muted: #b9b2a0;
+    }
+    #root .abs { position: absolute; }
+    #root .mono { font-family: "JetBrains Mono", monospace; }
+    #root .disp { font-family: "Barlow Condensed", sans-serif; font-weight: 700; letter-spacing: -0.015em; line-height: 0.98; }
+    #s-cam { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #s-ground { left: -600px; top: 298.5px; width: 3200px; height: 3px; background: var(--ink); }
+    #s-myapp { left: 1010px; top: 184px; font-size: 44px; font-weight: 600; line-height: 1; }
+    #s-scale { left: 940px; top: 250px; width: 66px; height: 768px; }
+    #s-scale .tick { position: absolute; right: 0; height: 3px; background: var(--ink); }
+    #s-scale .num { position: absolute; right: 30px; font-size: 28px; font-weight: 500; line-height: 1; transform: translateY(-50%); }
+    #s-scale .axis { position: absolute; right: 0; top: 0; width: 3px; height: 100%; background: var(--ink); }
+    #s-column { left: 1010px; top: 250px; width: 181px; height: 768px; border: 3px dashed var(--rule); border-top: none; box-sizing: border-box; }
+    #s-column .div { position: absolute; left: 0; right: 0; height: 0; border-top: 3px dashed var(--rule); }
+    .s-band { position: absolute; left: 1010px; width: 181px; border: 3px solid var(--ink); border-top: none; box-sizing: border-box; overflow: hidden; }
+    .s-band svg { position: absolute; left: 0; top: -40px; width: 100%; height: calc(100% + 40px); }
+    #s-edge { left: 1000px; width: 201px; height: 8px; background: var(--ink); }
+    .s-lab { position: absolute; left: 1220px; white-space: pre; }
+    .s-lab .path { font-size: 34px; font-weight: 700; line-height: 1.1; color: var(--muted); }
+    .s-lab .check { display: inline-block; margin-left: 18px; font-weight: 700; color: var(--ink); }
+    .s-lab .meta { font-size: 28px; font-weight: 500; line-height: 1.15; display: block; }
+    #s-title { left: 120px; top: 360px; font-size: 170px; }
+    #s-title .w { display: inline-block; }
+    #s-pile { left: 120px; top: 300px; font-size: 28px; line-height: 38px; font-weight: 500; white-space: pre; }
+    #s-pile .ln { display: block; }
+    #s-pile .h { font-weight: 700; }
+    #s-bar { left: 120px; top: 440px; height: 140px; padding: 0 40px; background: var(--ink); color: var(--on-ink); display: flex; align-items: center; font-size: 60px; font-weight: 600; white-space: pre; }
+    #s-bar .name { color: var(--orange); }
+    #s-bar .enter { color: var(--on-ink-muted); display: inline-block; }
+    #s-wiz { left: 120px; top: 290px; width: 820px; }
+    #s-wiz .row { position: relative; margin-bottom: 26px; }
+    #s-wiz .lab { font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 44px; line-height: 1; margin-bottom: 10px; }
+    #s-wiz .chips { display: flex; gap: 14px; }
+    #s-wiz .chip { height: 64px; padding: 0 22px; border: 3px solid var(--ink); display: flex; align-items: center; font-size: 28px; font-weight: 600; white-space: pre; box-sizing: border-box; }
+    #s-wiz .hint { font-size: 28px; font-weight: 500; color: var(--muted); margin-top: 10px; white-space: pre; }
+    #s-wiz .orm { font-size: 30px; font-weight: 600; white-space: pre; }
+    #s-review { left: 120px; top: 270px; width: 800px; border: 3px solid var(--ink); box-sizing: border-box; padding: 22px 30px 26px; white-space: pre; }
+    #s-review .hd { font-size: 32px; font-weight: 700; margin-bottom: 14px; }
+    #s-review .k { color: var(--muted); }
+    #s-review .ln { font-size: 28px; line-height: 40px; font-weight: 500; display: block; }
+    #s-review .v { font-weight: 600; }
+    #s-review .sep { border-top: 3px dashed var(--rule); margin: 16px 0 14px; }
+    #s-review .opt { height: 58px; display: flex; align-items: center; padding: 0 18px; font-size: 28px; font-weight: 600; margin-top: 8px; border: 3px solid transparent; box-sizing: border-box; }
+    #s-review .opt.sel { border-color: var(--ink); }
+    #s-log { left: 110px; top: 350px; white-space: pre; font-size: 26px; line-height: 40px; font-weight: 500; }
+    #s-log .ln { display: block; }
+    #s-log .ok { font-weight: 700; font-size: 31px; }
+    #s-log .h { font-weight: 700; }
+    #s-log .dim { color: var(--muted); }
+    #s-site { left: -195.4px; top: 23.2px; width: 2304px; height: 1296px; z-index: 50; }
+    #s-cursor { left: 0; top: 0; width: 48px; height: 64px; z-index: 80; }
+    #s-cursor svg { width: 100%; height: 100%; overflow: visible; }
+    #s-ink { left: 0; top: 0; width: 1920px; height: 1080px; background: var(--ink); z-index: 70; }
+    #s-claim { left: 160px; top: 400px; font-size: 230px; color: var(--on-ink); white-space: pre; }
+    #s-claim .w { display: inline-block; }
+    #s-end { left: 0; top: 0; width: 1920px; height: 1080px; background: var(--paper); z-index: 60; }
+    #s-lock { left: 0; top: 300px; width: 1920px; display: flex; justify-content: center; align-items: flex-end; gap: 34px; }
+    #s-mark { width: 146px; height: 150px; overflow: visible; }
+    #s-word { font-size: 104px; line-height: 0.9; }
+    #s-endbar { left: 50%; top: 520px; height: 112px; padding: 0 40px; background: var(--ink); color: var(--on-ink); display: flex; align-items: center; font-size: 50px; font-weight: 600; white-space: pre; }
+    #s-endbar .name { color: var(--orange); }
+    #s-url { left: 0; width: 1920px; top: 680px; text-align: center; font-size: 38px; font-weight: 600; }
+    #s-grain { left: 0; top: 0; width: 1920px; height: 1080px; z-index: 90; pointer-events: none; opacity: 0.03;
+      background: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E"); }
+  
+    #s-world { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root .s-lab .path { color: var(--ink); }
+    /* the core group is scaled so the six-line Next steps (with both cp lines) fit to its left */
+    #s-core { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 940px 250px; transform: translate(170px, 50px) scale(0.84); }
+  </style>
+  <!-- README still (assets/command-run.png): the finished core and the wizard's success log, as film A's pull-back frame. -->
+  <div id="root" data-composition-id="still" data-width="1920" data-height="1080" data-duration="3" data-hold>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <defs>
+        <pattern id="s-h-frontend" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="scale(1.2)"><rect width="10" height="10" fill="#d9c49a" /><circle cx="2" cy="3" r="1" fill="#8a5a2b" /><circle cx="7" cy="8" r="0.9" fill="#8a5a2b" /></pattern>
+        <pattern id="s-h-packages" width="16" height="6" patternUnits="userSpaceOnUse" patternTransform="scale(1.2)"><rect width="16" height="6" fill="#b9b7aa" /><path d="M0 3h9" stroke="#23262b" stroke-width="1" /></pattern>
+        <pattern id="s-h-backend" width="24" height="12" patternUnits="userSpaceOnUse" patternTransform="scale(1.2)"><rect width="24" height="12" fill="#ff7a52" /><path d="M0 0h24M0 6h24M8 0v6M20 6v6" stroke="#23262b" stroke-width="1.2" fill="none" /></pattern>
+        <pattern id="s-h-orm" width="20" height="8" patternUnits="userSpaceOnUse" patternTransform="scale(1.2)"><rect width="20" height="8" fill="#2ec4b6" /><path d="M0 4q5-4 10 0t10 0" stroke="#23262b" stroke-width="1.1" fill="none" /></pattern>
+        <pattern id="s-h-database" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="scale(1.2)"><rect width="10" height="10" fill="#3b3f45" /><path d="M0 10L10 0M-2 2L2-2M8 12l4-4" stroke="#8a8f86" stroke-width="1.1" /></pattern>
+      </defs>
+    </svg>
+    <div id="s-world">
+    <div id="s-ground" class="abs"></div>
+      <div id="s-core">
+      <div id="s-myapp" class="abs mono">my-app/</div>
+      <div id="s-scale" class="abs" data-layout-allow-overflow data-layout-ignore>
+        <div class="axis"></div>
+        <div class="tick" style="top:-1.5px;width:30px"></div><div class="num" style="top:0">0</div>
+        <div class="tick" style="top:75.3px;width:16px"></div>
+        <div class="tick" style="top:152.1px;width:30px"></div><div class="num" style="top:153.6px">1</div>
+        <div class="tick" style="top:228.9px;width:16px"></div>
+        <div class="tick" style="top:305.7px;width:30px"></div><div class="num" style="top:307.2px">2</div>
+        <div class="tick" style="top:382.5px;width:16px"></div>
+        <div class="tick" style="top:459.3px;width:30px"></div><div class="num" style="top:460.8px">3</div>
+        <div class="tick" style="top:536.1px;width:16px"></div>
+        <div class="tick" style="top:612.9px;width:30px"></div><div class="num" style="top:614.4px">4</div>
+        <div class="tick" style="top:689.7px;width:16px"></div>
+        <div class="tick" style="top:766.5px;width:30px"></div><div class="num" style="top:768px">5</div>
+      </div>
+      <div id="s-column" class="abs">
+        <div class="div" style="top:211.8px"></div>
+        <div class="div" style="top:297.2px"></div>
+        <div class="div" style="top:510.5px"></div>
+        <div class="div" style="top:595.8px"></div>
+      </div>
+
+      <div id="s-band-frontend" class="s-band" style="top:250px;height:213.3px"><svg><rect width="100%" height="100%" fill="url(#s-h-frontend)" /></svg></div>
+      <div id="s-band-packages" class="s-band" style="top:463.3px;height:85.4px"><svg><rect width="100%" height="100%" fill="url(#s-h-packages)" /></svg></div>
+      <div id="s-band-backend" class="s-band" style="top:548.7px;height:213.3px"><svg><rect width="100%" height="100%" fill="url(#s-h-backend)" /></svg></div>
+      <div id="s-band-orm" class="s-band" style="top:762px;height:85.3px"><svg><rect width="100%" height="100%" fill="url(#s-h-orm)" /></svg></div>
+      <div id="s-band-database" class="s-band" style="top:847.3px;height:170.7px"><svg><rect width="100%" height="100%" fill="url(#s-h-database)" /></svg></div>
+      
+
+      <div id="s-lab-frontend" class="s-lab mono" style="top:262px"><span class="path">apps/frontend<span class="check">✓</span></span><span class="meta">Next.js 16 · :3000</span></div>
+      <div id="s-lab-packages" class="s-lab mono" style="top:471px"><span class="path">packages/*<span class="check">✓</span></span><span class="meta">eslint-config · typescript-config</span></div>
+      <div id="s-lab-backend" class="s-lab mono" style="top:560px"><span class="path">apps/backend<span class="check">✓</span></span><span class="meta">NestJS 11 · :3001</span></div>
+      <div id="s-lab-orm" class="s-lab mono" style="top:770px"><span class="path">apps/backend/prisma<span class="check">✓</span></span><span class="meta">Prisma 7</span></div>
+      <div id="s-lab-database" class="s-lab mono" style="top:859px"><span class="path">database<span class="check">✓</span></span><span class="meta">PostgreSQL 16 · :5432</span></div>
+      </div>
+
+      <div id="s-log" class="abs mono"><span class="ln">◇  Template downloaded  <span class="dim">1.0s</span></span><span class="ln">◇  Project customized  <span class="dim">0.2s</span></span><span class="ln">◇  Git repository initialized  <span class="dim">0.2s</span></span><span class="ln ok">✓ my-app is ready  <span class="dim" style="font-size:26px">1.3s</span></span><span class="ln"> </span><span class="ln h">Next steps</span><span class="ln">  cd my-app</span><span class="ln">  npm install</span><span class="ln">  cp apps/backend/.env.example apps/backend/.env</span><span class="ln">  cp apps/frontend/.env.local.example apps/frontend/.env.local</span><span class="ln">  docker compose up -d</span><span class="ln">  npm run dev</span></div>
+
+      
+    </div>
+    <div id="s-grain" class="abs" data-layout-ignore></div>
+  </div>
+  <script>
+    window.__timelines["still"] = gsap.timeline({ paused: true }).set({}, {}, 3);
+  </script>
+</template>

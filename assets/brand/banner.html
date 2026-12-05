@@ -1,0 +1,122 @@
+<!doctype html>
+<!--
+  Source of assets/banner.png, the README banner (Drill Core Log world, apps/web/DESIGN.md).
+  1200x300 CSS px, captured at device scale 2 (2400x600):
+    agent-browser set viewport 1200 300 2
+    agent-browser open file://$PWD/assets/brand/banner.html
+    agent-browser screenshot assets/banner.png
+  Mark: assets/brand/mark.svg (geometry of apps/web/src/components/core/BrandMark.tsx).
+  Hatches: apps/web/src/components/core/HatchDefs.tsx. Font: Barlow Condensed Bold (SIL OFL 1.1, fonts/).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>create-fs-app banner</title>
+<style>
+  @font-face {
+    font-family: 'Barlow Condensed';
+    src: url('fonts/BarlowCondensed-Bold.ttf') format('truetype');
+    font-weight: 700;
+  }
+  html, body { margin: 0; background: #ece6d6; }
+  .banner {
+    position: relative;
+    box-sizing: border-box;
+    width: 1200px;
+    height: 300px;
+    background: #ece6d6;
+    border: 1.5px solid #23262b;
+    color: #23262b;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    overflow: hidden;
+  }
+  .lockup {
+    position: absolute;
+    left: 64px;
+    top: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    gap: 34px;
+  }
+  .mark { display: block; width: 146px; height: 150px; }
+  .wordmark {
+    margin: 0;
+    font-size: 132px;
+    line-height: 0.86;
+    letter-spacing: -0.015em;
+  }
+  .tagline {
+    margin: 16px 0 0 3px;
+    font-size: 38px;
+    line-height: 1;
+    color: #4a4a44;
+  }
+  .core { position: absolute; right: 64px; top: 34px; }
+</style>
+</head>
+<body>
+<div class="banner">
+  <div class="lockup">
+    <svg class="mark" viewBox="126 106 260 268" aria-hidden="true">
+      <polygon points="140,360 372,360 256,280" fill="#2ec4b6"/>
+      <polygon points="256,120 140,360 256,280" fill="#c2a173"/>
+      <polygon points="256,120 372,360 256,280" fill="#ff7a52"/>
+      <g stroke="#0c0c0d" stroke-linejoin="round" stroke-linecap="round" fill="none">
+        <polygon points="256,120 140,360 372,360" stroke-width="16"/>
+        <path d="M256 120V280M140 360L256 280M372 360L256 280" stroke-width="8"/>
+      </g>
+    </svg>
+    <div>
+      <h1 class="wordmark">create-fs-app</h1>
+      <p class="tagline">Stop configuring. Start building.</p>
+    </div>
+  </div>
+
+  <!-- The core: frontend, packages, backend, ORM, database (weights 5/2/5/2/4), with a depth scale -->
+  <svg class="core" width="86" height="232" viewBox="0 0 86 232" aria-hidden="true">
+    <defs>
+      <pattern id="frontend" width="10" height="10" patternUnits="userSpaceOnUse">
+        <rect width="10" height="10" fill="#d9c49a"/>
+        <circle cx="2" cy="3" r="1" fill="#8a5a2b"/>
+        <circle cx="7" cy="8" r="0.9" fill="#8a5a2b"/>
+      </pattern>
+      <pattern id="packages" width="16" height="6" patternUnits="userSpaceOnUse">
+        <rect width="16" height="6" fill="#b9b7aa"/>
+        <path d="M0 3h9" stroke="#23262b" stroke-width="1"/>
+      </pattern>
+      <pattern id="backend" width="24" height="12" patternUnits="userSpaceOnUse">
+        <rect width="24" height="12" fill="#ff7a52"/>
+        <path d="M0 0h24M0 6h24M8 0v6M20 6v6" stroke="#23262b" stroke-width="1.2" fill="none"/>
+      </pattern>
+      <pattern id="orm" width="20" height="8" patternUnits="userSpaceOnUse">
+        <rect width="20" height="8" fill="#2ec4b6"/>
+        <path d="M0 4q5-4 10 0t10 0" stroke="#23262b" stroke-width="1.1" fill="none"/>
+      </pattern>
+      <pattern id="database" width="10" height="10" patternUnits="userSpaceOnUse">
+        <rect width="10" height="10" fill="#3b3f45"/>
+        <path d="M0 10L10 0M-2 2L2-2M8 12l4-4" stroke="#8a8f86" stroke-width="1.1"/>
+      </pattern>
+    </defs>
+    <!-- depth scale: 16 equal steps, a major tick every 4th -->
+    <g stroke="#23262b" stroke-width="1.5">
+      <path d="M0.75 1v230"/>
+      <path d="M0.75 1.75h16M0.75 16.06h8M0.75 30.38h8M0.75 44.69h8M0.75 59h16M0.75 73.31h8M0.75 87.62h8M0.75 101.94h8M0.75 116.25h16M0.75 130.56h8M0.75 144.88h8M0.75 159.19h8M0.75 173.5h16M0.75 187.81h8M0.75 202.12h8M0.75 216.44h8M0.75 230.75h16"/>
+    </g>
+    <!-- bands: 228px between the outer rules, split 5/2/5/2/4 -->
+    <g transform="translate(26 0)">
+      <rect x="0" y="2" width="58" height="63.3" fill="url(#frontend)"/>
+      <rect x="0" y="65.3" width="58" height="25.3" fill="url(#packages)"/>
+      <rect x="0" y="90.6" width="58" height="63.3" fill="url(#backend)"/>
+      <rect x="0" y="153.9" width="58" height="25.3" fill="url(#orm)"/>
+      <rect x="0" y="179.2" width="58" height="50.8" fill="url(#database)"/>
+      <g stroke="#23262b" stroke-width="1.5" fill="none">
+        <path d="M0 65.3h58M0 90.6h58M0 153.9h58M0 179.2h58"/>
+        <rect x="0.75" y="1.25" width="56.5" height="229.5"/>
+      </g>
+    </g>
+  </svg>
+</div>
+</body>
+</html>

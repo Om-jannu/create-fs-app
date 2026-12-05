@@ -1,0 +1,4 @@
+⠼[1G[0K[31m✗ No template for Vue + Hono[39m
+  Vue works with: express
+  [2mTry:[22m [38;2;46;196;182m--backend express[39m
+⠙[1G[0K

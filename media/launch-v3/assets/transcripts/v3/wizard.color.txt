@@ -1,0 +1,116 @@
+⠇[1G[0K[90m┌[39m  [1mcreate-fs-app[22m [2mv3.0.0[22m
+[?25l[90m│[39m
+[36m◆[39m  Frontend
+[36m│[39m  [32m●[39m Next.js [2m(v16 · App Router)[22m
+[36m│[39m  [2m○[22m [2mReact[22m
+[36m│[39m  [2m○[22m [2mVue[22m
+[36m│[39m  [2m↑/↓[22m to navigate • [2mEnter:[22m confirm
+[36m└[39m
+[999D[7A[1B[J[32m◇[39m  Frontend
+[90m│[39m  [2mNext.js[22m
+[?25h[?25l[90m│[39m
+[36m◆[39m  Backend
+[36m│[39m  [32m●[39m NestJS [2m(v11 · REST)[22m
+[36m│[39m  [2m○[22m [2mExpress[22m
+[36m│[39m  [2m○[22m [2mHono[22m
+[36m│[39m  [2m○[22m [2mFastify[22m
+[36m│[39m  [2m↑/↓[22m to navigate • [2mEnter:[22m confirm
+[36m└[39m
+[999D[8A[1B[J[32m◇[39m  Backend
+[90m│[39m  [2mNestJS[22m
+[?25h[?25l[90m│[39m
+[36m◆[39m  Database
+[36m│[39m  [32m●[39m PostgreSQL [2m(v16)[22m
+[36m│[39m  [2m○[22m [2mMongoDB[22m
+[36m│[39m  [2m↑/↓[22m to navigate • [2mEnter:[22m confirm
+[36m└[39m
+[999D[6A[1B[J[32m◇[39m  Database
+[90m│[39m  [2mPostgreSQL[22m
+[?25h[90m│[39m
+[34m●[39m  ORM: Prisma [2m(only option)[22m
+[?25l[90m│[39m
+[36m◆[39m  Package manager
+[36m│[39m  [32m●[39m npm [2m(bundled with Node.js, detected)[22m
+[36m│[39m  [2m○[22m [2mpnpm[22m
+[36m│[39m  [2m○[22m [2myarn[22m
+[36m│[39m  [2m↑/↓[22m to navigate • [2mEnter:[22m confirm
+[36m└[39m
+[999D[7A[1B[J[32m◇[39m  Package manager
+[90m│[39m  [2mnpm[22m
+[?25h[?25l[90m│[39m
+[36m◆[39m  Extras
+[36m│[39m  [32m◼[39m ESLint [2m(lint scripts + configs)[22m
+[36m│[39m  [32m◼[39m [2mPrettier[22m [2m(format script)[22m
+[36m│[39m  [32m◼[39m [2mDocker[22m [2m(database compose file + app Dockerfiles)[22m
+[36m│[39m  [2m◻[22m [2mGitHub Actions CI[22m
+[36m│[39m  [32m◼[39m [2mInitialize git[22m [2m(git init + first commit)[22m
+[36m│[39m  [2m↑/↓[22m to navigate • [2mSpace:[22m select • [2mEnter:[22m confirm
+[36m└[39m
+[999D[9A[1B[J[32m◇[39m  Extras
+[90m│[39m  [2mESLint[22m[2m, [22m[2mPrettier[22m[2m, [22m[2mDocker[22m[2m, [22m[2mInitialize git[22m
+[?25h[?25l[90m│[39m
+[36m◆[39m  Authentication
+[36m│[39m  [32m●[39m None [2m(no auth code)[22m
+[36m│[39m  [2m○[22m [2mJWT[22m
+[36m│[39m  [2m↑/↓[22m to navigate • [2mEnter:[22m confirm
+[36m└[39m
+[999D[6A[1B[J[32m◇[39m  Authentication
+[90m│[39m  [2mNone[22m
+[?25h[?25l[90m│[39m
+[36m◆[39m  Install dependencies now?
+[36m│[39m  [2m○[22m [2mYes[22m [2m/[22m [32m●[39m No
+[36m└[39m
+[999D[4A[1B[J[32m◇[39m  Install dependencies now?
+[90m│[39m  [2mNo[22m
+[?25h[90m│[39m
+[32m◇[39m  [0mReview[0m [90m─────────────────────────────────────────────────────────────────────╮[39m
+[90m│[39m                                                                              [90m│[39m
+[90m│[39m    [1mmy-app[22m  [2mTurborepo · npm · node ≥20.19[22m                                     [90m│[39m
+[90m│[39m  [2m  ├─[22m [38;2;46;196;182mapps/frontend[39m        Next.js 16     :3000  [2mApp Router · Tailwind CSS…[22m  [90m│[39m
+[90m│[39m  [2m  ├─[22m packages/*           [2meslint-config · typescript-config[22m                 [90m│[39m
+[90m│[39m  [2m  ├─[22m [38;2;255;122;82mapps/backend[39m         NestJS 11      :3001  [2mREST · Swagger /api[22m         [90m│[39m
+[90m│[39m  [2m  ├─[22m [38;2;194;161;115mapps/backend/prisma[39m  Prisma 7              [2mschema · migrations[22m         [90m│[39m
+[90m│[39m  [2m  └─[22m [38;2;194;161;115mdatabase[39m             PostgreSQL 16  :5432  [2mdocker compose[22m              [90m│[39m
+[90m│[39m                                                                              [90m│[39m
+[90m│[39m    template  turborepo-nextjs-nestjs-postgresql-prisma                       [90m│[39m
+[90m│[39m    extras    ESLint, Prettier, Docker, git init                              [90m│[39m
+[90m│[39m    auth      none                                                            [90m│[39m
+[90m│[39m    install   no                                                              [90m│[39m
+[90m│[39m                                                                              [90m│[39m
+[90m├──────────────────────────────────────────────────────────────────────────────╯[39m
+[?25l[90m│[39m
+[36m◆[39m  Ready?
+[36m│[39m  [32m●[39m Create project
+[36m│[39m  [2m○[22m [2mChange an answer[22m
+[36m│[39m  [2m○[22m [2mCancel[22m
+[36m│[39m  [2m↑/↓[22m to navigate • [2mEnter:[22m confirm
+[36m└[39m
+[999D[7A[1B[J[32m◇[39m  Ready?
+[90m│[39m  [2mCreate project[22m
+[?25h[?25l[90m│[39m
+[35m◒[39m  Downloading template[1G[J[35m◐[39m  Downloading template[1G[J[35m◓[39m  Downloading template[1G[J[35m◑[39m  Downloading template[1G[J[35m◒[39m  Downloading template[1G[J[35m◐[39m  Downloading template[1G[J[35m◓[39m  Downloading template[1G[J[35m◑[39m  Downloading template[1G[J[35m◒[39m  Downloading template.[1G[J[35m◐[39m  Downloading template.[1G[J[35m◓[39m  Downloading template.[1G[J[32m◇[39m  Template downloaded  [2m1.0s[22m
+[?25h[?25l[90m│[39m
+[1G[J[35m◒[39m  Customizing project[1G[J[35m◐[39m  Customizing project[1G[J[32m◇[39m  Project customized  [2m0.2s[22m
+[?25h[?25l[90m│[39m
+[1G[J[35m◒[39m  Initializing git[1G[J[32m◇[39m  Git repository initialized  [2m0.2s[22m
+[?25h
+[32m✓ my-app is ready[39m  [2m1.3s[22m
+
+  [1mmy-app[22m  [2mTurborepo · npm · node ≥20.19[22m
+[2m  ├─[22m [38;2;46;196;182mapps/frontend[39m        Next.js 16     :3000  [2mApp Router · Tailwind CSS 4[22m
+[2m  ├─[22m packages/*           [2meslint-config · typescript-config[22m
+[2m  ├─[22m [38;2;255;122;82mapps/backend[39m         NestJS 11      :3001  [2mREST · Swagger /api[22m
+[2m  ├─[22m [38;2;194;161;115mapps/backend/prisma[39m  Prisma 7              [2mschema · migrations[22m
+[2m  └─[22m [38;2;194;161;115mdatabase[39m             PostgreSQL 16  :5432  [2mdocker compose[22m
+
+[1mNext steps[22m
+  cd my-app
+  npm install
+  cp apps/backend/.env.example apps/backend/.env
+  cp apps/frontend/.env.local.example apps/frontend/.env.local
+  docker compose up -d
+  npm run dev
+[90m│[39m
+[90m└[39m  Done
+
+⠙[1G[0K

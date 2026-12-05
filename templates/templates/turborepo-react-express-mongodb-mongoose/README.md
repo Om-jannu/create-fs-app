@@ -7,9 +7,9 @@ Full-stack monorepo: React (Vite) · Express · MongoDB · Mongoose · Turborepo
 | Layer    | Technology                          |
 |----------|-------------------------------------|
 | Monorepo | Turborepo 2                         |
-| Frontend | React 19 · Vite 6 · Tailwind CSS v4 |
-| Backend  | Express 4 · Zod validation          |
-| ODM      | Mongoose 8                          |
+| Frontend | React 19 · Vite 8 · Tailwind CSS v4 |
+| Backend  | Express 5 · Zod validation          |
+| ODM      | Mongoose 9                          |
 | Database | MongoDB 7 (Docker Compose)          |
 | Language | TypeScript (strict)                 |
 
@@ -17,7 +17,7 @@ Full-stack monorepo: React (Vite) · Express · MongoDB · Mongoose · Turborepo
 
 ### Prerequisites
 
-- Node.js 20.19+
+- Node.js 20.19+, 22.12+ or 24+
 - Docker with Docker Compose (for the database)
 
 ### 1. Install
@@ -60,6 +60,8 @@ The backend exposes `GET /health` and a `/users` CRUD resource (`GET`, `POST`, `
 ```bash
 docker build -f apps/backend/Dockerfile -t {{PROJECT_NAME}}-backend .
 docker build -f apps/frontend/Dockerfile -t {{PROJECT_NAME}}-frontend .
+# Frontend for a backend at another URL (the URL is built into the bundle):
+docker build -f apps/frontend/Dockerfile --build-arg VITE_API_URL=https://api.example.com -t {{PROJECT_NAME}}-frontend .
 ```
 
 ```bash
@@ -67,7 +69,17 @@ docker run -p 3001:3001 --env-file apps/backend/.env -e MONGODB_URI="mongodb://m
 docker run -p 3000:80 {{PROJECT_NAME}}-frontend
 ```
 
-Inside a container `localhost` is the container itself, so the backend reaches the MongoDB started by `docker compose up` on your machine through `host.docker.internal` (on Linux, add `--add-host=host.docker.internal:host-gateway` to `docker run`). `.dockerignore` keeps `.env` files out of the images. The backend reads its settings at run time from `apps/backend/.env` (copy it from `.env.example` first; with `--auth jwt` it holds `JWT_SECRET`, without which the backend exits), and `-e` replaces the database URL from that file because `-e` takes precedence over `--env-file`. Docker reads `--env-file` values literally, so leave other values in it unquoted. `VITE_API_URL` is read when the frontend image is built, so the frontend calls the default `http://localhost:3001`.
+Inside a container `localhost` is the container itself, so the backend reaches the MongoDB started by `docker compose up` on your machine through `host.docker.internal` (on Linux, add `--add-host=host.docker.internal:host-gateway` to `docker run`). `.dockerignore` keeps `.env` files out of the images. The backend reads its settings at run time from `apps/backend/.env` (copy it from `.env.example` first; with `--auth jwt` it holds `JWT_SECRET`, without which the backend exits), and `-e` replaces the database URL from that file because `-e` takes precedence over `--env-file`. Docker reads `--env-file` values literally, so leave other values in it unquoted. The browser calls the backend at `VITE_API_URL`, which is built into the frontend bundle when the image is built: pass `--build-arg VITE_API_URL=<url>` to change it (the default is `http://localhost:3001`, the backend container above). The runtime images hold production dependencies only: the backend image has the backend's `dependencies` and its compiled `dist/` (with yarn 1, the production dependencies of every workspace), and the frontend image is nginx serving the static build.
+
+## Testing
+
+`npm run test` runs the [Vitest](https://vitest.dev) tests of both apps through Turborepo. They need no database and no running backend.
+
+- `apps/backend/test/health.test.ts`: `GET /health` answers `200` with `status: "ok"`.
+- `apps/backend/test/users.test.ts`: `GET /users` returns the users, and `GET /users/:id` with a malformed id gets `400`. `vi.mock` replaces the Mongoose `User` model (`src/models/User`) with a mock, so no MongoDB is needed.
+- `apps/frontend/src/App.test.tsx`: renders `App` with React Testing Library in jsdom, with `fetch` stubbed, and checks the brand and the backend status line.
+
+Backend requests go through [supertest](https://github.com/forwardemail/supertest) against the Express `app` from `src/app.ts`. Run the tests of one app with `npm run test --workspace backend` (or `frontend`).
 
 ## Rate limiting
 
@@ -88,6 +100,7 @@ Set `TRUST_PROXY` only when the backend runs behind a reverse proxy or load bala
 | `npm run dev`         | Start all apps (watch) |
 | `npm run build`       | Build all apps         |
 | `npm run check-types` | Type-check all apps    |
+| `npm run test`        | Run the tests (Vitest) |
 | `npm run lint`        | Lint all apps          |
 | `npm run format`      | Format with Prettier   |
 

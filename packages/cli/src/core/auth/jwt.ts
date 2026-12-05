@@ -293,7 +293,7 @@ const loginLimiter = rateLimit({
   message: { message: 'Too many login attempts, please try again later.' },
 });
 
-// Express 4 does not catch rejected promises: pass errors to the error handler
+// Pass errors to the error handler (app.use(errorHandler) in src/app.ts)
 authRouter.post('/login', loginLimiter, async (req, res, next) => {
   try {
     const { email, password } = LoginSchema.parse(req.body);
@@ -331,7 +331,7 @@ function planFor(backend: AuthBackend): AuthPlan {
         ...SHARED_FILES,
       },
       // The official templates already have @nestjs/throttler; the login route's @Throttle needs it
-      dependencies: { '@nestjs/jwt': '^11.0.2', '@nestjs/throttler': '^6.8.0' },
+      dependencies: { '@nestjs/jwt': '^12.0.5', '@nestjs/throttler': '^6.8.0' },
       devDependencies: {},
     };
   }

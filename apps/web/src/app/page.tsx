@@ -10,7 +10,7 @@ import { layerLogLines } from '@/lib/layer-log';
 import { nextSteps } from '@/lib/next-steps';
 import { getTemplates } from '@/lib/registry';
 import { CLI_NODE, CLI_VERSION, DESCRIPTION, LICENSE_URL, NPM_URL, REPO_URL, SITE_NAME, SITE_URL, TAGLINE } from '@/lib/site';
-import { availableOptions, dataPairs, labelFor, layerRows, nodeRange } from '@/lib/stack';
+import { availableOptions, dataPairs, labelFor, layerRows, nodeRange, nodeRequirement } from '@/lib/stack';
 import type { LayerKey, LayerRow, PackageManager, Template } from '@/lib/types';
 import styles from './page.module.css';
 
@@ -139,11 +139,6 @@ function sessionLines(): SessionLine[] {
   ];
 }
 
-/** "Node.js 20.19 or newer" from an engines range such as ">=20.19.0". */
-function nodeRequirement(range: string): string {
-  const shown = nodeRange(range);
-  return shown.startsWith('≥') ? `Node.js ${shown.slice(1)} or newer` : `Node.js ${shown}`;
-}
 
 /* ── Tray of templates, grouped by frontend like `create-fs-app list` ── */
 

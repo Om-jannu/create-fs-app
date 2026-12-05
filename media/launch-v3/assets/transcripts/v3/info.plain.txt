@@ -1,0 +1,24 @@
+
+turborepo-nextjs-nestjs-postgresql-prisma  official
+Next.js 16 App Router + NestJS 11 REST API + PostgreSQL 16 + Prisma 7
+ID:  e5f7cc74-816b-4b24-819b-b7478a917ac1
+
+  turborepo-nextjs-nestjs-postgresql-prisma  Turborepo · node ≥20.19
+  ├─ apps/frontend        Next.js 16     :3000  App Router · Tailwind CSS 4
+  ├─ packages/*           eslint-config · typescript-config
+  ├─ apps/backend         NestJS 11      :3001  REST · Swagger /api
+  ├─ apps/backend/prisma  Prisma 7              schema · migrations
+  └─ database             PostgreSQL 16  :5432  docker compose
+
+  ✓ Turborepo monorepo
+  ✓ Next.js 16 (App Router, Tailwind CSS v4)
+  ✓ NestJS 11 — modular, decorators, DI
+  ✓ Swagger / OpenAPI docs at /api
+  ✓ Prisma 7 ORM + migrations
+  ✓ PostgreSQL 16 via Docker Compose
+  ✓ TypeScript strict — ESLint + Prettier
+
+Create it:
+  npx create-fs-app my-app --frontend next.js --backend nest.js \
+    --database postgresql --orm prisma
+

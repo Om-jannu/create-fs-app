@@ -51,9 +51,8 @@ representing the community in public spaces.
 ## Enforcement
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be
-reported to the maintainer, [@Om-jannu](https://github.com/Om-jannu), by
-opening a [GitHub Discussion](https://github.com/Om-jannu/create-fs-app/discussions)
-marked private/sensitive where possible, or by mentioning `@Om-jannu` directly
+reported to the maintainer, [@Om-jannu](https://github.com/Om-jannu), through the
+contact details on their GitHub profile, or by mentioning `@Om-jannu` directly
 in the relevant issue or pull request. All complaints will be reviewed and
 investigated promptly and fairly.
 

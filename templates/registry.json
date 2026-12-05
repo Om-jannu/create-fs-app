@@ -6,11 +6,12 @@
   "official": {
     "turborepo-nextjs-nestjs-postgresql-prisma": {
       "id": "e5f7cc74-816b-4b24-819b-b7478a917ac1",
-      "description": "Next.js 16 App Router + NestJS 11 REST API + PostgreSQL 16 + Prisma 7",
+      "description": "Next.js 16 App Router + NestJS 12 REST API + PostgreSQL 16 + Prisma 7",
       "features": [
         "Turborepo monorepo",
         "Next.js 16 (App Router, Tailwind CSS v4)",
-        "NestJS 11 — modular, decorators, DI",
+        "NestJS 12 — modular, decorators, DI",
+        "Rate limiting per client IP (@nestjs/throttler)",
         "Swagger / OpenAPI docs at /api",
         "Prisma 7 ORM + migrations",
         "PostgreSQL 16 via Docker Compose",
@@ -29,7 +30,7 @@
         "docker": true,
         "turbopack": true
       },
-      "node": ">=20.19.0",
+      "node": "^20.19.0 || ^22.12.0 || >=24.0.0",
       "layers": {
         "frontend": {
           "path": "apps/frontend",
@@ -53,11 +54,11 @@
           "path": "apps/backend",
           "name": "NestJS",
           "package": "@nestjs/core",
-          "version": "11",
+          "version": "12",
           "port": 3001,
           "notes": [
-            "REST",
-            "Swagger /api"
+            "Swagger",
+            "rate limit"
           ]
         },
         "orm": {
@@ -79,11 +80,12 @@
     },
     "turborepo-nextjs-express-postgresql-prisma": {
       "id": "76af68d4-de73-4859-bc6a-2023a0850f17",
-      "description": "Next.js 16 App Router + Express 4 REST API + PostgreSQL 16 + Prisma 7",
+      "description": "Next.js 16 App Router + Express 5 REST API + PostgreSQL 16 + Prisma 7",
       "features": [
         "Turborepo monorepo",
         "Next.js 16 (App Router, Tailwind CSS v4)",
-        "Express 4 — lightweight, flexible",
+        "Express 5 — lightweight, flexible",
+        "Rate limiting per client IP (express-rate-limit)",
         "Zod request validation",
         "Prisma 7 ORM + migrations",
         "PostgreSQL 16 via Docker Compose",
@@ -102,7 +104,7 @@
         "docker": true,
         "turbopack": true
       },
-      "node": ">=20.19.0",
+      "node": "^20.19.0 || ^22.12.0 || >=24.0.0",
       "layers": {
         "frontend": {
           "path": "apps/frontend",
@@ -126,11 +128,11 @@
           "path": "apps/backend",
           "name": "Express",
           "package": "express",
-          "version": "4",
+          "version": "5",
           "port": 3001,
           "notes": [
-            "REST",
-            "Zod validation"
+            "Zod",
+            "rate limit"
           ]
         },
         "orm": {
@@ -152,14 +154,15 @@
     },
     "turborepo-react-express-mongodb-mongoose": {
       "id": "42df82b4-6bba-45ee-85c4-92786438cc12",
-      "description": "React 19 (Vite) SPA + Express 4 REST API + MongoDB 7 + Mongoose 8",
+      "description": "React 19 (Vite) SPA + Express 5 REST API + MongoDB 7 + Mongoose 9",
       "features": [
         "Turborepo monorepo",
         "React 19 + Vite — fast HMR, SPA",
         "Tailwind CSS v4 via Vite plugin",
-        "Express 4 — lightweight, flexible",
+        "Express 5 — lightweight, flexible",
+        "Rate limiting per client IP (express-rate-limit)",
         "Zod request validation",
-        "Mongoose 8 ODM + schema models",
+        "Mongoose 9 ODM + schema models",
         "MongoDB 7 via Docker Compose",
         "TypeScript strict — ESLint + Prettier"
       ],
@@ -176,7 +179,7 @@
         "docker": true,
         "turbopack": false
       },
-      "node": ">=20.19.0",
+      "node": "^20.19.0 || ^22.12.0 || >=24.0.0",
       "layers": {
         "frontend": {
           "path": "apps/frontend",
@@ -200,18 +203,18 @@
           "path": "apps/backend",
           "name": "Express",
           "package": "express",
-          "version": "4",
+          "version": "5",
           "port": 3001,
           "notes": [
-            "REST",
-            "Zod validation"
+            "Zod",
+            "rate limit"
           ]
         },
         "orm": {
           "path": "apps/backend/src/models",
           "name": "Mongoose",
           "package": "mongoose",
-          "version": "8",
+          "version": "9",
           "notes": [
             "schemas",
             "timestamps"
@@ -226,13 +229,14 @@
     },
     "turborepo-nextjs-express-mongodb-mongoose": {
       "id": "869feb63-68b9-491f-9811-c9f2294549e9",
-      "description": "Next.js 16 App Router + Express 4 REST API + MongoDB 7 + Mongoose 8",
+      "description": "Next.js 16 App Router + Express 5 REST API + MongoDB 7 + Mongoose 9",
       "features": [
         "Turborepo monorepo",
         "Next.js 16 (App Router, Tailwind CSS v4)",
-        "Express 4 — lightweight, flexible",
+        "Express 5 — lightweight, flexible",
+        "Rate limiting per client IP (express-rate-limit)",
         "Zod request validation",
-        "Mongoose 8 ODM + schema models",
+        "Mongoose 9 ODM + schema models",
         "MongoDB 7 via Docker Compose",
         "TypeScript strict — ESLint + Prettier"
       ],
@@ -249,7 +253,7 @@
         "docker": true,
         "turbopack": true
       },
-      "node": ">=20.19.0",
+      "node": "^20.19.0 || ^22.12.0 || >=24.0.0",
       "layers": {
         "frontend": {
           "path": "apps/frontend",
@@ -273,18 +277,18 @@
           "path": "apps/backend",
           "name": "Express",
           "package": "express",
-          "version": "4",
+          "version": "5",
           "port": 3001,
           "notes": [
-            "REST",
-            "Zod validation"
+            "Zod",
+            "rate limit"
           ]
         },
         "orm": {
           "path": "apps/backend/src/models",
           "name": "Mongoose",
           "package": "mongoose",
-          "version": "8",
+          "version": "9",
           "notes": [
             "schemas",
             "timestamps"
@@ -299,11 +303,12 @@
     },
     "turborepo-nextjs-nestjs-mongodb-mongoose": {
       "id": "5c739c25-6249-4415-808b-2dc305b8cc3a",
-      "description": "Next.js 16 App Router + NestJS 11 REST API + MongoDB 7 + Mongoose 8",
+      "description": "Next.js 16 App Router + NestJS 12 REST API + MongoDB 7 + Mongoose 9",
       "features": [
         "Turborepo monorepo",
         "Next.js 16 (App Router, Tailwind CSS v4)",
-        "NestJS 11 — modular, decorators, DI",
+        "NestJS 12 — modular, decorators, DI",
+        "Rate limiting per client IP (@nestjs/throttler)",
         "Swagger / OpenAPI docs at /api",
         "@nestjs/mongoose — schema decorators",
         "MongoDB 7 via Docker Compose",
@@ -322,7 +327,7 @@
         "docker": true,
         "turbopack": true
       },
-      "node": ">=20.19.0",
+      "node": "^20.19.0 || ^22.12.0 || >=24.0.0",
       "layers": {
         "frontend": {
           "path": "apps/frontend",
@@ -346,18 +351,18 @@
           "path": "apps/backend",
           "name": "NestJS",
           "package": "@nestjs/core",
-          "version": "11",
+          "version": "12",
           "port": 3001,
           "notes": [
-            "REST",
-            "Swagger /api"
+            "Swagger",
+            "rate limit"
           ]
         },
         "orm": {
           "path": "apps/backend/src/users/schemas",
           "name": "Mongoose",
           "package": "mongoose",
-          "version": "8",
+          "version": "9",
           "notes": [
             "schemas",
             "timestamps"
@@ -372,12 +377,13 @@
     },
     "turborepo-react-nestjs-postgresql-prisma": {
       "id": "8cba60d4-463a-45ef-9bb0-acb0676e04a2",
-      "description": "React 19 (Vite) SPA + NestJS 11 REST API + PostgreSQL 16 + Prisma 7",
+      "description": "React 19 (Vite) SPA + NestJS 12 REST API + PostgreSQL 16 + Prisma 7",
       "features": [
         "Turborepo monorepo",
         "React 19 + Vite — fast HMR, SPA",
         "Tailwind CSS v4 via Vite plugin",
-        "NestJS 11 — modular, decorators, DI",
+        "NestJS 12 — modular, decorators, DI",
+        "Rate limiting per client IP (@nestjs/throttler)",
         "Swagger / OpenAPI docs at /api",
         "Prisma 7 ORM + migrations",
         "PostgreSQL 16 via Docker Compose",
@@ -396,7 +402,7 @@
         "docker": true,
         "turbopack": false
       },
-      "node": ">=20.19.0",
+      "node": "^20.19.0 || ^22.12.0 || >=24.0.0",
       "layers": {
         "frontend": {
           "path": "apps/frontend",
@@ -420,11 +426,11 @@
           "path": "apps/backend",
           "name": "NestJS",
           "package": "@nestjs/core",
-          "version": "11",
+          "version": "12",
           "port": 3001,
           "notes": [
-            "REST",
-            "Swagger /api"
+            "Swagger",
+            "rate limit"
           ]
         },
         "orm": {
@@ -446,12 +452,13 @@
     },
     "turborepo-react-express-postgresql-prisma": {
       "id": "8aab7d8e-b969-4c88-87ee-48fd343d0af3",
-      "description": "React 19 (Vite) SPA + Express 4 REST API + PostgreSQL 16 + Prisma 7",
+      "description": "React 19 (Vite) SPA + Express 5 REST API + PostgreSQL 16 + Prisma 7",
       "features": [
         "Turborepo monorepo",
         "React 19 + Vite — fast HMR, SPA",
         "Tailwind CSS v4 via Vite plugin",
-        "Express 4 — lightweight, flexible",
+        "Express 5 — lightweight, flexible",
+        "Rate limiting per client IP (express-rate-limit)",
         "Zod request validation",
         "Prisma 7 ORM + migrations",
         "PostgreSQL 16 via Docker Compose",
@@ -470,7 +477,7 @@
         "docker": true,
         "turbopack": false
       },
-      "node": ">=20.19.0",
+      "node": "^20.19.0 || ^22.12.0 || >=24.0.0",
       "layers": {
         "frontend": {
           "path": "apps/frontend",
@@ -494,11 +501,11 @@
           "path": "apps/backend",
           "name": "Express",
           "package": "express",
-          "version": "4",
+          "version": "5",
           "port": 3001,
           "notes": [
-            "REST",
-            "Zod validation"
+            "Zod",
+            "rate limit"
           ]
         },
         "orm": {
@@ -520,12 +527,13 @@
     },
     "turborepo-react-nestjs-mongodb-mongoose": {
       "id": "70ea0b03-bfec-45cf-a99b-a284368d9660",
-      "description": "React 19 (Vite) SPA + NestJS 11 REST API + MongoDB 7 + Mongoose 8",
+      "description": "React 19 (Vite) SPA + NestJS 12 REST API + MongoDB 7 + Mongoose 9",
       "features": [
         "Turborepo monorepo",
         "React 19 + Vite — fast HMR, SPA",
         "Tailwind CSS v4 via Vite plugin",
-        "NestJS 11 — modular, decorators, DI",
+        "NestJS 12 — modular, decorators, DI",
+        "Rate limiting per client IP (@nestjs/throttler)",
         "Swagger / OpenAPI docs at /api",
         "@nestjs/mongoose — schema decorators",
         "MongoDB 7 via Docker Compose",
@@ -544,7 +552,7 @@
         "docker": true,
         "turbopack": false
       },
-      "node": ">=20.19.0",
+      "node": "^20.19.0 || ^22.12.0 || >=24.0.0",
       "layers": {
         "frontend": {
           "path": "apps/frontend",
@@ -568,18 +576,18 @@
           "path": "apps/backend",
           "name": "NestJS",
           "package": "@nestjs/core",
-          "version": "11",
+          "version": "12",
           "port": 3001,
           "notes": [
-            "REST",
-            "Swagger /api"
+            "Swagger",
+            "rate limit"
           ]
         },
         "orm": {
           "path": "apps/backend/src/users/schemas",
           "name": "Mongoose",
           "package": "mongoose",
-          "version": "8",
+          "version": "9",
           "notes": [
             "schemas",
             "timestamps"
@@ -599,6 +607,7 @@
         "Turborepo monorepo",
         "Next.js 16 (App Router, Tailwind CSS v4)",
         "Hono 4 on Node.js — small, fast, Web-standard API",
+        "Rate limiting per client IP (hono-rate-limiter)",
         "Zod request validation",
         "Drizzle ORM + drizzle-kit migrations",
         "PostgreSQL 16 via Docker Compose",
@@ -617,7 +626,7 @@
         "docker": true,
         "turbopack": true
       },
-      "node": ">=20.19.0",
+      "node": "^20.19.0 || ^22.12.0 || >=24.0.0",
       "layers": {
         "frontend": {
           "path": "apps/frontend",
@@ -644,8 +653,8 @@
           "version": "4",
           "port": 3001,
           "notes": [
-            "REST",
-            "Zod validation"
+            "Zod",
+            "rate limit"
           ]
         },
         "orm": {
@@ -672,6 +681,7 @@
         "Turborepo monorepo",
         "Next.js 16 (App Router, Tailwind CSS v4)",
         "Fastify 5 — fast, low overhead",
+        "Rate limiting per client IP (@fastify/rate-limit)",
         "Zod request validation",
         "Prisma 7 ORM + migrations",
         "PostgreSQL 16 via Docker Compose",
@@ -690,7 +700,7 @@
         "docker": true,
         "turbopack": true
       },
-      "node": ">=20.19.0",
+      "node": "^20.19.0 || ^22.12.0 || >=24.0.0",
       "layers": {
         "frontend": {
           "path": "apps/frontend",
@@ -717,8 +727,8 @@
           "version": "5",
           "port": 3001,
           "notes": [
-            "REST",
-            "Zod validation"
+            "Zod",
+            "rate limit"
           ]
         },
         "orm": {
@@ -740,12 +750,13 @@
     },
     "turborepo-vue-express-postgresql-prisma": {
       "id": "93df5f16-f00a-466b-8eef-1cf2982f4ba3",
-      "description": "Vue 3 (Vite) SPA + Express 4 REST API + PostgreSQL 16 + Prisma 7",
+      "description": "Vue 3 (Vite) SPA + Express 5 REST API + PostgreSQL 16 + Prisma 7",
       "features": [
         "Turborepo monorepo",
         "Vue 3 + Vite — fast HMR, SPA",
         "Tailwind CSS v4 via Vite plugin",
-        "Express 4 — lightweight, flexible",
+        "Express 5 — lightweight, flexible",
+        "Rate limiting per client IP (express-rate-limit)",
         "Zod request validation",
         "Prisma 7 ORM + migrations",
         "PostgreSQL 16 via Docker Compose",
@@ -764,7 +775,7 @@
         "docker": true,
         "turbopack": false
       },
-      "node": ">=20.19.0",
+      "node": "^20.19.0 || ^22.12.0 || >=24.0.0",
       "layers": {
         "frontend": {
           "path": "apps/frontend",
@@ -788,11 +799,11 @@
           "path": "apps/backend",
           "name": "Express",
           "package": "express",
-          "version": "4",
+          "version": "5",
           "port": 3001,
           "notes": [
-            "REST",
-            "Zod validation"
+            "Zod",
+            "rate limit"
           ]
         },
         "orm": {
@@ -814,11 +825,12 @@
     },
     "turborepo-nextjs-express-sqlite-drizzle": {
       "id": "11576280-d4ff-487a-93a3-56ab3d8695df",
-      "description": "Next.js 16 App Router + Express 4 REST API + SQLite (libSQL) + Drizzle ORM",
+      "description": "Next.js 16 App Router + Express 5 REST API + SQLite (libSQL) + Drizzle ORM",
       "features": [
         "Turborepo monorepo",
         "Next.js 16 (App Router, Tailwind CSS v4)",
-        "Express 4 — lightweight, flexible",
+        "Express 5 — lightweight, flexible",
+        "Rate limiting per client IP (express-rate-limit)",
         "Zod request validation",
         "Drizzle ORM with libSQL — migrations applied on startup",
         "SQLite file database — no Docker or setup needed",
@@ -837,7 +849,7 @@
         "docker": false,
         "turbopack": true
       },
-      "node": ">=20.19.0",
+      "node": "^20.19.0 || ^22.12.0 || >=24.0.0",
       "layers": {
         "frontend": {
           "path": "apps/frontend",
@@ -861,11 +873,11 @@
           "path": "apps/backend",
           "name": "Express",
           "package": "express",
-          "version": "4",
+          "version": "5",
           "port": 3001,
           "notes": [
-            "REST",
-            "Zod validation"
+            "Zod",
+            "rate limit"
           ]
         },
         "orm": {

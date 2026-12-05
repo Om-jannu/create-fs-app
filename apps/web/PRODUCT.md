@@ -41,7 +41,7 @@ Community-contributed templates (identified by UUID) and offline template cachin
 
 - Name: `create-fs-app` (lowercase, hyphenated).
 - Triangle icon: `src/app/icon0.svg`, three facets in teal `#2ec4b6`, tan `#c2a173` and orange `#ff7a52` with a near-black `#0c0c0d` outline.
-- Logo image: `assets/logo-no-bg.png` at the repo root.
+- Logo image: `assets/banner.png` (README banner, rendered at 2x from `assets/brand/banner.html`) and `assets/brand/mark.svg` (the triangle alone), both in the Drill Core Log world. The old rainbow wordmark `assets/logo-no-bg.png` is retired; it stays in the repo only until 3.1.0 is on npm, because the 3.0.0 README on npmjs.com still links to it.
 - Tagline: "Stop configuring. Start building."
 - The current dark terminal look of the site is not a commitment; it is being replaced.
 

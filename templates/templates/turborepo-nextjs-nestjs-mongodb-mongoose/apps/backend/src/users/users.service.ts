@@ -7,6 +7,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { User, UserDocument } from './schemas/user.schema';
 import { CreateUserDto } from './dto/create-user.dto';
+import { UpdateUserDto } from './dto/update-user.dto';
 
 @Injectable()
 export class UsersService {
@@ -33,6 +34,24 @@ export class UsersService {
     return this.userModel.create(dto);
   }
 
+  async update(id: Types.ObjectId, dto: UpdateUserDto): Promise<UserDocument> {
+    if (dto.email !== undefined) {
+      const taken = await this.userModel
+        .findOne({ email: { $eq: dto.email }, _id: { $ne: id } })
+        .exec();
+      if (taken) throw new ConflictException(`Email ${dto.email} already in use`);
+    }
+    // Explicit $set of known fields: the request body never becomes the update document
+    const user = await this.userModel
+      .findByIdAndUpdate(
+        id,
+        { $set: { name: dto.name, email: dto.email } },
+        { returnDocument: 'after', runValidators: true },
+      )
+      .exec();
+    if (!user) throw new NotFoundException(`User #${id} not found`);
+    return user;
+  }
   async remove(id: Types.ObjectId): Promise<UserDocument> {
     const deleted = await this.userModel.findByIdAndDelete(id).exec();
     if (!deleted) throw new NotFoundException(`User #${id} not found`);

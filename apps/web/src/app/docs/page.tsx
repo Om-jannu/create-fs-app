@@ -9,7 +9,7 @@ import { AUTH_BACKENDS, PACKAGE_MANAGERS, buildCommand } from '@/lib/command';
 import { layerLogLines } from '@/lib/layer-log';
 import { contributedCount, contributingUrl, getTemplates, templatesUrl } from '@/lib/registry';
 import { CLI_NODE, CLI_VERSION, ISSUES_URL, REPO_URL, SITE_NAME } from '@/lib/site';
-import { availableOptions, findTemplate, labelFor, layerRows, nodeRange } from '@/lib/stack';
+import { availableOptions, findTemplate, labelFor, layerRows, nodeRange, nodeRequirement } from '@/lib/stack';
 import type { LayerRow, StackField, Template } from '@/lib/types';
 import styles from './page.module.css';
 
@@ -17,6 +17,7 @@ const templates = getTemplates();
 const defaultTemplate = templates[0];
 const NODE = nodeRange(CLI_NODE);
 const NODE_TEXT = NODE.replace('≥', '');
+const NODE_REQUIREMENT = nodeRequirement(CLI_NODE);
 
 /* ── Values from the registry ─────────────────────────── */
 
@@ -114,7 +115,7 @@ function reviewLines(): string[] {
   ];
 }
 
-/** The dry run recorded from the built CLI (FEAT-004 transcripts), layer log from the registry. */
+/** The dry run recorded from the built CLI (v3.1 templates, NO_COLOR=1), layer log from the registry. */
 const DRY_RUN_ARGS = 'demo --frontend next.js --backend nest.js --database postgresql --auth jwt --dry-run --local-templates templates';
 
 function dryRunLines(): string[] | null {
@@ -135,10 +136,10 @@ function dryRunLines(): string[] | null {
     ...layerLogLines(rows),
     '',
     'Would create  demo/',
-    '  .dockerignore · .gitignore · .npmrc · docker-compose.yml · package.json',
-    '  README.md · turbo.json',
-    '  apps/backend/                25 files',
-    '  apps/frontend/               10 files',
+    '  .dockerignore · .gitignore · .npmrc · .pnpmfile.cjs · docker-compose.yml',
+    '  package.json · README.md · turbo.json',
+    '  apps/backend/                30 files',
+    '  apps/frontend/               16 files',
     '  packages/eslint-config/       5 files',
     '  packages/typescript-config/   6 files',
     '',
@@ -151,10 +152,12 @@ function dryRunLines(): string[] | null {
     '    apps/backend/src/auth/auth.controller.ts,',
     '    apps/backend/src/auth/jwt-auth.guard.ts,',
     '    apps/backend/scripts/hash-password.mjs',
-    '  - Add backend dependencies: @nestjs/jwt@^11.0.2',
+    '  - Add backend dependencies: @nestjs/jwt@^12.0.5, @nestjs/throttler@^6.8.0',
     '  - Wire /auth routes into apps/backend/src/app.module.ts',
-    '  - Add JWT_SECRET, AUTH_USER_EMAIL, AUTH_USER_PASSWORD_HASH to',
-    '    apps/backend/.env.example',
+    '  - Rate limit POST /auth/login to 5 attempts per 15 minutes per client IP',
+    '    (AUTH_RATE_LIMIT_MAX, AUTH_RATE_LIMIT_WINDOW_MS)',
+    '  - Add JWT_SECRET, AUTH_USER_EMAIL, AUTH_USER_PASSWORD_HASH,',
+    '    AUTH_RATE_LIMIT_MAX, AUTH_RATE_LIMIT_WINDOW_MS to apps/backend/.env.example',
     '  - Append an "Authentication" section to README.md',
     '',
     'Git init  yes',
@@ -263,7 +266,7 @@ const sectionTitle = Object.fromEntries(SEARCH_INDEX.map(s => [s.id, s.title]));
 /* ── Metadata ─────────────────────────────────────────── */
 
 const title = 'Docs';
-const description = `How to use the create-fs-app CLI: the wizard, every flag (including --dry-run and --auth jwt), presets, the ${templates.length} official templates, contributed templates, and the list, info, preset, health and cache commands. Requires Node.js ${NODE_TEXT} or newer.`;
+const description = `How to use the create-fs-app CLI: the wizard, every flag (including --dry-run and --auth jwt), presets, the ${templates.length} official templates, contributed templates, and the list, info, preset, health and cache commands. Requires ${NODE_REQUIREMENT}.`;
 
 export const metadata: Metadata = {
   title,
@@ -407,7 +410,7 @@ export default function DocsPage() {
                 <tr>
                   <td>Node.js</td>
                   <td>
-                    <strong>{NODE_TEXT}</strong> or newer. Older versions get a clear error and exit code 1.
+                    <strong>{NODE_REQUIREMENT}</strong>. Older versions get a clear error and exit code 1.
                   </td>
                 </tr>
                 <tr>
@@ -1000,7 +1003,7 @@ export default function DocsPage() {
             <p>What changed for people who used create-fs-app 2.x:</p>
             <ul className={styles.list}>
               <li>
-                Node.js {NODE_TEXT} or newer is required (was 18), because the Prisma 7 templates need it.
+                {NODE_REQUIREMENT} is required (was 18), because the Prisma 7 templates need it.
               </li>
               <li>
                 Templates come from the <a href={templatesUrl}>templates folder</a> of this repo instead of the old

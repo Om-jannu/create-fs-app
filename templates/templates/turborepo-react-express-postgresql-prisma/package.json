@@ -7,6 +7,7 @@
     "lint": "turbo run lint",
     "format": "prettier --write \"**/*.{ts,tsx,json,md}\" --ignore-path .gitignore",
     "check-types": "turbo run check-types",
+    "test": "turbo run test",
     "clean": "turbo run clean && find . -name node_modules -type d -prune -exec rm -rf {} +"
   },
   "devDependencies": {
@@ -15,7 +16,7 @@
     "typescript": "5.9.2"
   },
   "engines": {
-    "node": ">=20.19.0"
+    "node": "^20.19.0 || ^22.12.0 || >=24.0.0"
   },
   "packageManager": "npm@11.5.2",
   "workspaces": [

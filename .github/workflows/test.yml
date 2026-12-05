@@ -122,8 +122,8 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
   e2e:
-    # Scaffold each official template with the built CLI, then install, build and
-    # check the backend start entry (packages/cli/scripts/e2e-templates.mjs).
+    # Scaffold each official template with the built CLI, then install, build, test
+    # and check the backend start entry (packages/cli/scripts/e2e-templates.mjs).
     # Keep the template list equal to the keys of templates/registry.json "official"
     # (the cli job's "E2E matrix lists every official template" step checks it).
     name: E2E ${{ matrix.template }} (Node ${{ matrix.node-version }})
@@ -166,7 +166,7 @@ jobs:
       - name: Build CLI
         run: pnpm --filter create-fs-app run build
 
-      - name: Scaffold, install and build (plain and JWT variants)
+      - name: Scaffold, install, build and test (plain and JWT variants)
         run: node packages/cli/scripts/e2e-templates.mjs --template ${{ matrix.template }} --auth
 
   e2e-pnpm:
@@ -193,7 +193,7 @@ jobs:
       - name: Build CLI
         run: pnpm --filter create-fs-app run build
 
-      - name: Scaffold, install and build with pnpm
+      - name: Scaffold, install, build and test with pnpm
         run: node packages/cli/scripts/e2e-templates.mjs --template turborepo-nextjs-nestjs-postgresql-prisma --pm pnpm
 
   e2e-yarn:
@@ -220,7 +220,7 @@ jobs:
       - name: Build CLI
         run: pnpm --filter create-fs-app run build
 
-      - name: Scaffold, install and build with yarn (plain and JWT variants)
+      - name: Scaffold, install, build and test with yarn (plain and JWT variants)
         run: node packages/cli/scripts/e2e-templates.mjs --template turborepo-react-express-postgresql-prisma --pm yarn --auth
 
   windows:

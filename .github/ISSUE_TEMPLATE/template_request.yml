@@ -1,0 +1,35 @@
+name: Template request
+description: Ask for a new stack combination, or propose one you want to contribute
+labels: ["template"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Official templates live in [`templates/`](https://github.com/Om-jannu/create-fs-app/tree/master/templates).
+        Read [templates/CONTRIBUTING.md](https://github.com/Om-jannu/create-fs-app/blob/master/templates/CONTRIBUTING.md)
+        if you want to build it yourself. Pull requests are welcome.
+  - type: input
+    id: stack
+    attributes:
+      label: Stack
+      description: Frontend, backend, database and ORM you need
+      placeholder: "Next.js + Hono + PostgreSQL + Drizzle"
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why this stack?
+      description: What are you building, and why can't an existing template cover it?
+    validations:
+      required: true
+  - type: dropdown
+    id: contribute
+    attributes:
+      label: Would you like to build it?
+      options:
+        - "Yes, I'll open a pull request"
+        - "Maybe, I need guidance"
+        - "No, I'm only requesting it"
+    validations:
+      required: true

@@ -112,14 +112,14 @@ export default function Home() {
           <div className="row">
             <span className="k">backend</span>
             <span className="v">
-              NestJS 11{" "}
+              NestJS 12{" "}
               <span className="note">Swagger · class-validator</span>
             </span>
           </div>
           <div className="row">
             <span className="k">database</span>
             <span className="v">
-              MongoDB 7 <span className="note">Mongoose 8</span>
+              MongoDB 7 <span className="note">Mongoose 9</span>
             </span>
           </div>
         </div>

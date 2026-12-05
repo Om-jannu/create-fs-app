@@ -8,7 +8,7 @@ Full-stack monorepo: Next.js · Express · SQLite · Drizzle · Turborepo.
 |----------|------------------------------------------------|
 | Monorepo | Turborepo 2                                    |
 | Frontend | Next.js 16 · App Router · Tailwind CSS v4      |
-| Backend  | Express 4 · Zod validation                     |
+| Backend  | Express 5 · Zod validation                     |
 | ORM      | Drizzle ORM · drizzle-kit                      |
 | Database | SQLite file via libSQL (`apps/backend/dev.db`) |
 | Language | TypeScript (strict)                            |
@@ -17,7 +17,7 @@ Full-stack monorepo: Next.js · Express · SQLite · Drizzle · Turborepo.
 
 ### Prerequisites
 
-- Node.js 20.19+
+- Node.js 20.19+, 22.12+ or 24+
 
 ### 1. Install
 
@@ -48,6 +48,16 @@ The backend applies the SQL migrations in `apps/backend/drizzle/` when it starts
 
 The backend exposes `GET /health` and a `/users` CRUD resource (`GET`, `POST`, `GET /:id`, `PATCH /:id`, `DELETE /:id`).
 
+## Testing
+
+`npm run test` runs the [Vitest](https://vitest.dev) tests of both apps through Turborepo. They need no database and no running backend.
+
+- `apps/backend/test/health.test.ts`: `GET /health` answers `200` with `status: "ok"`.
+- `apps/backend/test/users.test.ts`: `POST /users` creates a user, `GET /users` lists it, and an invalid email gets `400`. `apps/backend/vitest.config.mts` sets `DATABASE_URL=:memory:`, so the real Drizzle queries run against an in-memory libSQL database (created with `runMigrations()`), and `dev.db` is never touched.
+- `apps/frontend/__tests__/page.test.tsx`: renders the home page (`src/app/page.tsx`) with React Testing Library in jsdom, with `fetch` stubbed, and checks the brand and the backend status line.
+
+Backend requests go through [supertest](https://github.com/forwardemail/supertest) against the Express `app` from `src/app.ts`. Run the tests of one app with `npm run test --workspace backend` (or `frontend`).
+
 ## Rate limiting
 
 Every route except `GET /health` is rate limited per client IP with [`express-rate-limit`](https://github.com/express-rate-limit/express-rate-limit), 100 requests per minute by default. Responses carry `RateLimit-Limit`, `RateLimit-Remaining` and `RateLimit-Reset` headers; over the limit the backend answers `429 Too Many Requests` with `Retry-After`. The limiter is in `apps/backend/src/middleware/rate-limit.ts` and is registered in `apps/backend/src/app.ts`; give a route its own, stricter limit by adding another `rateLimit()` in front of it. Change the limits in `apps/backend/.env`:
@@ -67,6 +77,7 @@ Set `TRUST_PROXY` only when the backend runs behind a reverse proxy or load bala
 | `npm run dev`                             | Start all apps (watch)                           |
 | `npm run build`                           | Build all apps                                   |
 | `npm run check-types`                     | Type-check all apps                              |
+| `npm run test`                            | Run the tests (Vitest)                           |
 | `npm run lint`                            | Lint all apps                                    |
 | `npm run format`                          | Format with Prettier                             |
 | `npm run db:generate --workspace backend` | Generate a SQL migration from `src/db/schema.ts` |

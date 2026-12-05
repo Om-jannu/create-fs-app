@@ -1,0 +1,25 @@
+⠸[1G[0K
+[1mturborepo-nextjs-nestjs-postgresql-prisma[22m  [32mofficial[39m
+Next.js 16 App Router + NestJS 11 REST API + PostgreSQL 16 + Prisma 7
+[2mID:  e5f7cc74-816b-4b24-819b-b7478a917ac1[22m
+
+  [1mturborepo-nextjs-nestjs-postgresql-prisma[22m  [2mTurborepo · node ≥20.19[22m
+[2m  ├─[22m [38;2;46;196;182mapps/frontend[39m        Next.js 16     :3000  [2mApp Router · Tailwind CSS 4[22m
+[2m  ├─[22m packages/*           [2meslint-config · typescript-config[22m
+[2m  ├─[22m [38;2;255;122;82mapps/backend[39m         NestJS 11      :3001  [2mREST · Swagger /api[22m
+[2m  ├─[22m [38;2;194;161;115mapps/backend/prisma[39m  Prisma 7              [2mschema · migrations[22m
+[2m  └─[22m [38;2;194;161;115mdatabase[39m             PostgreSQL 16  :5432  [2mdocker compose[22m
+
+  [32m✓[39m Turborepo monorepo
+  [32m✓[39m Next.js 16 (App Router, Tailwind CSS v4)
+  [32m✓[39m NestJS 11 — modular, decorators, DI
+  [32m✓[39m Swagger / OpenAPI docs at /api
+  [32m✓[39m Prisma 7 ORM + migrations
+  [32m✓[39m PostgreSQL 16 via Docker Compose
+  [32m✓[39m TypeScript strict — ESLint + Prettier
+
+[2mCreate it:[22m
+[38;2;46;196;182m  npx create-fs-app my-app --frontend next.js --backend nest.js \[39m
+[38;2;46;196;182m    --database postgresql --orm prisma[39m
+
+⠙[1G[0K

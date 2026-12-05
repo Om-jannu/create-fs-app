@@ -1,0 +1,226 @@
+<template>
+  <style>
+    @font-face { font-family: "Barlow Condensed"; font-weight: 700; src: url("assets/fonts/BarlowCondensed-Bold.ttf") format("truetype"); }
+    @font-face { font-family: "JetBrains Mono"; font-weight: 400; src: url("assets/fonts/JetBrainsMono-Regular.woff2") format("woff2"); }
+    @font-face { font-family: "JetBrains Mono"; font-weight: 500; src: url("assets/fonts/JetBrainsMono-Medium.woff2") format("woff2"); }
+    @font-face { font-family: "JetBrains Mono"; font-weight: 600; src: url("assets/fonts/JetBrainsMono-SemiBold.woff2") format("woff2"); }
+    @font-face { font-family: "JetBrains Mono"; font-weight: 700; src: url("assets/fonts/JetBrainsMono-Bold.ttf") format("truetype"); }
+
+    #root {
+      position: absolute; inset: 0; overflow: hidden;
+      background: var(--color-ground, #ece6d6); color: var(--color-ink, #23262b);
+      font-family: "JetBrains Mono", monospace;
+      --ink: var(--color-ink, #23262b); --paper: var(--color-ground, #ece6d6); --orange: var(--color-accent, #ff7a52);
+      --muted: #5e5c54; --rule: #9b9584; --on-ink: #ece6d6; --on-ink-muted: #b9b2a0;
+    }
+    #root .abs { position: absolute; }
+    #root .disp { font-family: "Barlow Condensed", sans-serif; font-weight: 700; letter-spacing: -0.015em; line-height: 0.98; }
+    #c-big { left: 647px; top: 216px; width: 626px; height: 648px; overflow: visible; z-index: 20; }
+    #c-head { left: 120px; top: 64px; font-size: 44px; font-weight: 700; white-space: pre; }
+    .crow { position: absolute; left: 240px; display: flex; gap: 22px; }
+    .chip { height: 104px; padding: 0 34px; border: 3px solid var(--ink); display: flex; align-items: center; font-size: 46px; font-weight: 600; white-space: pre; box-sizing: border-box; color: var(--ink); }
+    #c-stamp { left: 310px; top: 330px; width: 1300px; padding: 44px 60px; background: var(--ink); color: var(--on-ink); white-space: pre; z-index: 30; }
+    #c-stamp .e1 { font-size: 60px; font-weight: 700; display: block; }
+    #c-stamp .e1 .x { color: var(--orange); }
+    #c-stamp .e2 { font-size: 44px; font-weight: 500; display: block; margin-top: 18px; color: var(--on-ink-muted); }
+    #c-t12 { left: 110px; top: 330px; font-size: 380px; white-space: pre; z-index: 40; }
+    #c-allreal { left: 0; top: 0; width: 1920px; height: 1080px; z-index: 40; }
+    #c-allreal .t { position: absolute; left: 110px; top: 300px; font-size: 420px; white-space: pre; color: var(--ink); background: var(--paper); padding: 0 40px; }
+    #c-tray { left: 0; top: 0; width: 1920px; height: 1080px; }
+    #c-count { left: 120px; top: 64px; font-size: 44px; font-weight: 700; white-space: pre; }
+    #c-traybox { left: 120px; top: 150px; width: 1680px; height: 880px; border: 3px solid var(--ink); box-sizing: border-box; }
+    .strip { position: absolute; left: 150px; height: 56px; width: 1620px; display: flex; align-items: center; white-space: pre; font-size: 30px; font-weight: 500; }
+    .strip .sbar { width: 320px; height: 46px; flex: none; }
+    .strip span { position: absolute; top: 50%; transform: translateY(-50%); }
+    .strip .sf { left: 350px; font-weight: 700; } .strip .sb { left: 560px; font-weight: 700; } .strip .sd { left: 760px; } .strip .sn { left: 1150px; color: var(--muted); }
+    .field { position: absolute; left: 0; top: 0; z-index: 35; }
+    #c-core { left: 0; top: 0; width: 1920px; height: 1080px; }
+    .cband { position: absolute; left: 260px; width: 181px; border: 3px solid var(--ink); border-top: none; box-sizing: border-box; overflow: hidden; }
+    .cband:first-child { border-top: 3px solid var(--ink); }
+    .cband svg { position: absolute; left: 0; top: 0; }
+    .clab { position: absolute; left: 470px; white-space: pre; }
+    .clab .path { font-size: 34px; font-weight: 700; line-height: 1.1; display: block; }
+    .clab .meta { font-size: 28px; font-weight: 500; line-height: 1.15; display: block; }
+    .clab .port, #c-log .port { display: inline-block; padding: 0 4px; margin: 0 -4px; }
+    #c-log { left: 1160px; top: 230px; white-space: pre; font-size: 32px; line-height: 50px; font-weight: 500; }
+    #c-log .ln { display: block; } #c-log .ok { font-size: 44px; font-weight: 700; } #c-log .h { font-weight: 700; } #c-log .dim { color: var(--muted); font-size: 32px; font-weight: 500; }
+    #c-pull { left: 150px; top: 177px; width: 320px; height: 46px; z-index: 25; transform-origin: 50% 50%; }
+    #c-claim1, #c-claim2 { left: 0; top: 0; width: 1920px; height: 1080px; z-index: 45; }
+    #c-claim1 { background: var(--paper); }
+    #c-claim1 .t, #c-claim2 .t { position: absolute; left: 120px; top: 390px; font-size: 270px; white-space: pre; }
+    #c-claim2 .t { color: var(--paper); }
+    #c-claim2 .bg { position: absolute; left: 0; top: 0; }
+    #c-end { left: 0; top: 0; width: 1920px; height: 1080px; background: var(--paper); z-index: 60; }
+    #c-lock { left: 0; top: 300px; width: 1920px; display: flex; justify-content: center; align-items: flex-end; gap: 34px; }
+    #c-mark { width: 146px; height: 150px; overflow: visible; }
+    #c-word { font-size: 104px; line-height: 0.9; }
+    #c-endbar { left: 50%; top: 520px; height: 112px; padding: 0 40px; background: var(--ink); color: var(--on-ink); display: flex; align-items: center; font-size: 50px; font-weight: 600; white-space: pre; }
+    #c-endbar .name { color: var(--orange); }
+    #c-url { left: 0; width: 1920px; top: 680px; text-align: center; font-size: 38px; font-weight: 600; }
+
+    #c-end { background: transparent; }
+    #c-grain { left: 0; top: 0; width: 1920px; height: 1080px; z-index: 90; pointer-events: none; opacity: 0.03;
+      background: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E"); }
+  </style>
+  <div id="root" data-composition-id="c-twelve" data-width="1920" data-height="1080" data-duration="36">
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="c-h-frontend" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="scale(1.2)"><rect width="10" height="10" fill="#d9c49a" /><circle cx="2" cy="3" r="1" fill="#8a5a2b" /><circle cx="7" cy="8" r="0.9" fill="#8a5a2b" /></pattern><pattern id="c-h-packages" width="16" height="6" patternUnits="userSpaceOnUse" patternTransform="scale(1.2)"><rect width="16" height="6" fill="#b9b7aa" /><path d="M0 3h9" stroke="#23262b" stroke-width="1" /></pattern><pattern id="c-h-backend" width="24" height="12" patternUnits="userSpaceOnUse" patternTransform="scale(1.2)"><rect width="24" height="12" fill="#ff7a52" /><path d="M0 0h24M0 6h24M8 0v6M20 6v6" stroke="#23262b" stroke-width="1.2" fill="none" /></pattern><pattern id="c-h-orm" width="20" height="8" patternUnits="userSpaceOnUse" patternTransform="scale(1.2)"><rect width="20" height="8" fill="#2ec4b6" /><path d="M0 4q5-4 10 0t10 0" stroke="#23262b" stroke-width="1.1" fill="none" /></pattern><pattern id="c-h-database" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="scale(1.2)"><rect width="10" height="10" fill="#3b3f45" /><path d="M0 10L10 0M-2 2L2-2M8 12l4-4" stroke="#8a8f86" stroke-width="1.1" /></pattern><pattern id="c-h-frontend-core" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="scale(1.2)"><rect width="10" height="10" fill="#d9c49a" /><circle cx="2" cy="3" r="1" fill="#8a5a2b" /><circle cx="7" cy="8" r="0.9" fill="#8a5a2b" /></pattern><pattern id="c-h-packages-core" width="16" height="6" patternUnits="userSpaceOnUse" patternTransform="scale(1.2)"><rect width="16" height="6" fill="#b9b7aa" /><path d="M0 3h9" stroke="#23262b" stroke-width="1" /></pattern><pattern id="c-h-backend-core" width="24" height="12" patternUnits="userSpaceOnUse" patternTransform="scale(1.2)"><rect width="24" height="12" fill="#ff7a52" /><path d="M0 0h24M0 6h24M8 0v6M20 6v6" stroke="#23262b" stroke-width="1.2" fill="none" /></pattern><pattern id="c-h-orm-core" width="20" height="8" patternUnits="userSpaceOnUse" patternTransform="scale(1.2)"><rect width="20" height="8" fill="#2ec4b6" /><path d="M0 4q5-4 10 0t10 0" stroke="#23262b" stroke-width="1.1" fill="none" /></pattern><pattern id="c-h-database-core" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="scale(1.2)"><rect width="10" height="10" fill="#3b3f45" /><path d="M0 10L10 0M-2 2L2-2M8 12l4-4" stroke="#8a8f86" stroke-width="1.1" /></pattern><pattern id="c-h-frontend-big" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="scale(6)"><rect width="10" height="10" fill="#d9c49a" /><circle cx="2" cy="3" r="1" fill="#8a5a2b" /><circle cx="7" cy="8" r="0.9" fill="#8a5a2b" /></pattern><pattern id="c-h-packages-big" width="16" height="6" patternUnits="userSpaceOnUse" patternTransform="scale(6)"><rect width="16" height="6" fill="#b9b7aa" /><path d="M0 3h9" stroke="#23262b" stroke-width="1" /></pattern><pattern id="c-h-backend-big" width="24" height="12" patternUnits="userSpaceOnUse" patternTransform="scale(6)"><rect width="24" height="12" fill="#ff7a52" /><path d="M0 0h24M0 6h24M8 0v6M20 6v6" stroke="#23262b" stroke-width="1.2" fill="none" /></pattern><pattern id="c-h-orm-big" width="20" height="8" patternUnits="userSpaceOnUse" patternTransform="scale(6)"><rect width="20" height="8" fill="#2ec4b6" /><path d="M0 4q5-4 10 0t10 0" stroke="#23262b" stroke-width="1.1" fill="none" /></pattern><pattern id="c-h-database-big" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="scale(6)"><rect width="10" height="10" fill="#3b3f45" /><path d="M0 10L10 0M-2 2L2-2M8 12l4-4" stroke="#8a8f86" stroke-width="1.1" /></pattern></defs></svg>
+
+    <div id="c-head" class="abs">Templates (12 of 12)</div>
+    <div id="c-rows" class="abs" style="left:0;top:0;width:1920px;height:1080px"><div class="crow" id="c-row-tan" style="top:290px"><div class="chip" id="c-k-nextjs" style="background:#c2a173">Next.js</div><div class="chip" id="c-k-react" style="background:#c2a173">React</div><div class="chip" id="c-k-vue" style="background:#c2a173">Vue</div></div><div class="crow" id="c-row-orange" style="top:460px"><div class="chip" id="c-k-nestjs" style="background:#ff7a52">NestJS</div><div class="chip" id="c-k-express" style="background:#ff7a52">Express</div><div class="chip" id="c-k-fastify" style="background:#ff7a52">Fastify</div><div class="chip" id="c-k-hono" style="background:#ff7a52">Hono</div></div><div class="crow" id="c-row-teal" style="top:630px"><div class="chip" id="c-k-postgresql" style="background:#2ec4b6">PostgreSQL</div><div class="chip" id="c-k-mongodb" style="background:#2ec4b6">MongoDB</div><div class="chip" id="c-k-sqlite" style="background:#2ec4b6">SQLite</div></div></div>
+
+    <div id="c-tray" class="abs">
+      <div id="c-count" class="abs">Templates (<span id="c-n">0</span> of 12)</div>
+      <div id="c-traybox" class="abs"></div>
+      <div class="strip" id="c-s0" style="top:172px"><svg class="sbar" viewBox="0 0 320 46" preserveAspectRatio="none"><rect x="0" y="0" width="100" height="46" fill="url(#c-h-frontend)" /><rect x="100" y="0" width="40" height="46" fill="url(#c-h-packages)" /><rect x="140" y="0" width="100" height="46" fill="url(#c-h-backend)" /><rect x="240" y="0" width="30" height="46" fill="url(#c-h-orm)" /><rect x="270" y="0" width="50" height="46" fill="url(#c-h-database)" /><rect x="1.5" y="1.5" width="317" height="43" fill="none" stroke="#23262b" stroke-width="3" /></svg><span class="sf">Next.js</span><span class="sb">NestJS</span><span class="sd">PostgreSQL · Prisma</span><span class="sn">JWT available</span></div><div class="strip" id="c-s1" style="top:242px"><svg class="sbar" viewBox="0 0 320 46" preserveAspectRatio="none"><rect x="0" y="0" width="100" height="46" fill="url(#c-h-frontend)" /><rect x="100" y="0" width="40" height="46" fill="url(#c-h-packages)" /><rect x="140" y="0" width="100" height="46" fill="url(#c-h-backend)" /><rect x="240" y="0" width="30" height="46" fill="url(#c-h-orm)" /><rect x="270" y="0" width="50" height="46" fill="url(#c-h-database)" /><rect x="1.5" y="1.5" width="317" height="43" fill="none" stroke="#23262b" stroke-width="3" /></svg><span class="sf">Next.js</span><span class="sb">Express</span><span class="sd">PostgreSQL · Prisma</span><span class="sn">JWT available</span></div><div class="strip" id="c-s2" style="top:312px"><svg class="sbar" viewBox="0 0 320 46" preserveAspectRatio="none"><rect x="0" y="0" width="100" height="46" fill="url(#c-h-frontend)" /><rect x="100" y="0" width="40" height="46" fill="url(#c-h-packages)" /><rect x="140" y="0" width="100" height="46" fill="url(#c-h-backend)" /><rect x="240" y="0" width="30" height="46" fill="url(#c-h-orm)" /><rect x="270" y="0" width="50" height="46" fill="url(#c-h-database)" /><rect x="1.5" y="1.5" width="317" height="43" fill="none" stroke="#23262b" stroke-width="3" /></svg><span class="sf">Next.js</span><span class="sb">Express</span><span class="sd">MongoDB · Mongoose</span><span class="sn">JWT available</span></div><div class="strip" id="c-s3" style="top:382px"><svg class="sbar" viewBox="0 0 320 46" preserveAspectRatio="none"><rect x="0" y="0" width="100" height="46" fill="url(#c-h-frontend)" /><rect x="100" y="0" width="40" height="46" fill="url(#c-h-packages)" /><rect x="140" y="0" width="100" height="46" fill="url(#c-h-backend)" /><rect x="240" y="0" width="30" height="46" fill="url(#c-h-orm)" /><rect x="270" y="0" width="50" height="46" fill="url(#c-h-database)" /><rect x="1.5" y="1.5" width="317" height="43" fill="none" stroke="#23262b" stroke-width="3" /></svg><span class="sf">Next.js</span><span class="sb">NestJS</span><span class="sd">MongoDB · Mongoose</span><span class="sn">JWT available</span></div><div class="strip" id="c-s4" style="top:452px"><svg class="sbar" viewBox="0 0 320 46" preserveAspectRatio="none"><rect x="0" y="0" width="100" height="46" fill="url(#c-h-frontend)" /><rect x="100" y="0" width="40" height="46" fill="url(#c-h-packages)" /><rect x="140" y="0" width="100" height="46" fill="url(#c-h-backend)" /><rect x="240" y="0" width="30" height="46" fill="url(#c-h-orm)" /><rect x="270" y="0" width="50" height="46" fill="url(#c-h-database)" /><rect x="1.5" y="1.5" width="317" height="43" fill="none" stroke="#23262b" stroke-width="3" /></svg><span class="sf">Next.js</span><span class="sb">Hono</span><span class="sd">PostgreSQL · Drizzle</span><span class="sn"></span></div><div class="strip" id="c-s5" style="top:522px"><svg class="sbar" viewBox="0 0 320 46" preserveAspectRatio="none"><rect x="0" y="0" width="100" height="46" fill="url(#c-h-frontend)" /><rect x="100" y="0" width="40" height="46" fill="url(#c-h-packages)" /><rect x="140" y="0" width="100" height="46" fill="url(#c-h-backend)" /><rect x="240" y="0" width="30" height="46" fill="url(#c-h-orm)" /><rect x="270" y="0" width="50" height="46" fill="url(#c-h-database)" /><rect x="1.5" y="1.5" width="317" height="43" fill="none" stroke="#23262b" stroke-width="3" /></svg><span class="sf">Next.js</span><span class="sb">Fastify</span><span class="sd">PostgreSQL · Prisma</span><span class="sn"></span></div><div class="strip" id="c-s6" style="top:592px"><svg class="sbar" viewBox="0 0 320 46" preserveAspectRatio="none"><rect x="0" y="0" width="100" height="46" fill="url(#c-h-frontend)" /><rect x="100" y="0" width="40" height="46" fill="url(#c-h-packages)" /><rect x="140" y="0" width="100" height="46" fill="url(#c-h-backend)" /><rect x="240" y="0" width="30" height="46" fill="url(#c-h-orm)" /><rect x="270" y="0" width="50" height="46" fill="url(#c-h-database)" /><rect x="1.5" y="1.5" width="317" height="43" fill="none" stroke="#23262b" stroke-width="3" /></svg><span class="sf">Next.js</span><span class="sb">Express</span><span class="sd">SQLite · Drizzle</span><span class="sn">no Docker · JWT available</span></div><div class="strip" id="c-s7" style="top:662px"><svg class="sbar" viewBox="0 0 320 46" preserveAspectRatio="none"><rect x="0" y="0" width="100" height="46" fill="url(#c-h-frontend)" /><rect x="100" y="0" width="40" height="46" fill="url(#c-h-packages)" /><rect x="140" y="0" width="100" height="46" fill="url(#c-h-backend)" /><rect x="240" y="0" width="30" height="46" fill="url(#c-h-orm)" /><rect x="270" y="0" width="50" height="46" fill="url(#c-h-database)" /><rect x="1.5" y="1.5" width="317" height="43" fill="none" stroke="#23262b" stroke-width="3" /></svg><span class="sf">React</span><span class="sb">Express</span><span class="sd">MongoDB · Mongoose</span><span class="sn">JWT available</span></div><div class="strip" id="c-s8" style="top:732px"><svg class="sbar" viewBox="0 0 320 46" preserveAspectRatio="none"><rect x="0" y="0" width="100" height="46" fill="url(#c-h-frontend)" /><rect x="100" y="0" width="40" height="46" fill="url(#c-h-packages)" /><rect x="140" y="0" width="100" height="46" fill="url(#c-h-backend)" /><rect x="240" y="0" width="30" height="46" fill="url(#c-h-orm)" /><rect x="270" y="0" width="50" height="46" fill="url(#c-h-database)" /><rect x="1.5" y="1.5" width="317" height="43" fill="none" stroke="#23262b" stroke-width="3" /></svg><span class="sf">React</span><span class="sb">NestJS</span><span class="sd">PostgreSQL · Prisma</span><span class="sn">JWT available</span></div><div class="strip" id="c-s9" style="top:802px"><svg class="sbar" viewBox="0 0 320 46" preserveAspectRatio="none"><rect x="0" y="0" width="100" height="46" fill="url(#c-h-frontend)" /><rect x="100" y="0" width="40" height="46" fill="url(#c-h-packages)" /><rect x="140" y="0" width="100" height="46" fill="url(#c-h-backend)" /><rect x="240" y="0" width="30" height="46" fill="url(#c-h-orm)" /><rect x="270" y="0" width="50" height="46" fill="url(#c-h-database)" /><rect x="1.5" y="1.5" width="317" height="43" fill="none" stroke="#23262b" stroke-width="3" /></svg><span class="sf">React</span><span class="sb">Express</span><span class="sd">PostgreSQL · Prisma</span><span class="sn">JWT available</span></div><div class="strip" id="c-s10" style="top:872px"><svg class="sbar" viewBox="0 0 320 46" preserveAspectRatio="none"><rect x="0" y="0" width="100" height="46" fill="url(#c-h-frontend)" /><rect x="100" y="0" width="40" height="46" fill="url(#c-h-packages)" /><rect x="140" y="0" width="100" height="46" fill="url(#c-h-backend)" /><rect x="240" y="0" width="30" height="46" fill="url(#c-h-orm)" /><rect x="270" y="0" width="50" height="46" fill="url(#c-h-database)" /><rect x="1.5" y="1.5" width="317" height="43" fill="none" stroke="#23262b" stroke-width="3" /></svg><span class="sf">React</span><span class="sb">NestJS</span><span class="sd">MongoDB · Mongoose</span><span class="sn">JWT available</span></div><div class="strip" id="c-s11" style="top:942px"><svg class="sbar" viewBox="0 0 320 46" preserveAspectRatio="none"><rect x="0" y="0" width="100" height="46" fill="url(#c-h-frontend)" /><rect x="100" y="0" width="40" height="46" fill="url(#c-h-packages)" /><rect x="140" y="0" width="100" height="46" fill="url(#c-h-backend)" /><rect x="240" y="0" width="30" height="46" fill="url(#c-h-orm)" /><rect x="270" y="0" width="50" height="46" fill="url(#c-h-database)" /><rect x="1.5" y="1.5" width="317" height="43" fill="none" stroke="#23262b" stroke-width="3" /></svg><span class="sf">Vue</span><span class="sb">Express</span><span class="sd">PostgreSQL · Prisma</span><span class="sn">JWT available</span></div>
+    </div>
+    <svg id="c-pull" class="abs" viewBox="0 0 320 46" preserveAspectRatio="none"><rect x="0" y="0" width="100" height="46" fill="url(#c-h-frontend)" /><rect x="100" y="0" width="40" height="46" fill="url(#c-h-packages)" /><rect x="140" y="0" width="100" height="46" fill="url(#c-h-backend)" /><rect x="240" y="0" width="30" height="46" fill="url(#c-h-orm)" /><rect x="270" y="0" width="50" height="46" fill="url(#c-h-database)" /><rect x="1.5" y="1.5" width="317" height="43" fill="none" stroke="#23262b" stroke-width="3" /></svg>
+    <div id="c-core" class="abs">
+      <div class="cband" id="c-b-frontend" style="top:200.0px;height:213.3px"><svg width="100%" height="100%"><rect width="100%" height="100%" fill="url(#c-h-frontend-core)" /></svg></div><div class="clab" id="c-l-frontend" style="top:212.0px"><span class="path">apps/frontend</span><span class="meta">Next.js 16 · <span class="port">:3000</span></span></div><div class="cband" id="c-b-packages" style="top:413.3px;height:85.3px"><svg width="100%" height="100%"><rect width="100%" height="100%" fill="url(#c-h-packages-core)" /></svg></div><div class="clab" id="c-l-packages" style="top:425.3px"><span class="path">packages/*</span><span class="meta">eslint-config · typescript-config</span></div><div class="cband" id="c-b-backend" style="top:498.7px;height:213.3px"><svg width="100%" height="100%"><rect width="100%" height="100%" fill="url(#c-h-backend-core)" /></svg></div><div class="clab" id="c-l-backend" style="top:510.7px"><span class="path">apps/backend</span><span class="meta">NestJS 11 · <span class="port">:3001</span></span></div><div class="cband" id="c-b-orm" style="top:712.0px;height:85.3px"><svg width="100%" height="100%"><rect width="100%" height="100%" fill="url(#c-h-orm-core)" /></svg></div><div class="clab" id="c-l-orm" style="top:724.0px"><span class="path">apps/backend/prisma</span><span class="meta">Prisma 7</span></div><div class="cband" id="c-b-database" style="top:797.3px;height:170.7px"><svg width="100%" height="100%"><rect width="100%" height="100%" fill="url(#c-h-database-core)" /></svg></div><div class="clab" id="c-l-database" style="top:809.3px"><span class="path">database</span><span class="meta">PostgreSQL 16 · <span class="port">:5432</span></span></div>
+      <div id="c-log" class="abs"><span class="ln ok">✓ my-app is ready  <span class="dim">1.3s</span></span><span class="ln "> </span><span class="ln h">Next steps</span><span class="ln ">  cd my-app</span><span class="ln ">  npm install</span><span class="ln ">  docker compose up -d</span><span class="ln ">  npm run dev</span></div>
+    </div>
+
+    <svg class="field" id="c-field-frontend" width="1920" height="1080"><rect width="1920" height="1080" fill="url(#c-h-frontend-big)" /></svg><svg class="field" id="c-field-backend" width="1920" height="1080"><rect width="1920" height="1080" fill="url(#c-h-backend-big)" /></svg><svg class="field" id="c-field-orm" width="1920" height="1080"><rect width="1920" height="1080" fill="url(#c-h-orm-big)" /></svg><svg class="field" id="c-field-database" width="1920" height="1080"><rect width="1920" height="1080" fill="url(#c-h-database-big)" /></svg>
+    <div id="c-stamp" class="abs" data-layout-allow-overlap data-layout-allow-occlusion><span class="e1"><span class="x">✗</span> No template for Vue + Hono</span><span class="e2">  Vue works with: express</span><span class="e2">  Try: --backend express</span></div>
+    <div id="c-t12" class="abs disp">12 templates</div>
+    <div id="c-allreal" class="abs"><svg width="1920" height="1080"><rect width="1920" height="1080" fill="url(#c-h-orm-big)" /></svg><div class="t disp">All real</div></div>
+    <div id="c-claim1" class="abs"><div class="t disp">Stop configuring</div></div>
+    <div id="c-claim2" class="abs"><svg class="bg" width="1920" height="1080"><rect width="1920" height="1080" fill="url(#c-h-database-big)" /></svg><div class="t disp">Start building</div></div>
+    <div id="c-end" class="abs" data-hold>
+      <div id="c-lock" class="abs">
+        <svg id="c-mark" viewBox="140 120 232 240" aria-label="create-fs-app mark">
+          <polygon id="c-f-tan" points="256,120 140,360 256,280" fill="#c2a173" />
+          <polygon id="c-f-orange" points="256,120 372,360 256,280" fill="#ff7a52" />
+          <polygon id="c-f-teal" points="140,360 372,360 256,280" fill="#2ec4b6" />
+          <g id="c-f-line" fill="none" stroke="#0c0c0d" stroke-width="5" stroke-linejoin="round">
+            <polygon points="256,120 140,360 372,360" /><line x1="256" y1="120" x2="256" y2="280" /><line x1="140" y1="360" x2="256" y2="280" /><line x1="372" y1="360" x2="256" y2="280" />
+          </g>
+        </svg>
+        <div id="c-word" class="disp">create-fs-app</div>
+      </div>
+      <div id="c-endbar" class="abs" style="font-family:'JetBrains Mono',monospace"><span>npx create-fs-app@latest </span><span class="name">my-app</span></div>
+      <div id="c-url" class="abs" style="font-family:'JetBrains Mono',monospace">create-fs-app.vercel.app</div>
+    </div>
+
+    <svg id="c-big" class="abs" viewBox="140 120 232 240" aria-label="create-fs-app mark">
+      <polygon id="c-g-tan" points="256,120 140,360 256,280" fill="#c2a173" />
+      <polygon id="c-g-orange" points="256,120 372,360 256,280" fill="#ff7a52" />
+      <polygon id="c-g-teal" points="140,360 372,360 256,280" fill="#2ec4b6" />
+      <g id="c-g-line" fill="none" stroke="#0c0c0d" stroke-width="3" stroke-linejoin="round"><polygon points="256,120 140,360 372,360" /><line x1="256" y1="120" x2="256" y2="280" /><line x1="140" y1="360" x2="256" y2="280" /><line x1="372" y1="360" x2="256" y2="280" /></g>
+    </svg>
+    <div id="c-beat-hook" class="clip" data-beat="hook" data-start="0" data-duration="2.0" data-track-index="9" data-layout-ignore></div>
+    <div id="c-beat-combos" class="clip" data-beat="combos" data-start="2.0" data-duration="4.0" data-track-index="9" data-layout-ignore></div>
+    <div id="c-beat-reveal" class="clip" data-beat="reveal" data-start="6.0" data-duration="2.5" data-track-index="9" data-layout-ignore></div>
+    <div id="c-beat-tray" class="clip" data-beat="tray" data-start="8.5" data-duration="12.5" data-track-index="9" data-layout-ignore></div>
+    <div id="c-beat-pullout" class="clip" data-beat="pullout" data-start="21.0" data-duration="8.0" data-track-index="9" data-layout-ignore></div>
+    <div id="c-beat-claim" class="clip" data-beat="claim" data-start="29.0" data-duration="3.0" data-track-index="9" data-layout-ignore></div>
+    <div id="c-beat-end" class="clip" data-beat="end" data-start="32.0" data-duration="4.0" data-track-index="9" data-layout-ignore></div>
+    <div id="c-grain" class="abs" data-layout-ignore></div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const q = (s) => document.querySelector(s);
+      const qa = (s) => Array.from(document.querySelectorAll(s));
+      const INK = "#23262b", ON_INK = "#ece6d6";
+      const HIDE_R = "inset(0% 100% 0% 0%)", SHOW = "inset(0% 0% 0% 0%)", HIDE_B = "inset(0% 0% 100% 0%)";
+      const B = (k) => Math.round(k * 0.5 * 1000) / 1000; // 120 bpm: beat k at k x 0.5 s
+      const chipCol = {};
+      qa(".chip").forEach((c) => (chipCol[c.id] = c.style.background));
+
+      // ---- initial states
+      gsap.set(".chip", { scale: 0 });
+      gsap.set(["#c-stamp", "#c-t12", "#c-allreal", "#c-tray", "#c-pull", "#c-core", "#c-claim1", "#c-claim2", ".field"], { opacity: 0 });
+      gsap.set(".strip", { clipPath: HIDE_R });
+      gsap.set("#c-count", { opacity: 0 });
+      tl.set("#c-count", { opacity: 1 }, 9.0);
+      gsap.set(".clab .meta, .clab .path, #c-log .ln", { clipPath: HIDE_R });
+
+      // ---- 1. hook: on the first downbeat the mark's facets snap apart into the three stack rows
+      const fly = [["#c-g-tan", "#c-row-tan", -160, -60], ["#c-g-orange", "#c-row-orange", 120, -40], ["#c-g-teal", "#c-row-teal", 0, 120]];
+      fly.forEach(([f, row, dx, dy]) => tl.to(f, { x: dx, y: dy, scale: 0.4, transformOrigin: "50% 50%", duration: 0.14, ease: "power3.in" }, B(1)));
+      tl.set(["#c-g-tan", "#c-g-orange", "#c-g-teal", "#c-g-line"], { opacity: 0 }, B(1) + 0.14);
+      ["#c-row-tan", "#c-row-orange", "#c-row-teal"].forEach((r, i) => qa(r + " .chip").forEach((c, j) =>
+        tl.to(c, { scale: 1, duration: 0.22, ease: "back.out(1.4)" }, B(1) + 0.1 + i * 0.04 + j * 0.04)));
+
+      // ---- 2. tension: real combinations light on the beat, then Vue + Hono hits the CLI's error
+      const combos = [["nextjs", "nestjs", "postgresql"], ["react", "express", "mongodb"], ["nextjs", "hono", "postgresql"], ["vue", "express", "postgresql"], ["nextjs", "express", "sqlite"], ["vue", "hono"]];
+      let lit = [];
+      combos.forEach((combo, k) => {
+        const t = B(4 + k);
+        lit.forEach((id) => tl.set("#c-k-" + id, { backgroundColor: chipCol["c-k-" + id], color: INK }, t));
+        combo.forEach((id) => {
+          tl.set("#c-k-" + id, { backgroundColor: INK, color: ON_INK }, t);
+          tl.fromTo("#c-k-" + id, { scale: 1.08 }, { scale: 1, duration: 0.12, ease: "power3.out", immediateRender: false }, t);
+        });
+        lit = combo;
+      });
+      tl.set("#c-stamp", { opacity: 1 }, B(9));
+      tl.fromTo("#c-stamp", { scale: 1.3, rotation: -3 }, { scale: 1, rotation: -3, duration: 0.1, ease: "power4.out" }, B(9));
+
+      // ---- 3. reveal: hard cuts on the beat
+      tl.set(["#c-stamp", "#c-rows", "#c-head"], { opacity: 0 }, B(12));
+      tl.set("#c-t12", { opacity: 1 }, B(12));
+      tl.set("#c-t12", { opacity: 0 }, 7.25);
+      tl.set("#c-allreal", { opacity: 1 }, 7.25);
+      tl.set("#c-allreal", { opacity: 0 }, B(17));
+
+      // ---- 4. proof: the 12 rows of `list` land one per two beats; a hatch field cuts in on the half beat before each
+      tl.set("#c-tray", { opacity: 1 }, B(17));
+      const fields = ["#c-field-frontend", "#c-field-backend", "#c-field-orm", "#c-field-database"];
+      for (let i = 0; i < 12; i++) {
+        const t = B(17 + 2 * i) + 0.5;
+        tl.set(fields[i % 4], { opacity: 1 }, t - 0.167);
+        tl.set(fields[i % 4], { opacity: 0 }, t);
+        tl.fromTo("#c-s" + i, { clipPath: HIDE_R, x: 60 }, { clipPath: SHOW, x: 0, duration: 0.3, ease: "expo.out", immediateRender: false }, t);
+        tl.set("#c-n", { textContent: String(i + 1) }, t);
+      }
+
+      // ---- 5. payoff: the Next.js + NestJS + PostgreSQL + Prisma strip is pulled out and becomes the full-height core
+      tl.set("#c-pull", { opacity: 1 }, 21.0);
+      tl.set("#c-s0 .sbar", { opacity: 0 }, 21.0);
+      qa(".strip").forEach((s, i) => tl.to(s, { clipPath: HIDE_B, y: -24, duration: 0.24, ease: "power3.in" }, 21.02 + i * 0.012));
+      tl.to(["#c-count", "#c-traybox"], { clipPath: HIDE_B, duration: 0.24, ease: "power3.in" }, 21.05);
+      // the bar turns upright and grows into the core box (x 260-441, y 200-968)
+      tl.to("#c-pull", { x: 350.5 - 310, y: 584 - 200, rotation: 90, scaleX: 768 / 320, scaleY: 181 / 46, duration: 0.5, ease: "power3.inOut" }, 21.05);
+      tl.set("#c-pull", { opacity: 0 }, 21.55);
+      tl.set("#c-core", { opacity: 1 }, 21.55);
+      ["frontend", "packages", "backend", "orm", "database"].forEach((k, i) => {
+        tl.to("#c-l-" + k + " .path", { clipPath: SHOW, duration: 0.16, ease: "power2.out" }, 21.7 + i * 0.16);
+        tl.to("#c-l-" + k + " .meta", { clipPath: SHOW, duration: 0.2, ease: "power2.out" }, 21.78 + i * 0.16);
+      });
+      qa("#c-log .ln").forEach((l, i) => tl.to(l, { clipPath: SHOW, duration: 0.16, ease: "power2.out" }, 22.7 + i * 0.12 + (i > 1 ? 3.4 : 0)));
+      qa(".clab .port").forEach((p, i) => {
+        const t = B(48 + i);
+        tl.set(p, { backgroundColor: INK, color: ON_INK }, t);
+        tl.fromTo(p, { scale: 1.25 }, { scale: 1, duration: 0.12, ease: "power4.out", immediateRender: false }, t);
+      });
+
+      // ---- 6. claim, hard cuts on the beat
+      tl.set("#c-claim1", { opacity: 1 }, B(58));
+      tl.set("#c-claim1", { opacity: 0 }, B(61));
+      tl.set("#c-claim2", { opacity: 1 }, B(61));
+
+      // ---- 7. end card: the rows return and fold back into the mark (match cut to frame 0), then it settles into the lockup
+      tl.set(["#c-claim2", "#c-core"], { opacity: 0 }, B(64));
+      tl.set("#c-rows", { opacity: 1 }, B(64));
+      qa(".chip").forEach((c) => tl.set(c, { backgroundColor: chipCol[c.id], color: INK }, B(64)));
+      ["#c-row-tan", "#c-row-orange", "#c-row-teal"].forEach((r, i) => qa(r + " .chip").forEach((c, j) =>
+        tl.to(c, { scale: 0, duration: 0.16, ease: "power3.in" }, B(64) + 0.12 + i * 0.03 + j * 0.03)));
+      fly.forEach(([f]) => tl.to(f, { x: 0, y: 0, scale: 1, opacity: 1, duration: 0.2, ease: "expo.out" }, B(65)));
+      tl.set("#c-g-line", { opacity: 1 }, B(65) + 0.2);
+      // settle into the lockup: measure the end card's mark slot
+      // (an SVG has no offsetLeft: measure from the wordmark beside it; mark 146 x 150, gap 34, bottoms aligned)
+      const word = q("#c-word"), lock = q("#c-lock");
+      const sx = lock.offsetLeft + word.offsetLeft - 34 - 146, sy = lock.offsetTop + word.offsetTop + word.offsetHeight - 150;
+      gsap.set("#c-mark", { opacity: 0 });
+      tl.to("#c-big", { x: sx - 647, y: sy - 216, scale: 150 / 648, transformOrigin: "0% 0%", duration: 0.5, ease: "power3.inOut" }, B(65) + 0.25);
+      gsap.set("#c-end", { opacity: 0 });
+      tl.set("#c-end", { opacity: 1 }, B(66));
+      tl.fromTo("#c-word", { clipPath: HIDE_R }, { clipPath: SHOW, duration: 0.25, ease: "power2.out" }, B(66));
+      tl.fromTo("#c-endbar", { xPercent: -50, clipPath: HIDE_R }, { xPercent: -50, clipPath: SHOW, duration: 0.22, ease: "power2.out" }, B(66) + 0.1);
+      tl.fromTo("#c-url", { clipPath: HIDE_R }, { clipPath: SHOW, duration: 0.2, ease: "power2.out" }, B(66) + 0.2);
+      tl.set({}, {}, 36);
+      window.__timelines["c-twelve"] = tl;
+    })();
+  </script>
+</template>

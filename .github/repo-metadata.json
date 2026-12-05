@@ -1,0 +1,37 @@
+{
+  "_comment": "What the public should see for this project. scripts/verify-release.mjs compares the live GitHub repo, npm, the README and the website against this file. Change a value here first, then apply it (gh repo edit) and re-run the check.",
+  "repo": "Om-jannu/create-fs-app",
+  "branch": "master",
+  "site": "https://create-fs-app.vercel.app",
+  "description": "Create a full-stack TypeScript monorepo from one command: a frontend, a backend and a database, already connected.",
+  "homepage": "https://create-fs-app.vercel.app",
+  "topics": [
+    "cli",
+    "scaffolding",
+    "starter",
+    "turborepo",
+    "monorepo",
+    "typescript",
+    "full-stack",
+    "nextjs",
+    "react",
+    "vue",
+    "nestjs",
+    "express",
+    "fastify",
+    "hono",
+    "prisma",
+    "drizzle",
+    "mongoose",
+    "docker",
+    "npm-package"
+  ],
+  "requiredAssets": [
+    "assets/banner.png",
+    "assets/command-run.png",
+    "assets/create-fs-app.mp4"
+  ],
+  "assetSourcePrefixes": [
+    "assets/brand/"
+  ]
+}
