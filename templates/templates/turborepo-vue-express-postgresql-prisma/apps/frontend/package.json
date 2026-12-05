@@ -28,7 +28,7 @@
     "typescript": "~5.9.2",
     "typescript-eslint": "^8.18.2",
     "vite": "^8.4.0",
-    "vitest": "^4.1.12",
+    "vitest": "~3.2.4",
     "vue-eslint-parser": "^10.0.0",
     "vue-tsc": "^3.0.0"
   }

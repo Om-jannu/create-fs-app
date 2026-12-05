@@ -135,6 +135,11 @@ describe('customizeTemplate (official)', () => {
     expect(read(dir, 'pnpm-workspace.yaml')).toContain('"apps/*"');
   });
 
+  it('pnpm: NestJS projects approve the install script of @swc/core, which pnpm 10+ would block', async () => {
+    const dir = await scaffold(NEST, { packageManager: 'pnpm' });
+    expect(json(dir, 'package.json').pnpm.onlyBuiltDependencies).toContain('@swc/core');
+    expect(read(dir, 'pnpm-workspace.yaml')).toContain('@swc/core');
+  });
   it('CI for pnpm sets up pnpm before Node 22', async () => {
     const dir = await scaffold(EXPRESS, { packageManager: 'pnpm', ci: true });
     const ci = read(dir, '.github/workflows/ci.yml');

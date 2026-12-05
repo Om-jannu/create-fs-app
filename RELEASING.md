@@ -11,8 +11,12 @@ A release is done when every place the public looks shows it correctly, not when
    - `packages/cli/package.json`: version, description, keywords, `engines`.
    - `.github/repo-metadata.json`: the GitHub description and topics that should be shown.
    - Any asset that changed (banner, still, video, brand mark). Every file in `assets/` must be used somewhere, or deleted.
-3. Bump `packages/cli/package.json` to the release version.
-4. Lint the local files that are about to go public: `node scripts/verify-release.mjs --pre`. A pass here only means the files are right. It does not mean the public sees them yet (they are not merged or published), so never report it as "the README shows the new image".
+3. Run the template e2e on every Node version CI uses, each with the npm that Node ships, before you push. A machine with a newer npm hides problems: Node 22 ships npm 10.9, and `npm install` crashed there on vitest 4.1 while it passed on npm 12.
+   ```sh
+   for v in 20 22 24; do nvm exec $v env TMPDIR=/tmp node packages/cli/scripts/e2e-templates.mjs --all --auth; done
+   ```
+4. Bump `packages/cli/package.json` to the release version.
+5. Lint the local files that are about to go public: `node scripts/verify-release.mjs --pre`. A pass here only means the files are right. It does not mean the public sees them yet (they are not merged or published), so never report it as "the README shows the new image".
 
 ## 2. Tag
 
