@@ -83,6 +83,8 @@ function addStackOptions(cmd: Command): Command {
     .addOption(opt('--no-prettier', 'Remove Prettier and the format script', 'Output'))
     .addOption(opt('--docker', 'Keep Docker files (default)', 'Output'))
     .addOption(opt('--no-docker', 'Remove Docker files', 'Output'))
+    .addOption(opt('--welcome', 'Welcome start page with live checks (default)', 'Output'))
+    .addOption(opt('--no-welcome', "Keep the template's plain start page", 'Output'))
     .addOption(opt('--ci', 'Add a GitHub Actions CI workflow', 'Output'))
     .addOption(opt('--no-ci', 'Skip GitHub Actions CI (default)', 'Output'));
 }
@@ -356,7 +358,7 @@ export function buildProgram(options: BuildProgramOptions = {}): Command {
         stack: stack as Stack,
         packageManager: parsePackageManager(cmdOptions.packageManager),
         eslint: cmdOptions.eslint, prettier: cmdOptions.prettier, docker: cmdOptions.docker,
-        ci: cmdOptions.ci, auth,
+        ci: cmdOptions.ci, welcome: cmdOptions.welcome, auth,
       });
       await savePreset(presetName, config, cmdOptions.description);
       console.log(theme.dim(`  ${describeStack(stack as Stack)} ${theme.glyphs.dot} ${config.packageManager}`));

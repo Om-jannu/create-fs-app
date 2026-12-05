@@ -54,6 +54,27 @@ export const LayersSchema = z.object({
   database: LayerSchema,
 });
 
+/** What the welcome page (core/welcome.ts) shows beyond the layers; checked against the files by validate-registry. */
+export const WelcomeSchema = z.object({
+  health:     z.string().min(1),
+  /** Route the page calls to see whether the backend reaches the database. */
+  probe:      z.string().min(1),
+  /** API docs path (NestJS Swagger), null when the backend has none. */
+  docs:       z.string().min(1).nullable(),
+  routesFile: z.string().min(1),
+  routes:     z.array(z.tuple([z.string().min(1), z.string().min(1)])),
+  schema:     z.string().min(1),
+  /** Backend script that creates the tables on first run, null when the backend does it itself. */
+  setup:      z.string().min(1).nullable(),
+  database: z.object({
+    service:     z.string().min(1).optional(),
+    env:         z.string().min(1),
+    file:        z.string().min(1).optional(),
+    /** The backend waits for the database before it listens (NestJS + Mongoose). */
+    blocksStart: z.boolean().optional(),
+  }),
+});
+
 export const RegistryEntrySchema = z.object({
   id:          z.string().optional(),
   description: z.string().min(1),
@@ -65,6 +86,8 @@ export const RegistryEntrySchema = z.object({
   node:        z.string().min(1).optional(),
   /** Layer data for the layer log (required for official entries by validate-registry). */
   layers:      LayersSchema.optional(),
+  /** Welcome page data (required for official entries by validate-registry). */
+  welcome:     WelcomeSchema.optional(),
 });
 
 export const ContributedEntrySchema = RegistryEntrySchema.extend({
@@ -85,6 +108,7 @@ export type TemplateSupports = z.infer<typeof SupportsSchema>;
 export type ContributorMetadata = z.infer<typeof ContributorSchema>;
 export type TemplateLayer = z.infer<typeof LayerSchema>;
 export type TemplateLayers = z.infer<typeof LayersSchema>;
+export type TemplateWelcome = z.infer<typeof WelcomeSchema>;
 
 /** Registry bundled with the CLI (synced from templates/registry.json at build time). */
 // Read as a file: a JSON module import prints an ExperimentalWarning on Node < 20.19.
@@ -117,6 +141,8 @@ export interface TemplateMetadata {
   node?: string;
   /** Layer data from the registry; absent for custom and some contributed templates. */
   layers?: TemplateLayers;
+  /** Welcome page data from the registry; without it the project keeps the template's start page. */
+  welcome?: TemplateWelcome;
 }
 
 /** A template from the registry: always has a key and a stack. */
@@ -164,6 +190,7 @@ export function toTemplates(
       stack:       entry.stack,
       node:        entry.node,
       layers:      entry.layers,
+      welcome:     entry.welcome,
     };
     if (options.localDir) {
       return { ...base, localPath: path.join(options.localDir, relative) };

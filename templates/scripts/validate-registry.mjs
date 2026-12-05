@@ -42,6 +42,11 @@
  *   ✓ docker-compose.yml (when present): first image tag major equals layers.database.version,
  *     host side of the first ports mapping equals layers.database.port
  *   ✓ supports.docker false → no docker-compose.yml
+ *   ✓ welcome (the facts the generated start page shows) is present and matches the files:
+ *     routesFile, schema and database.file paths exist; every route's method is handled in
+ *     routesFile (and ":id" routes have an :id handler); setup is a script in
+ *     apps/backend/package.json; database.service is a docker-compose.yml service;
+ *     database.env is set in apps/backend/.env.example; docs is "/api" only for NestJS (Swagger)
  *
  * Checks — contributed section only:
  *   ✓ contributor.github, contributor.url, contributor.repoUrl all present and non-empty
@@ -365,6 +370,64 @@ async function main() {
         fail(`${ctx}: layers.database.port ${layers.database.port} does not match the host port in ${composeRel} (${Number.isNaN(hostPort) ? 'not found' : hostPort})`);
       }
     }
+    await checkWelcome(ctx, entry, dir, compose, readJson);
+  }
+
+  // ── Helper: the welcome block against the template's files ───────────────
+  async function checkWelcome(ctx, entry, dir, compose, readJson) {
+    const w = entry.welcome;
+    if (!isPlainObject(w)) { fail(`${ctx}: missing required field "welcome" (official entries)`); return; }
+    const wctx = `${ctx}: welcome`;
+    const str = (v) => typeof v === 'string' && v.trim() !== '';
+    for (const field of ['health', 'probe', 'routesFile', 'schema']) {
+      if (!str(w[field])) fail(`${wctx}.${field} must be a non-empty string`);
+    }
+    for (const field of ['health', 'probe']) {
+      if (str(w[field]) && !w[field].startsWith('/')) fail(`${wctx}.${field} "${w[field]}" must start with "/"`);
+    }
+    const nest = entry.stack?.backend === 'nest.js';
+    if (w.docs !== (nest ? '/api' : null)) fail(`${wctx}.docs must be ${nest ? '"/api" (Swagger)' : 'null (no API docs page)'}`);
+    for (const field of ['routesFile', 'schema']) {
+      if (str(w[field]) && !(await exists(path.join(dir, w[field])))) fail(`${wctx}.${field} "${w[field]}" does not exist in the template`);
+    }
+    const routesCode = str(w.routesFile) ? await readText(path.join(dir, w.routesFile)) : undefined;
+    if (!Array.isArray(w.routes) || w.routes.length === 0) {
+      fail(`${wctx}.routes must be a non-empty array of [method, path] pairs`);
+    } else {
+      w.routes.forEach((route, i) => {
+        const [method, routePath] = Array.isArray(route) ? route : [];
+        if (!['GET', 'POST', 'PUT', 'PATCH', 'DELETE'].includes(method) || !str(routePath) || !routePath.startsWith('/')) {
+          fail(`${wctx}.routes[${i}] must be [GET|POST|PUT|PATCH|DELETE, "/path"]`);
+          return;
+        }
+        if (routesCode === undefined) return;
+        const lower = method.toLowerCase();
+        const decorator = method[0] + lower.slice(1);
+        const handled = new RegExp(String.raw`(\.${lower}\s*[<(]|@${decorator}\()`).test(routesCode);
+        if (!handled) fail(`${wctx}.routes[${i}] ${method} ${routePath}: no ${method} handler in ${w.routesFile}`);
+        else if (routePath.includes(':id') && !routesCode.includes(':id')) fail(`${wctx}.routes[${i}] ${method} ${routePath}: no :id route in ${w.routesFile}`);
+      });
+    }
+    const backendPkg = await readJson('apps/backend/package.json');
+    if (w.setup !== null && (!str(w.setup) || backendPkg?.scripts?.[w.setup] === undefined)) {
+      fail(`${wctx}.setup must be null or a script in apps/backend/package.json (got ${JSON.stringify(w.setup)})`);
+    }
+    const db = w.database;
+    if (!isPlainObject(db)) { fail(`${wctx}.database must be a plain object`); return; }
+    if (!str(db.env)) fail(`${wctx}.database.env must be a non-empty string`);
+    else {
+      const envExample = await readText(path.join(dir, 'apps/backend/.env.example'));
+      if (!new RegExp(String.raw`^\s*${db.env}\s*=`, 'm').test(envExample ?? '')) fail(`${wctx}.database.env ${db.env} is not set in apps/backend/.env.example`);
+    }
+    if (entry.stack?.database === 'sqlite') {
+      if (!str(db.file)) fail(`${wctx}.database.file must name the SQLite file (e.g. apps/backend/dev.db)`);
+      if ('service' in db) fail(`${wctx}.database.service must be absent for SQLite`);
+    } else if (!str(db.service)) {
+      fail(`${wctx}.database.service must name the docker-compose.yml service`);
+    } else if (compose !== undefined && !new RegExp(String.raw`^  ${db.service}:\s*$`, 'm').test(compose)) {
+      fail(`${wctx}.database.service "${db.service}" is not a service in docker-compose.yml`);
+    }
+    if ('blocksStart' in db && typeof db.blocksStart !== 'boolean') fail(`${wctx}.database.blocksStart must be a boolean`);
   }
 
   // ── Official section ──────────────────────────────────────────────────────

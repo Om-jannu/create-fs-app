@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cfa-welcome harness</title>
+<style>
+  html, body { margin: 0; }
+  body { background: #ece6d6; }
+  @media (prefers-color-scheme: dark) { body { background: #1c1f23; } }
+  .harness { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding: 8px 16px; background: #23262b; color: #ece6d6; font: 500 12px/1.4 ui-monospace, Menlo, Consolas, monospace; }
+  .harness[hidden] { display: none; }
+  .harness a { color: #ece6d6; text-underline-offset: 3px; }
+  .harness a[aria-current] { color: #ff7a52; text-decoration-thickness: 1.5px; }
+  .harness ul { display: flex; flex-wrap: wrap; gap: 4px 12px; list-style: none; margin: 0; padding: 0; }
+  .harness :focus-visible { outline: 2px solid #ece6d6; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<nav class="harness" aria-label="Harness states" hidden>
+  <span>state</span><ul id="states"></ul><span>theme</span><ul id="themes"></ul>
+</nav>
+<cfa-welcome api="http://localhost:3001"></cfa-welcome>
+<script type="module">
+  const API = 'http://localhost:3001';
+  const ok = (body, delay = 14) => ({ status: 200, body: JSON.stringify(body), delay });
+  const html = { status: 200, body: '<!doctype html><title>Swagger UI</title>', type: 'text/html', delay: 22 };
+  const health = ok({ status: 'ok', timestamp: '2026-11-30T09:00:00.000Z' }, 14);
+  const users = ok([], 31);
+  const dbFail = { status: 500, body: JSON.stringify({ message: 'Internal server error' }), delay: 38 };
+  const up = { '/health': health, '/users': users, '/api': html };
+
+  // Each state: a stack description (what the CLI writes) and a mock backend.
+  const STATES = {
+    'loading':       { stack: 'nextjs-nestjs-postgresql-prisma', backend: () => 'hang', timeout: 600000 },
+    'connected':     { stack: 'nextjs-nestjs-postgresql-prisma', backend: p => up[p] ?? { status: 404, body: '{}' } },
+    'backend-down':  { stack: 'nextjs-nestjs-postgresql-prisma', backend: () => 'refuse' },
+    'database-down': { stack: 'nextjs-nestjs-postgresql-prisma', backend: p => p === '/users' ? dbFail : up[p] },
+    'docs-missing':  { stack: 'react-express-postgresql-prisma', backend: p => up[p] ?? { status: 404, body: '{"message":"Not found"}' } },
+    'sqlite':        { stack: 'nextjs-express-sqlite-drizzle', backend: p => p === '/users' ? dbFail : up[p] },
+    'jwt':           { stack: 'nextjs-nestjs-postgresql-prisma-jwt', backend: p => up[p] },
+    'jwt-down':      { stack: 'nextjs-nestjs-postgresql-prisma-jwt', backend: () => 'refuse' },
+    'timeout':       { stack: 'nextjs-nestjs-postgresql-prisma', backend: () => 'hang' },
+    'mongo-down':    { stack: 'nextjs-nestjs-mongodb-mongoose', backend: () => 'refuse' },
+    'cors':          { stack: 'react-express-postgresql-prisma', backend: (p, mode) => mode === 'no-cors' ? { status: 200, body: '' } : 'refuse' },
+  };
+
+  const q = new URLSearchParams(location.search);
+  const name = STATES[q.get('state')] ? q.get('state') : 'connected';
+  const theme = ['light', 'dark'].includes(q.get('theme')) ? q.get('theme') : null;
+  const state = STATES[name];
+
+  // Mock backend: answers requests to API, honours AbortSignal like a real fetch.
+  const realFetch = window.fetch.bind(window);
+  window.fetch = (input, init = {}) => {
+    const url = String(input instanceof Request ? input.url : input);
+    if (!url.startsWith(API)) return realFetch(input, init);
+    window.__calls = (window.__calls || 0) + 1;
+    const r = state.backend(new URL(url).pathname, init.mode || 'cors');
+    return new Promise((resolve, reject) => {
+      const signal = init.signal;
+      const abort = () => reject(new DOMException('The operation was aborted.', 'AbortError'));
+      if (signal?.aborted) return abort();
+      signal?.addEventListener('abort', abort, { once: true });
+      if (r === 'hang') return;
+      setTimeout(() => {
+        if (r === 'refuse' || !r) reject(new TypeError('Failed to fetch'));
+        else resolve(new Response(r.body, { status: r.status, headers: { 'content-type': r.type || 'application/json' } }));
+      }, r.delay ?? 10);
+    });
+  };
+
+  // Harness controls (hidden with ?chrome=0 for captures)
+  // Built with DOM APIs, never innerHTML: the query string is user input
+  const link = (params, label, current) => {
+    const u = new URLSearchParams(location.search);
+    for (const [k, v] of Object.entries(params)) v == null ? u.delete(k) : u.set(k, v);
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    a.href = `?${u}`;
+    a.textContent = label;
+    if (current) a.setAttribute('aria-current', 'page');
+    li.append(a);
+    return li;
+  };
+  document.getElementById('states').replaceChildren(...Object.keys(STATES).map(s => link({ state: s }, s, s === name)));
+  document.getElementById('themes').replaceChildren(...[['system', null], ['light', 'light'], ['dark', 'dark']].map(([l, v]) => link({ theme: v }, l, theme === v)));
+  if (q.get('chrome') !== '0') document.querySelector('.harness').hidden = false;
+
+  const el = document.querySelector('cfa-welcome');
+  if (theme) { el.setAttribute('theme', theme); document.body.style.background = theme === 'dark' ? '#1c1f23' : '#ece6d6'; }
+  if (state.timeout) el.setAttribute('timeout', String(state.timeout));
+  el.setAttribute('stack', JSON.stringify(await (await realFetch(`./mock/${state.stack}.json`)).json()));
+  await import('../dist/cfa-welcome.js');
+</script>
+</body>
+</html>

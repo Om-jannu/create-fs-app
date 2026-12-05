@@ -11,6 +11,7 @@ import { run } from '../utils/exec.js';
 import { downloadTemplate } from './download.js';
 import { getTemplateFromCache } from './template-cache.js';
 import { describeJwtAuth, generateJwtAuth, jwtFiles, supportsAuth } from './auth/jwt.js';
+import { applyWelcome, supportsWelcome, welcomeEntry, welcomeFiles } from './welcome.js';
 
 /**
  * official    — from the official registry section
@@ -21,6 +22,8 @@ export type TemplateKind = 'official' | 'contributed' | 'custom';
 
 export interface CustomizeOptions {
   kind: TemplateKind;
+  /** The template being customized; needed for the welcome page (registry data). */
+  template?: TemplateMetadata;
 }
 
 export interface CloneOptions {
@@ -150,7 +153,12 @@ export async function customizeTemplate(
     await generateJwtAuth(targetDir, backend, config.packageManager);
   }
 
-  // 6. pnpm needs "workspace:*" for local packages (templates ship npm-style "*")
+  // 6. Welcome page (official and contributed only; after auth, so it lists the auth routes)
+  if (!custom && config.welcome && options.template) {
+    await applyWelcome(targetDir, config, options.template);
+  }
+
+  // 7. pnpm needs "workspace:*" for local packages (templates ship npm-style "*")
   if (config.packageManager === 'pnpm') {
     await fixWorkspaceProtocol(targetDir);
   }
@@ -159,7 +167,7 @@ export async function customizeTemplate(
 /**
  * The changes customizeTemplate will make, for --dry-run.
  */
-export function describeCustomizations(config: ProjectConfig, kind: TemplateKind): string[] {
+export function describeCustomizations(config: ProjectConfig, kind: TemplateKind, template?: TemplateMetadata): string[] {
   const custom = kind === 'custom';
   const actions: string[] = [];
 
@@ -189,6 +197,10 @@ export function describeCustomizations(config: ProjectConfig, kind: TemplateKind
     actions.push(...describeJwtAuth(backend));
   }
 
+  if (!custom && config.welcome && template && supportsWelcome(template)) {
+    actions.push(`Use the welcome page as the start page (${welcomeEntry(template)}), which checks the frontend, backend and database`);
+  }
+
   return actions;
 }
 
@@ -196,7 +208,7 @@ export function describeCustomizations(config: ProjectConfig, kind: TemplateKind
  * Files customizeTemplate adds and removes (project-relative POSIX paths), for
  * --dry-run. Removed paths are candidates: a template may not have them all.
  */
-export function plannedFileChanges(config: ProjectConfig, kind: TemplateKind): { added: string[]; removed: string[] } {
+export function plannedFileChanges(config: ProjectConfig, kind: TemplateKind, template?: TemplateMetadata): { added: string[]; removed: string[] } {
   const custom = kind === 'custom';
   const added: string[] = [];
   const removed: string[] = [];
@@ -210,6 +222,7 @@ export function plannedFileChanges(config: ProjectConfig, kind: TemplateKind): {
     if (!config.prettier) removed.push(...PRETTIER_FILES);
     const backend = config.stack?.backend;
     if (config.auth === 'jwt' && supportsAuth(backend)) added.push(...jwtFiles(backend));
+    if (config.welcome && template && supportsWelcome(template)) added.push(...welcomeFiles(template));
   }
   return { added, removed };
 }

@@ -9,20 +9,22 @@
   "type": "module",
   "files": [
     "dist/**/*",
+    "welcome/dist/**/*",
     "README.md",
     "LICENSE"
   ],
   "scripts": {
-    "prebuild": "node scripts/sync-registry.mjs",
+    "prebuild": "node scripts/sync-registry.mjs && node scripts/build-welcome.mjs",
     "build": "tsc",
     "dev": "tsc -w",
     "lint": "eslint . --max-warnings 0",
     "lint:fix": "eslint . --fix",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p welcome",
     "test": "vitest run",
     "test:e2e-templates": "node scripts/e2e-templates.mjs",
     "test:e2e-docker": "node scripts/e2e-docker.mjs",
     "sync-registry": "node scripts/sync-registry.mjs",
+    "build:welcome": "node scripts/build-welcome.mjs",
     "postbuild": "node -e \"require('fs').chmodSync('dist/index.js', 0o755)\"",
     "prepublishOnly": "npm run build",
     "size": "npm pack --dry-run 2>&1 | grep -E 'package size|Tarball Contents'",
@@ -77,6 +79,7 @@
     "@types/node": "^24.8.1",
     "@typescript-eslint/eslint-plugin": "^8.46.1",
     "@typescript-eslint/parser": "^8.46.1",
+    "esbuild": "^0.28.2",
     "eslint": "^9.38.0",
     "typescript": "^5.9.3",
     "vitest": "^4.0.0"

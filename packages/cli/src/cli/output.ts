@@ -46,11 +46,12 @@ export function yesNo(value: boolean): string {
 }
 
 /** Extras that are on, e.g. "ESLint, Prettier, Docker, git init". */
-export function describeExtras(config: Pick<ProjectConfig, 'eslint' | 'prettier' | 'docker' | 'ci' | 'git'>): string {
+export function describeExtras(config: Pick<ProjectConfig, 'eslint' | 'prettier' | 'docker' | 'ci' | 'git'> & { welcome?: boolean }): string {
   const on = [
     config.eslint && 'ESLint',
     config.prettier && 'Prettier',
     config.docker && 'Docker',
+    config.welcome && 'welcome page',
     config.ci && 'GitHub Actions CI',
     config.git && 'git init',
   ].filter((v): v is string => Boolean(v));
@@ -147,7 +148,7 @@ function sourceDir(plan: ScaffoldPlan): string | undefined {
 /** The --dry-run screen. Reads the source directory (local or cache) but writes nothing. */
 export function renderDryRun(plan: ScaffoldPlan, theme: Theme, width = 80): string {
   const { config, template } = plan;
-  const { added, removed } = plannedFileChanges(config, plan.kind);
+  const { added, removed } = plannedFileChanges(config, plan.kind, template);
   const out: string[] = [
     `${theme.bold('Dry run')}  ${plan.templateLabel} ${theme.dim(`(${plan.kind})`)}`,
     '',
@@ -183,7 +184,7 @@ export function renderDryRun(plan: ScaffoldPlan, theme: Theme, width = 80): stri
   }
 
   out.push('', theme.bold('Customizations'));
-  for (const action of describeCustomizations(config, plan.kind)) {
+  for (const action of describeCustomizations(config, plan.kind, template)) {
     out.push(...wrapText(action, width - 4).map((l, i) => `${i ? '    ' : '  - '}${l}`));
   }
 

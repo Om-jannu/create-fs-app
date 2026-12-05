@@ -55,6 +55,7 @@ export interface CreateFlags {
   prettier?: boolean;
   docker?: boolean;
   ci?: boolean;
+  welcome?: boolean;
   git?: boolean;
   install?: boolean;
   cache?: boolean;
@@ -70,7 +71,7 @@ export interface CreateFlags {
 
 /** Options that are not part of the stack; undefined = not given (the wizard asks). */
 export type GivenOptions = Partial<Pick<ProjectOptions,
-  'packageManager' | 'eslint' | 'prettier' | 'docker' | 'ci' | 'git' | 'auth' | 'install'>>;
+  'packageManager' | 'eslint' | 'prettier' | 'docker' | 'ci' | 'welcome' | 'git' | 'auth' | 'install'>>;
 
 /** What the wizard starts from. */
 export interface WizardSeed {
@@ -297,6 +298,7 @@ export async function resolveCreate(
     prettier: flags.prettier ?? base.prettier,
     docker:   flags.docker   ?? base.docker,
     ci:       flags.ci       ?? base.ci,
+    welcome:  flags.welcome  ?? base.welcome,
     auth:     explicitAuth ?? base.auth,
     git:      ctx.gitGiven     ? flags.git     : base.git,
     install:  ctx.installGiven ? flags.install : base.install,
@@ -345,7 +347,7 @@ export async function resolveCreate(
     }
     const template = createCustomTemplate(parsed.parsed.repoUrl, parsed.parsed.branch, parsed.parsed.subfolder);
     const config = ProjectConfigSchema.parse({
-      ...given, name: requireName(), stack: undefined, auth: 'none', eslint: true, prettier: true, docker: true,
+      ...given, name: requireName(), stack: undefined, auth: 'none', eslint: true, prettier: true, docker: true, welcome: false,
     });
     return { kind: 'custom', template, config };
   }

@@ -268,6 +268,7 @@ Project options
   --eslint / --no-eslint      Keep (default) or remove ESLint configs and lint scripts
   --prettier / --no-prettier  Keep (default) or remove Prettier and the format script
   --docker / --no-docker      Keep (default) or remove Docker files
+  --welcome / --no-welcome    Welcome start page with live checks (default) or the template's plain page
   --ci / --no-ci              Add a GitHub Actions CI workflow (default: no)
   --auth <strategy>           none | jwt (jwt: nest.js, express)
 

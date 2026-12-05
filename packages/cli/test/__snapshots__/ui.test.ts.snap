@@ -74,6 +74,8 @@ Output
   --no-prettier            Remove Prettier and the format script
   --docker                 Keep Docker files (default)
   --no-docker              Remove Docker files
+  --welcome                Welcome start page with live checks (default)
+  --no-welcome             Keep the template's plain start page
   --ci                     Add a GitHub Actions CI workflow
   --no-ci                  Skip GitHub Actions CI (default)
   --no-git                 Skip git initialization
@@ -227,6 +229,8 @@ Create a full-stack monorepo application
   --no-prettier            Remove Prettier and the format script
   --docker                 Keep Docker files (default)
   --no-docker              Remove Docker files
+  --welcome                Welcome start page with live checks (default)
+  --no-welcome             Keep the template's plain start page
   --ci                     Add a GitHub Actions CI workflow
   --no-ci                  Skip GitHub Actions CI (default)
   --no-git                 Skip git initialization

@@ -33,6 +33,7 @@ import {
 } from '../core/stack.js';
 import type { RegisteredTemplate } from '../core/template-registry.js';
 import { AUTH_SUPPORT, supportsAuth } from '../core/auth/jwt.js';
+import { supportsWelcome } from '../core/welcome.js';
 import { validateProjectName } from '../utils/validation.js';
 import { defaultFor, type WizardSeed } from './resolve-config.js';
 import { describeExtras, rows, yesNo } from './output.js';
@@ -55,12 +56,13 @@ function answer<T>(value: T | symbol): Exclude<T, symbol> {
   return value as Exclude<T, symbol>;
 }
 
-type Extra = 'eslint' | 'prettier' | 'docker' | 'ci' | 'git';
+type Extra = 'eslint' | 'prettier' | 'docker' | 'welcome' | 'ci' | 'git';
 
 const EXTRA_LABELS: Record<Extra, string> = {
   eslint:   'ESLint',
   prettier: 'Prettier',
   docker:   'Docker',
+  welcome:  'Welcome page',
   ci:       'GitHub Actions CI',
   git:      'Initialize git',
 };
@@ -69,6 +71,7 @@ const EXTRA_HINTS: Record<Extra, string> = {
   eslint:   'lint scripts + configs',
   prettier: 'format script',
   docker:   'database compose file + app Dockerfiles',
+  welcome:  'start page that checks frontend, backend and database',
   ci:       '.github/workflows/ci.yml',
   git:      'git init + first commit',
 };
@@ -165,8 +168,9 @@ function templateFor(templates: readonly RegisteredTemplate[], stack: PartialSta
 }
 
 function extrasFor(template: RegisteredTemplate): Extra[] {
-  return (['eslint', 'prettier', 'docker', 'ci', 'git'] as const)
-    .filter(e => e !== 'docker' || template.supports.docker);
+  return (['eslint', 'prettier', 'docker', 'welcome', 'ci', 'git'] as const)
+    .filter(e => e !== 'docker' || template.supports.docker)
+    .filter(e => e !== 'welcome' || supportsWelcome(template));
 }
 
 async function askPackageManager(current: PackageManager): Promise<PackageManager> {
@@ -225,7 +229,7 @@ function reviewText(state: State, template: RegisteredTemplate): string {
   }, t, 74);
   const details = rows([
     ['template', template.key],
-    ['extras', describeExtras({ ...state.extras, docker })],
+    ['extras', describeExtras({ ...state.extras, docker, welcome: state.extras.welcome && supportsWelcome(template) })],
     ['auth', supportsAuth(template.stack.backend) ? state.auth : t.dim(`not available for ${labelFor(template.stack.backend)}`)],
     ['install', yesNo(state.install)],
   ]).map(line => `  ${line}`);
@@ -253,6 +257,7 @@ export async function runWizard(seed: WizardSeed, templates: readonly Registered
       eslint:   given.eslint   ?? true,
       prettier: given.prettier ?? true,
       docker:   given.docker   ?? true,
+      welcome:  given.welcome  ?? true,
       ci:       given.ci       ?? false,
       git:      given.git      ?? true,
     },
@@ -286,6 +291,7 @@ export async function runWizard(seed: WizardSeed, templates: readonly Registered
         packageManager: state.packageManager,
         ...state.extras,
         docker: state.extras.docker && template.supports.docker,
+        welcome: state.extras.welcome && supportsWelcome(template),
         auth: supportsAuth(template.stack.backend) ? state.auth : 'none',
         install: state.install,
       });

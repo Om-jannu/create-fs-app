@@ -8,7 +8,8 @@
  * Usage:
  *   node scripts/e2e-templates.mjs (--template <key> | --all) [--auth] [--pm npm|pnpm|yarn] [--out <file.json>]
  *
- *   --auth   also run the JWT variant (--auth jwt) for backends that support it
+ *   --auth   also run the JWT variant (--auth jwt) for backends that support it. It also
+ *            passes --no-welcome, so the templates' own start page is built and tested too
  *   --pm     package manager for the generated project (default: npm). For yarn,
  *            `yarn` is used when `yarn --version` works in the project, else `corepack yarn`
  *   --out    write the results as JSON to this file
@@ -152,7 +153,7 @@ async function runOne(key, entry, variant, pm, realHome) {
       '--local-templates', templatesDir,
       '--package-manager', pm,
       '--no-git', '--yes',
-      ...(variant === 'jwt' ? ['--auth', 'jwt'] : []),
+      ...(variant === 'jwt' ? ['--auth', 'jwt', '--no-welcome'] : []),
     ];
     const created = await exec(process.execPath, createArgs, { cwd: workDir, env: cliEnv });
     if (created.code !== 0) {

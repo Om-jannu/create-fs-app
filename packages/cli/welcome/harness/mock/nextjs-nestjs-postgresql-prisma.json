@@ -1,0 +1,18 @@
+{
+  "name": "my-app",
+  "packageManager": "npm",
+  "monorepo": "turborepo",
+  "node": "20.19+",
+  "entry": "apps/frontend/src/app/page.tsx",
+  "docker": true,
+  "auth": null,
+  "frontend": { "name": "Next.js", "version": "16", "path": "apps/frontend", "port": 3000, "notes": ["App Router", "Tailwind CSS 4"] },
+  "backend": {
+    "name": "NestJS", "version": "12", "path": "apps/backend", "port": 3001, "notes": ["Swagger", "rate limit"],
+    "health": "/health", "probe": "/users", "docs": "/api",
+    "routesFile": "apps/backend/src/users/users.controller.ts",
+    "routes": [["GET", "/users"], ["GET", "/users/:id"], ["POST", "/users"], ["PATCH", "/users/:id"], ["DELETE", "/users/:id"]]
+  },
+  "orm": { "name": "Prisma", "version": "7", "path": "apps/backend/prisma", "schema": "apps/backend/prisma/schema.prisma", "setup": "cd apps/backend && npm run prisma:migrate && cd ../.." },
+  "database": { "name": "PostgreSQL", "version": "16", "kind": "postgresql", "port": 5432, "service": "postgres", "env": "DATABASE_URL" }
+}

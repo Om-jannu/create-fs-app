@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 Versions prior to `2.0.0` predate this changelog — see the
 [full commit history](https://github.com/Om-jannu/create-fs-app/commits/master) for that era.
 
+## [Unreleased]
+### Added
+- A welcome page as the start page of every generated project (`<cfa-welcome>`, in `apps/frontend/src/cfa-welcome/`). It shows the frontend, the backend and the database as three connected panels, checks them live against the project's own backend, and shows the exact command that fixes a broken part (database not started, missing `JWT_SECRET`, CORS, first-run migrations). Light and dark follow the system setting. It makes no outside requests and stores nothing. The element ships inside the CLI package (9 KB gzipped), so older CLIs are not affected.
+- `--welcome` / `--no-welcome` (default: on), also an entry in the wizard's Extras and saved in presets. `--no-welcome` keeps the template's plain start page.
+- `templates/registry.json` entries carry a `welcome` block (health and probe routes, routes, schema, first-run setup script, database service and env variable); `validate-registry` checks it against each template's files.
+### Fixed
+- The templates' plain start pages showed made-up versions ("v1.4.2", "node v22.11", "pnpm 9.12"), a clock, `pnpm` setup commands whatever package manager was chosen, and placeholder footer links. They now show the project name, the file to edit, the backend status and real links.
 ## [3.1.0] - 2026-12-5
 
 A minor release: the CLI's flags and prompts are unchanged. Its output changes only in the Node version messages, the `info` header and the registry-driven layer log. The templates get dependency upgrades, tests and smaller Docker images.

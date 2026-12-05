@@ -1,0 +1,70 @@
+{
+  "name": "notes",
+  "packageManager": "npm",
+  "monorepo": "turborepo",
+  "node": "20.19+",
+  "entry": "apps/frontend/src/App.tsx",
+  "docker": true,
+  "auth": null,
+  "frontend": {
+    "name": "React",
+    "version": "19",
+    "path": "apps/frontend",
+    "port": 3000,
+    "notes": [
+      "Vite",
+      "Tailwind CSS 4"
+    ]
+  },
+  "backend": {
+    "name": "Express",
+    "version": "5",
+    "path": "apps/backend",
+    "port": 3001,
+    "notes": [
+      "Zod",
+      "rate limit"
+    ],
+    "health": "/health",
+    "probe": "/users",
+    "docs": null,
+    "routesFile": "apps/backend/src/routes/users.ts",
+    "routes": [
+      [
+        "GET",
+        "/users"
+      ],
+      [
+        "GET",
+        "/users/:id"
+      ],
+      [
+        "POST",
+        "/users"
+      ],
+      [
+        "PATCH",
+        "/users/:id"
+      ],
+      [
+        "DELETE",
+        "/users/:id"
+      ]
+    ]
+  },
+  "orm": {
+    "name": "Prisma",
+    "version": "7",
+    "path": "apps/backend/prisma",
+    "schema": "apps/backend/prisma/schema.prisma",
+    "setup": "cd apps/backend && npm run prisma:migrate && cd ../.."
+  },
+  "database": {
+    "name": "PostgreSQL",
+    "version": "16",
+    "kind": "postgresql",
+    "port": 5432,
+    "service": "postgres",
+    "env": "DATABASE_URL"
+  }
+}

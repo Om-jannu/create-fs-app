@@ -76,6 +76,25 @@
           "version": "16",
           "port": 5432
         }
+      },
+      "welcome": {
+        "health": "/health",
+        "probe": "/users",
+        "docs": "/api",
+        "routesFile": "apps/backend/src/users/users.controller.ts",
+        "routes": [
+          ["GET", "/users"],
+          ["GET", "/users/:id"],
+          ["POST", "/users"],
+          ["PATCH", "/users/:id"],
+          ["DELETE", "/users/:id"]
+        ],
+        "schema": "apps/backend/prisma/schema.prisma",
+        "setup": "prisma:migrate",
+        "database": {
+          "service": "postgres",
+          "env": "DATABASE_URL"
+        }
       }
     },
     "turborepo-nextjs-express-postgresql-prisma": {
@@ -149,6 +168,25 @@
           "name": "PostgreSQL",
           "version": "16",
           "port": 5432
+        }
+      },
+      "welcome": {
+        "health": "/health",
+        "probe": "/users",
+        "docs": null,
+        "routesFile": "apps/backend/src/routes/users.ts",
+        "routes": [
+          ["GET", "/users"],
+          ["GET", "/users/:id"],
+          ["POST", "/users"],
+          ["PATCH", "/users/:id"],
+          ["DELETE", "/users/:id"]
+        ],
+        "schema": "apps/backend/prisma/schema.prisma",
+        "setup": "prisma:migrate",
+        "database": {
+          "service": "postgres",
+          "env": "DATABASE_URL"
         }
       }
     },
@@ -225,6 +263,25 @@
           "version": "7",
           "port": 27017
         }
+      },
+      "welcome": {
+        "health": "/health",
+        "probe": "/users",
+        "docs": null,
+        "routesFile": "apps/backend/src/routes/users.ts",
+        "routes": [
+          ["GET", "/users"],
+          ["GET", "/users/:id"],
+          ["POST", "/users"],
+          ["PATCH", "/users/:id"],
+          ["DELETE", "/users/:id"]
+        ],
+        "schema": "apps/backend/src/models/User.ts",
+        "setup": null,
+        "database": {
+          "service": "mongo",
+          "env": "MONGODB_URI"
+        }
       }
     },
     "turborepo-nextjs-express-mongodb-mongoose": {
@@ -299,6 +356,25 @@
           "version": "7",
           "port": 27017
         }
+      },
+      "welcome": {
+        "health": "/health",
+        "probe": "/users",
+        "docs": null,
+        "routesFile": "apps/backend/src/routes/users.ts",
+        "routes": [
+          ["GET", "/users"],
+          ["GET", "/users/:id"],
+          ["POST", "/users"],
+          ["PATCH", "/users/:id"],
+          ["DELETE", "/users/:id"]
+        ],
+        "schema": "apps/backend/src/models/User.ts",
+        "setup": null,
+        "database": {
+          "service": "mongo",
+          "env": "MONGODB_URI"
+        }
       }
     },
     "turborepo-nextjs-nestjs-mongodb-mongoose": {
@@ -372,6 +448,26 @@
           "name": "MongoDB",
           "version": "7",
           "port": 27017
+        }
+      },
+      "welcome": {
+        "health": "/health",
+        "probe": "/users",
+        "docs": "/api",
+        "routesFile": "apps/backend/src/users/users.controller.ts",
+        "routes": [
+          ["GET", "/users"],
+          ["GET", "/users/:id"],
+          ["POST", "/users"],
+          ["PATCH", "/users/:id"],
+          ["DELETE", "/users/:id"]
+        ],
+        "schema": "apps/backend/src/users/schemas/user.schema.ts",
+        "setup": null,
+        "database": {
+          "service": "mongo",
+          "env": "MONGODB_URI",
+          "blocksStart": true
         }
       }
     },
@@ -448,6 +544,25 @@
           "version": "16",
           "port": 5432
         }
+      },
+      "welcome": {
+        "health": "/health",
+        "probe": "/users",
+        "docs": "/api",
+        "routesFile": "apps/backend/src/users/users.controller.ts",
+        "routes": [
+          ["GET", "/users"],
+          ["GET", "/users/:id"],
+          ["POST", "/users"],
+          ["PATCH", "/users/:id"],
+          ["DELETE", "/users/:id"]
+        ],
+        "schema": "apps/backend/prisma/schema.prisma",
+        "setup": "prisma:migrate",
+        "database": {
+          "service": "postgres",
+          "env": "DATABASE_URL"
+        }
       }
     },
     "turborepo-react-express-postgresql-prisma": {
@@ -522,6 +637,25 @@
           "name": "PostgreSQL",
           "version": "16",
           "port": 5432
+        }
+      },
+      "welcome": {
+        "health": "/health",
+        "probe": "/users",
+        "docs": null,
+        "routesFile": "apps/backend/src/routes/users.ts",
+        "routes": [
+          ["GET", "/users"],
+          ["GET", "/users/:id"],
+          ["POST", "/users"],
+          ["PATCH", "/users/:id"],
+          ["DELETE", "/users/:id"]
+        ],
+        "schema": "apps/backend/prisma/schema.prisma",
+        "setup": "prisma:migrate",
+        "database": {
+          "service": "postgres",
+          "env": "DATABASE_URL"
         }
       }
     },
@@ -598,6 +732,26 @@
           "version": "7",
           "port": 27017
         }
+      },
+      "welcome": {
+        "health": "/health",
+        "probe": "/users",
+        "docs": "/api",
+        "routesFile": "apps/backend/src/users/users.controller.ts",
+        "routes": [
+          ["GET", "/users"],
+          ["GET", "/users/:id"],
+          ["POST", "/users"],
+          ["PATCH", "/users/:id"],
+          ["DELETE", "/users/:id"]
+        ],
+        "schema": "apps/backend/src/users/schemas/user.schema.ts",
+        "setup": null,
+        "database": {
+          "service": "mongo",
+          "env": "MONGODB_URI",
+          "blocksStart": true
+        }
       }
     },
     "turborepo-nextjs-hono-postgresql-drizzle": {
@@ -672,6 +826,25 @@
           "version": "16",
           "port": 5432
         }
+      },
+      "welcome": {
+        "health": "/health",
+        "probe": "/users",
+        "docs": null,
+        "routesFile": "apps/backend/src/routes/users.ts",
+        "routes": [
+          ["GET", "/users"],
+          ["GET", "/users/:id"],
+          ["POST", "/users"],
+          ["PATCH", "/users/:id"],
+          ["DELETE", "/users/:id"]
+        ],
+        "schema": "apps/backend/src/db/schema.ts",
+        "setup": "db:push",
+        "database": {
+          "service": "postgres",
+          "env": "DATABASE_URL"
+        }
       }
     },
     "turborepo-nextjs-fastify-postgresql-prisma": {
@@ -745,6 +918,25 @@
           "name": "PostgreSQL",
           "version": "16",
           "port": 5432
+        }
+      },
+      "welcome": {
+        "health": "/health",
+        "probe": "/users",
+        "docs": null,
+        "routesFile": "apps/backend/src/routes/users.ts",
+        "routes": [
+          ["GET", "/users"],
+          ["GET", "/users/:id"],
+          ["POST", "/users"],
+          ["PATCH", "/users/:id"],
+          ["DELETE", "/users/:id"]
+        ],
+        "schema": "apps/backend/prisma/schema.prisma",
+        "setup": "prisma:migrate",
+        "database": {
+          "service": "postgres",
+          "env": "DATABASE_URL"
         }
       }
     },
@@ -821,6 +1013,25 @@
           "version": "16",
           "port": 5432
         }
+      },
+      "welcome": {
+        "health": "/health",
+        "probe": "/users",
+        "docs": null,
+        "routesFile": "apps/backend/src/routes/users.ts",
+        "routes": [
+          ["GET", "/users"],
+          ["GET", "/users/:id"],
+          ["POST", "/users"],
+          ["PATCH", "/users/:id"],
+          ["DELETE", "/users/:id"]
+        ],
+        "schema": "apps/backend/prisma/schema.prisma",
+        "setup": "prisma:migrate",
+        "database": {
+          "service": "postgres",
+          "env": "DATABASE_URL"
+        }
       }
     },
     "turborepo-nextjs-express-sqlite-drizzle": {
@@ -896,6 +1107,25 @@
             "libSQL",
             "apps/backend/dev.db"
           ]
+        }
+      },
+      "welcome": {
+        "health": "/health",
+        "probe": "/users",
+        "docs": null,
+        "routesFile": "apps/backend/src/routes/users.ts",
+        "routes": [
+          ["GET", "/users"],
+          ["GET", "/users/:id"],
+          ["POST", "/users"],
+          ["PATCH", "/users/:id"],
+          ["DELETE", "/users/:id"]
+        ],
+        "schema": "apps/backend/src/db/schema.ts",
+        "setup": null,
+        "database": {
+          "env": "DATABASE_URL",
+          "file": "apps/backend/dev.db"
         }
       }
     }
