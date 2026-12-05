@@ -1,6 +1,6 @@
 {
   "name": "create-fs-app",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "description": "Create a full-stack TypeScript monorepo from one command: a frontend, a backend and a database, already connected.",
   "main": "./dist/index.js",
   "bin": {

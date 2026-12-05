@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 Versions prior to `2.0.0` predate this changelog — see the
 [full commit history](https://github.com/Om-jannu/create-fs-app/commits/master) for that era.
 
-## [3.1.0] - Unreleased
+## [3.1.0] - 2026-12-5
 
 A minor release: the CLI's flags and prompts are unchanged. Its output changes only in the Node version messages, the `info` header and the registry-driven layer log. The templates get dependency upgrades, tests and smaller Docker images.
 
