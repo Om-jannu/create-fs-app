@@ -5,17 +5,7 @@ const API = import.meta.env.VITE_API_URL ?? 'http://localhost:3001';
 type Status = 'checking' | 'connected' | 'disconnected';
 
 function App() {
-  const [clock, setClock] = useState('--:--:--');
   const [status, setStatus] = useState<Status>('checking');
-  const [copiedId, setCopiedId] = useState<string | null>(null);
-
-  useEffect(() => {
-    const tick = () =>
-      setClock(new Date().toLocaleTimeString('en-US', { hour12: false }));
-    tick();
-    const id = setInterval(tick, 1000);
-    return () => clearInterval(id);
-  }, []);
 
   useEffect(() => {
     const check = () =>
@@ -27,25 +17,9 @@ function App() {
     return () => clearInterval(id);
   }, []);
 
-  const copy = (cmd: string) => {
-    navigator.clipboard?.writeText(cmd);
-    setCopiedId(cmd);
-    setTimeout(
-      () => setCopiedId((prev) => (prev === cmd ? null : prev)),
-      1200
-    );
-  };
-
   const isDown = status === 'disconnected';
   const dotColor = isDown ? '#ef4444' : '#4ade80';
   const statusLabel = status === 'checking' ? 'checking…' : status;
-
-  const commands = [
-    'cp apps/backend/.env.example apps/backend/.env',
-    'docker compose up -d postgres',
-    'pnpm --filter backend prisma migrate dev',
-    'pnpm dev',
-  ];
 
   return (
     <div className="page">
@@ -54,24 +28,15 @@ function App() {
           <span className="dot">●</span>
           create-fs-app
         </div>
-        <div className="meta">
-          <span>
-            node <b>v22.11</b>
-          </span>
-          <span>
-            pnpm <b>9.12</b>
-          </span>
-          <span>{clock}</span>
-        </div>
       </header>
 
       <section className="hero">
         <h1>
-          create-fs-app <span>/ dev</span>
+          {{PROJECT_NAME}} <span>/ dev</span>
         </h1>
         <p>
           A minimal full-stack starter. React on the front, NestJS on the back,
-          Prisma on top of Postgres.
+          Prisma on top of Postgres. Edit <code>apps/frontend/src/App.tsx</code> to start.
         </p>
       </section>
 
@@ -176,29 +141,10 @@ function App() {
         </div>
       </section>
 
-      <section>
-        <div className="label">first-time setup</div>
-        <div className="cmds">
-          {commands.map((cmd) => (
-            <div
-              key={cmd}
-              className={`cmd${copiedId === cmd ? ' copied' : ''}`}
-              onClick={() => copy(cmd)}
-            >
-              <span className="prompt">$</span>
-              <span className="text">{cmd}</span>
-              <span className="copy">
-                {copiedId === cmd ? 'copied ✓' : 'copy'}
-              </span>
-            </div>
-          ))}
-        </div>
-      </section>
-
       <footer className="foot">
-        <span>v1.4.2</span>
+        <span>made with create-fs-app</span>
         <span>
-          <a href="#">docs</a> · <a href="#">github</a>
+          <a href="https://create-fs-app.vercel.app/docs">docs</a> · <a href="https://github.com/Om-jannu/create-fs-app">github</a>
         </span>
       </footer>
     </div>

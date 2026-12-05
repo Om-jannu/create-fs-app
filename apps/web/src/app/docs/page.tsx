@@ -224,7 +224,7 @@ const GROUPS: Array<{ name: string; sections: Section[] }> = [
     sections: [
       { id: 'stack-flags', title: 'Stack flags', keywords: ['--frontend', '--backend', '--database', '--orm', '--monorepo', '--package-manager', 'aliases', ...FIELDS.flatMap(f => values[f])] },
       { id: 'missing-values', title: 'Missing or invalid values', keywords: ['errors', 'exit code', 'ci', 'no terminal', '--yes', 'defaults'] },
-      { id: 'output-flags', title: 'Output flags', keywords: ['--eslint', '--no-eslint', '--prettier', '--no-prettier', '--docker', '--no-docker', '--ci', '--no-git', '--install', '--yes', '-y'] },
+      { id: 'output-flags', title: 'Output flags', keywords: ['--eslint', '--no-eslint', '--prettier', '--no-prettier', '--docker', '--no-docker', '--welcome', '--no-welcome', '--ci', '--no-git', '--install', '--yes', '-y'] },
       { id: 'dry-run', title: 'Dry run', keywords: ['--dry-run', 'preview', 'nothing was written'] },
       { id: 'auth', title: 'JWT auth', keywords: ['--auth', 'jwt', 'login', 'JWT_SECRET', 'password', ...AUTH_BACKENDS] },
       { id: 'presets', title: 'Presets', keywords: ['--preset', 'preset save', 'preset list', 'preset delete', ...PRESETS.map(p => p.name)] },
@@ -736,6 +736,16 @@ export default function DocsPage() {
                     {noDockerTemplates.length > 0
                       ? `. ${list(noDockerTemplates.map(stackLabel), 'and')} ${noDockerTemplates.length === 1 ? 'has' : 'have'} none`
                       : ''}
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <C>--welcome</C> / <C>--no-welcome</C>
+                  </td>
+                  <td>
+                    Use the welcome page as the start page (default): it checks that the frontend, the backend and
+                    the database are connected and shows the command that fixes a broken part. With{' '}
+                    <C>--no-welcome</C> the project keeps the template&apos;s plain start page
                   </td>
                 </tr>
                 <tr>

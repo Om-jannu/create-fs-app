@@ -5,23 +5,10 @@ const API = import.meta.env.VITE_API_URL ?? 'http://localhost:3001';
 
 type Status = 'checking' | 'connected' | 'disconnected';
 
-const clock = ref('--:--:--');
 const status = ref<Status>('checking');
-const copiedId = ref<string | null>(null);
 
 const isDown = computed(() => status.value === 'disconnected');
 const statusLabel = computed(() => (status.value === 'checking' ? 'checking…' : status.value));
-
-const commands = [
-  'cp apps/backend/.env.example apps/backend/.env',
-  'docker compose up -d postgres',
-  'npm run prisma:migrate --workspace backend',
-  'npm run dev',
-];
-
-const tick = () => {
-  clock.value = new Date().toLocaleTimeString('en-US', { hour12: false });
-};
 
 const check = () =>
   fetch(`${API}/health`, { signal: AbortSignal.timeout(4000) })
@@ -32,26 +19,14 @@ const check = () =>
       status.value = 'disconnected';
     });
 
-const copy = (cmd: string) => {
-  navigator.clipboard?.writeText(cmd);
-  copiedId.value = cmd;
-  setTimeout(() => {
-    if (copiedId.value === cmd) copiedId.value = null;
-  }, 1200);
-};
-
-let clockTimer: ReturnType<typeof setInterval> | undefined;
 let healthTimer: ReturnType<typeof setInterval> | undefined;
 
 onMounted(() => {
-  tick();
   check();
-  clockTimer = setInterval(tick, 1000);
   healthTimer = setInterval(check, 5000);
 });
 
 onUnmounted(() => {
-  clearInterval(clockTimer);
   clearInterval(healthTimer);
 });
 </script>
@@ -63,18 +38,13 @@ onUnmounted(() => {
         <span class="dot">●</span>
         create-fs-app
       </div>
-      <div class="meta">
-        <span>node <b>v22.11</b></span>
-        <span>npm <b>11</b></span>
-        <span>{{ clock }}</span>
-      </div>
     </header>
 
     <section class="hero">
-      <h1>create-fs-app <span>/ dev</span></h1>
+      <h1>{{PROJECT_NAME}} <span>/ dev</span></h1>
       <p>
         A minimal full-stack starter. Vue on the front, Express on the back,
-        Prisma on top of Postgres.
+        Prisma on top of Postgres. Edit <code>apps/frontend/src/App.vue</code> to start.
       </p>
     </section>
 
@@ -164,28 +134,10 @@ onUnmounted(() => {
       </div>
     </section>
 
-    <section>
-      <div class="label">
-        first-time setup
-      </div>
-      <div class="cmds">
-        <div
-          v-for="cmd in commands"
-          :key="cmd"
-          :class="['cmd', { copied: copiedId === cmd }]"
-          @click="copy(cmd)"
-        >
-          <span class="prompt">$</span>
-          <span class="text">{{ cmd }}</span>
-          <span class="copy">{{ copiedId === cmd ? 'copied ✓' : 'copy' }}</span>
-        </div>
-      </div>
-    </section>
-
     <footer class="foot">
-      <span>v1.4.2</span>
+      <span>made with create-fs-app</span>
       <span>
-        <a href="#">docs</a> · <a href="#">github</a>
+        <a href="https://create-fs-app.vercel.app/docs">docs</a> · <a href="https://github.com/Om-jannu/create-fs-app">github</a>
       </span>
     </footer>
   </div>

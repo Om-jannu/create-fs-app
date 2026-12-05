@@ -33,6 +33,7 @@ export const ProjectOptionsSchema = z.object({
   prettier:       z.boolean().default(true),
   docker:         z.boolean().default(true),
   auth:           AuthStrategySchema.default('none'),
+  welcome:        z.boolean().default(true),    // <cfa-welcome> start page (core/welcome.ts)
   git:            z.boolean().default(true),    // git init + first commit
   install:        z.boolean().default(false),   // install dependencies after scaffolding
 });

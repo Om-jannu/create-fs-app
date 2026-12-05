@@ -5,6 +5,11 @@ packages:
   - packages/*
   - apps/*
 
+# esbuild (the CLI builds the welcome page with it) ships its binary as a platform
+# package, so its install script is not needed.
+allowBuilds:
+  esbuild: false
+
 # Carried over from apps/web/package.json "overrides" (npm), which pnpm does not read.
 overrides:
   postcss: ^8.5.25

@@ -23,6 +23,7 @@ import {
   type TemplateKind,
 } from './template-clone.js';
 import { CliError } from '../utils/cli-error.js';
+import { supportsWelcome } from './welcome.js';
 
 export type TemplateSource =
   | { type: 'local'; path: string }
@@ -107,8 +108,8 @@ export async function planScaffold(config: ProjectConfig, options: PlanOptions =
     : `${template.url ?? 'unknown'}${template.subfolder ? ` (${template.subfolder})` : ''}`;
 
   return {
-    // A template without Docker files has nothing to keep
-    config: template.supports.docker ? config : { ...config, docker: false },
+    // A template without Docker files has nothing to keep; one without welcome data keeps its start page
+    config: { ...config, docker: config.docker && template.supports.docker, welcome: config.welcome && supportsWelcome(template) },
     targetDir: path.join(options.cwd ?? process.cwd(), config.name),
     template,
     templateLabel,
@@ -141,7 +142,7 @@ export async function scaffoldProject(plan: ScaffoldPlan, hooks: ScaffoldHooks =
     const source = await cloneTemplate(plan.template, targetDir, { noCache: plan.noCache });
     done('copy', source);
     start('customize');
-    await customizeTemplate(targetDir, config, { kind: plan.kind });
+    await customizeTemplate(targetDir, config, { kind: plan.kind, template: plan.template });
     done('customize');
   } catch (error) {
     await fs.rm(targetDir, { recursive: true, force: true });

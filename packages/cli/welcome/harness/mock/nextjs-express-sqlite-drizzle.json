@@ -1,0 +1,68 @@
+{
+  "name": "tiny-crm",
+  "packageManager": "npm",
+  "monorepo": "turborepo",
+  "node": "20.19+",
+  "entry": "apps/frontend/src/app/page.tsx",
+  "docker": false,
+  "auth": null,
+  "frontend": {
+    "name": "Next.js",
+    "version": "16",
+    "path": "apps/frontend",
+    "port": 3000,
+    "notes": [
+      "App Router",
+      "Tailwind CSS 4"
+    ]
+  },
+  "backend": {
+    "name": "Express",
+    "version": "5",
+    "path": "apps/backend",
+    "port": 3001,
+    "notes": [
+      "Zod",
+      "rate limit"
+    ],
+    "health": "/health",
+    "probe": "/users",
+    "docs": null,
+    "routesFile": "apps/backend/src/routes/users.ts",
+    "routes": [
+      [
+        "GET",
+        "/users"
+      ],
+      [
+        "GET",
+        "/users/:id"
+      ],
+      [
+        "POST",
+        "/users"
+      ],
+      [
+        "PATCH",
+        "/users/:id"
+      ],
+      [
+        "DELETE",
+        "/users/:id"
+      ]
+    ]
+  },
+  "orm": {
+    "name": "Drizzle",
+    "version": "0.45",
+    "path": "apps/backend/drizzle",
+    "schema": "apps/backend/src/db/schema.ts",
+    "setup": null
+  },
+  "database": {
+    "name": "SQLite",
+    "kind": "sqlite",
+    "file": "apps/backend/dev.db",
+    "env": "DATABASE_URL"
+  }
+}
