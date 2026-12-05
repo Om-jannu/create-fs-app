@@ -34,7 +34,6 @@ A minor release: the CLI's flags and prompts are unchanged. Its output changes o
 - The README banner (`assets/banner.png`, from `assets/brand/banner.html`; mark in `assets/brand/mark.svg`) replaces the v2 rainbow wordmark and matches the website. It uses an absolute image URL, so it renders on npmjs.com.
 ### Known limitations
 - The GitHub Actions workflow that `--ci` generates installs, lints and builds, but does not run the template tests yet.
-- `assets/logo-no-bg.png` is no longer used, but the 3.0.0 README on npmjs.com still links to it. Delete it once 3.1.0 is on npm.
 
 ## [3.0.0] - 2026-11-29
 
