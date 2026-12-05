@@ -1,7 +1,7 @@
 /**
  * The layer log: where each layer of a template lives and what it runs.
  *
- *   <title>  <monorepo> · <pm> · node ≥<node>
+ *   <title>  <monorepo> · <pm> · node ≥<node>    (facts on a second line if too wide)
  *   ├─ <frontend path>   <name> <version>  :<port>  <notes · …>
  *   ├─ packages/*        <notes · …>
  *   ├─ <backend path>    <name> <version>  :<port>  <notes · …>
@@ -109,9 +109,13 @@ export function renderLayerLog(input: LayerLogInput, theme: Theme, width = 80): 
     template.node ? `node ${nodeRange(template.node, glyphs.ge)}` : undefined,
   ].filter((v): v is string => Boolean(v));
   const headerPlain = `  ${input.title}${facts.length ? `  ${facts.join(sep)}` : ''}`;
+  // Too wide for one line (long title or Node range): the facts go on their own line
   const header = visibleWidth(headerPlain) <= width
     ? `  ${theme.bold(input.title)}${facts.length ? `  ${theme.dim(facts.join(sep))}` : ''}`
-    : `  ${theme.bold(truncate(input.title, Math.max(1, width - 2), glyphs.ellipsis))}`;
+    : [
+      `  ${theme.bold(truncate(input.title, Math.max(1, width - 2), glyphs.ellipsis))}`,
+      ...(facts.length ? [`  ${theme.dim(truncate(facts.join(sep), Math.max(1, width - 2), glyphs.ellipsis))}`] : []),
+    ].join('\n');
 
   const rows = layerRows(template, { docker: input.docker, auth: input.auth });
   const columns = rows.filter(r => !r.span);

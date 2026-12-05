@@ -1,4 +1,3 @@
-import 'express-async-errors';
 import 'dotenv/config';
 import { app } from './app';
 import { runMigrations } from './db';
@@ -7,7 +6,8 @@ const PORT = Number(process.env.PORT) || 3001;
 
 runMigrations()
   .then(() => {
-    app.listen(PORT, () => {
+    app.listen(PORT, (error) => {
+      if (error) throw error;
       console.log(`🚀  Server listening on http://localhost:${PORT}`);
     });
   })

@@ -1,0 +1,24 @@
+⠼[1G[0K[2mcreate-fs-app v3.0.0[22m  Creating [1mmy-app[22m
+[?25l[90m│[39m
+[1D[0K[35m◒[39m  Downloading template[1G[J[35m◐[39m  Downloading template[1G[J[35m◓[39m  Downloading template[1G[J[35m◑[39m  Downloading template[1G[J[35m◒[39m  Downloading template[1G[J[35m◐[39m  Downloading template[1G[J[35m◓[39m  Downloading template[1G[J[35m◑[39m  Downloading template[1G[J[35m◒[39m  Downloading template.[1G[J[35m◐[39m  Downloading template.[1G[J[35m◓[39m  Downloading template.[1G[J[35m◑[39m  Downloading template.[1G[J[32m◇[39m  Template downloaded  [2m1.0s[22m
+[?25h[?25l[90m│[39m
+[1G[J[35m◒[39m  Customizing project[1G[J[32m◇[39m  Project customized  [2m0.1s[22m
+[?25h
+[32m✓ my-app is ready[39m  [2m1.2s[22m
+
+  [1mmy-app[22m  [2mTurborepo · npm · node ≥20.19[22m
+[2m  ├─[22m [38;2;46;196;182mapps/frontend[39m        Next.js 16     :3000  [2mApp Router · Tailwind CSS 4[22m
+[2m  ├─[22m packages/*           [2meslint-config · typescript-config[22m
+[2m  ├─[22m [38;2;255;122;82mapps/backend[39m         NestJS 11      :3001  [2mREST · Swagger /api[22m
+[2m  ├─[22m [38;2;194;161;115mapps/backend/prisma[39m  Prisma 7              [2mschema · migrations[22m
+[2m  └─[22m [38;2;194;161;115mdatabase[39m             PostgreSQL 16  :5432  [2mdocker compose[22m
+
+[1mNext steps[22m
+  cd my-app
+  npm install
+  cp apps/backend/.env.example apps/backend/.env
+  cp apps/frontend/.env.local.example apps/frontend/.env.local
+  docker compose up -d
+  npm run dev
+
+⠙[1G[0K

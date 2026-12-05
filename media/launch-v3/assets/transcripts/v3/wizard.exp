@@ -1,0 +1,39 @@
+#!/usr/bin/expect -f
+# Walks the published create-fs-app wizard: every prompt answered once with
+# Enter (the defaults), then "Create project" at the review step, so the
+# project is created in the work dir and the success screen is logged.
+#
+#   expect wizard.exp <work dir> <log file>
+#
+# Colour or plain comes from the environment (COLORTERM=truecolor / NO_COLOR=1).
+set timeout 120
+set work [lindex $argv 0]
+set logfile [lindex $argv 1]
+set stty_init "rows 40 cols 100"
+cd $work
+log_user 0
+log_file -a -noappend $logfile
+spawn -noecho npx -y create-fs-app@latest my-app
+set answered {}
+expect {
+  -re {◆(\x1b\[[0-9;]*m)*  Ready\?} {
+    sleep 0.5
+    send "\r"
+  }
+  -re {◆(\x1b\[[0-9;]*m)*  (Frontend|Backend|Database|ORM|Package manager|Extras|Authentication|Install dependencies now\?)} {
+    set prompt $expect_out(2,string)
+    if {[lsearch -exact $answered $prompt] < 0} {
+      lappend answered $prompt
+      sleep 0.3
+      send "\r"
+    }
+    exp_continue
+  }
+  timeout { puts "timeout before the review step"; exit 1 }
+  eof { puts "CLI exited before the review step"; exit 1 }
+}
+expect eof
+lassign [wait] pid spawnid os_error code
+log_file
+puts "wizard exit=$code"
+exit $code

@@ -1,0 +1,348 @@
+<template>
+  <style>
+    @font-face { font-family: "Barlow Condensed"; font-weight: 700; src: url("assets/fonts/BarlowCondensed-Bold.ttf") format("truetype"); }
+    @font-face { font-family: "JetBrains Mono"; font-weight: 400; src: url("assets/fonts/JetBrainsMono-Regular.woff2") format("woff2"); }
+    @font-face { font-family: "JetBrains Mono"; font-weight: 500; src: url("assets/fonts/JetBrainsMono-Medium.woff2") format("woff2"); }
+    @font-face { font-family: "JetBrains Mono"; font-weight: 600; src: url("assets/fonts/JetBrainsMono-SemiBold.woff2") format("woff2"); }
+    @font-face { font-family: "JetBrains Mono"; font-weight: 700; src: url("assets/fonts/JetBrainsMono-Bold.ttf") format("truetype"); }
+    #root {
+      position: absolute; inset: 0; overflow: hidden;
+      background: var(--color-ground, #ece6d6); color: var(--color-ink, #23262b);
+      font-family: "JetBrains Mono", monospace;
+      --ink: var(--color-ink, #23262b); --paper: var(--color-ground, #ece6d6); --orange: var(--color-accent, #ff7a52);
+      --muted: #5e5c54; --rule: #9b9584; --on-ink: #ece6d6; --on-ink-muted: #b9b2a0;
+    }
+    #root .abs { position: absolute; }
+    #root .mono { font-family: "JetBrains Mono", monospace; }
+    #root .disp { font-family: "Barlow Condensed", sans-serif; font-weight: 700; letter-spacing: -0.015em; line-height: 0.98; }
+    #a-cam { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #a-ground { left: -600px; top: 248.5px; width: 3200px; height: 3px; background: var(--ink); }
+    #a-myapp { left: 1010px; top: 184px; font-size: 44px; font-weight: 600; line-height: 1; }
+    #a-scale { left: 940px; top: 250px; width: 66px; height: 768px; }
+    #a-scale .tick { position: absolute; right: 0; height: 3px; background: var(--ink); }
+    #a-scale .num { position: absolute; right: 30px; font-size: 28px; font-weight: 500; line-height: 1; transform: translateY(-50%); }
+    #a-scale .axis { position: absolute; right: 0; top: 0; width: 3px; height: 100%; background: var(--ink); }
+    #a-column { left: 1010px; top: 250px; width: 181px; height: 768px; border: 3px dashed var(--rule); border-top: none; box-sizing: border-box; }
+    #a-column .div { position: absolute; left: 0; right: 0; height: 0; border-top: 3px dashed var(--rule); }
+    .a-band { position: absolute; left: 1010px; width: 181px; border: 3px solid var(--ink); border-top: none; box-sizing: border-box; overflow: hidden; }
+    .a-band svg { position: absolute; left: 0; top: -40px; width: 100%; height: calc(100% + 40px); }
+    #a-edge { left: 1000px; width: 201px; height: 8px; background: var(--ink); }
+    .a-lab { position: absolute; left: 1220px; white-space: pre; }
+    .a-lab .path { font-size: 34px; font-weight: 700; line-height: 1.1; color: var(--muted); }
+    .a-lab .check { display: inline-block; margin-left: 18px; font-weight: 700; color: var(--ink); }
+    .a-lab .meta { font-size: 28px; font-weight: 500; line-height: 1.15; display: block; }
+    #a-title { left: 120px; top: 360px; font-size: 170px; }
+    #a-title .w { display: inline-block; }
+    #a-pile { left: 120px; top: 300px; font-size: 28px; line-height: 38px; font-weight: 500; white-space: pre; }
+    #a-pile .ln { display: block; }
+    #a-pile .h { font-weight: 700; }
+    #a-bar { left: 120px; top: 440px; height: 140px; padding: 0 40px; background: var(--ink); color: var(--on-ink); display: flex; align-items: center; font-size: 60px; font-weight: 600; white-space: pre; }
+    #a-bar .name { color: var(--orange); }
+    #a-bar .enter { color: var(--on-ink-muted); display: inline-block; }
+    #a-wiz { left: 120px; top: 290px; width: 820px; }
+    #a-wiz .row { position: relative; margin-bottom: 26px; }
+    #a-wiz .lab { font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 44px; line-height: 1; margin-bottom: 10px; }
+    #a-wiz .chips { display: flex; gap: 14px; }
+    #a-wiz .chip { height: 64px; padding: 0 22px; border: 3px solid var(--ink); display: flex; align-items: center; font-size: 28px; font-weight: 600; white-space: pre; box-sizing: border-box; }
+    #a-wiz .hint { font-size: 28px; font-weight: 500; color: var(--muted); margin-top: 10px; white-space: pre; }
+    #a-wiz .orm { font-size: 30px; font-weight: 600; white-space: pre; }
+    #a-review { left: 120px; top: 270px; width: 800px; border: 3px solid var(--ink); box-sizing: border-box; padding: 22px 30px 26px; white-space: pre; }
+    #a-review .hd { font-size: 32px; font-weight: 700; margin-bottom: 14px; }
+    #a-review .k { color: var(--muted); }
+    #a-review .ln { font-size: 28px; line-height: 40px; font-weight: 500; display: block; }
+    #a-review .v { font-weight: 600; }
+    #a-review .sep { border-top: 3px dashed var(--rule); margin: 16px 0 14px; }
+    #a-review .opt { height: 58px; display: flex; align-items: center; padding: 0 18px; font-size: 28px; font-weight: 600; margin-top: 8px; border: 3px solid transparent; box-sizing: border-box; }
+    #a-review .opt.sel { border-color: var(--ink); }
+    #a-log { left: 120px; top: 300px; white-space: pre; font-size: 30px; line-height: 46px; font-weight: 500; }
+    #a-log .ln { display: block; }
+    #a-log .ok { font-weight: 700; font-size: 36px; }
+    #a-log .h { font-weight: 700; }
+    #a-log .dim { color: var(--muted); }
+    #a-site { left: -195.4px; top: 23.2px; width: 2304px; height: 1296px; z-index: 50; }
+    #a-cursor { left: 0; top: 0; width: 48px; height: 64px; z-index: 80; }
+    #a-cursor svg { width: 100%; height: 100%; overflow: visible; }
+    #a-ink { left: 0; top: 0; width: 1920px; height: 1080px; background: var(--ink); z-index: 70; }
+    #a-claim { left: 160px; top: 400px; font-size: 230px; color: var(--on-ink); white-space: pre; }
+    #a-claim .w { display: inline-block; }
+    #a-end { left: 0; top: 0; width: 1920px; height: 1080px; background: var(--paper); z-index: 60; }
+    #a-lock { left: 0; top: 300px; width: 1920px; display: flex; justify-content: center; align-items: flex-end; gap: 34px; }
+    #a-mark { width: 146px; height: 150px; overflow: visible; }
+    #a-word { font-size: 104px; line-height: 0.9; }
+    #a-endbar { left: 50%; top: 520px; height: 112px; padding: 0 40px; background: var(--ink); color: var(--on-ink); display: flex; align-items: center; font-size: 50px; font-weight: 600; white-space: pre; }
+    #a-endbar .name { color: var(--orange); }
+    #a-url { left: 0; width: 1920px; top: 680px; text-align: center; font-size: 38px; font-weight: 600; }
+    #a-grain { left: 0; top: 0; width: 1920px; height: 1080px; z-index: 90; pointer-events: none; opacity: 0.03;
+      background: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E"); }
+  </style>
+  <div id="root" data-composition-id="a-drilled" data-width="1920" data-height="1080" data-duration="36">
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <defs>
+        <pattern id="a-h-frontend" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="scale(1.2)"><rect width="10" height="10" fill="#d9c49a" /><circle cx="2" cy="3" r="1" fill="#8a5a2b" /><circle cx="7" cy="8" r="0.9" fill="#8a5a2b" /></pattern>
+        <pattern id="a-h-packages" width="16" height="6" patternUnits="userSpaceOnUse" patternTransform="scale(1.2)"><rect width="16" height="6" fill="#b9b7aa" /><path d="M0 3h9" stroke="#23262b" stroke-width="1" /></pattern>
+        <pattern id="a-h-backend" width="24" height="12" patternUnits="userSpaceOnUse" patternTransform="scale(1.2)"><rect width="24" height="12" fill="#ff7a52" /><path d="M0 0h24M0 6h24M8 0v6M20 6v6" stroke="#23262b" stroke-width="1.2" fill="none" /></pattern>
+        <pattern id="a-h-orm" width="20" height="8" patternUnits="userSpaceOnUse" patternTransform="scale(1.2)"><rect width="20" height="8" fill="#2ec4b6" /><path d="M0 4q5-4 10 0t10 0" stroke="#23262b" stroke-width="1.1" fill="none" /></pattern>
+        <pattern id="a-h-database" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="scale(1.2)"><rect width="10" height="10" fill="#3b3f45" /><path d="M0 10L10 0M-2 2L2-2M8 12l4-4" stroke="#8a8f86" stroke-width="1.1" /></pattern>
+      </defs>
+    </svg>
+
+    <div id="a-cam" data-layout-allow-overflow>
+      <div id="a-ground" class="abs"></div>
+      <div id="a-myapp" class="abs mono">my-app/</div>
+      <div id="a-scale" class="abs" data-layout-allow-overflow data-layout-ignore>
+        <div class="axis"></div>
+        <div class="tick" style="top:-1.5px;width:30px"></div><div class="num" style="top:0">0</div>
+        <div class="tick" style="top:75.3px;width:16px"></div>
+        <div class="tick" style="top:152.1px;width:30px"></div><div class="num" style="top:153.6px">1</div>
+        <div class="tick" style="top:228.9px;width:16px"></div>
+        <div class="tick" style="top:305.7px;width:30px"></div><div class="num" style="top:307.2px">2</div>
+        <div class="tick" style="top:382.5px;width:16px"></div>
+        <div class="tick" style="top:459.3px;width:30px"></div><div class="num" style="top:460.8px">3</div>
+        <div class="tick" style="top:536.1px;width:16px"></div>
+        <div class="tick" style="top:612.9px;width:30px"></div><div class="num" style="top:614.4px">4</div>
+        <div class="tick" style="top:689.7px;width:16px"></div>
+        <div class="tick" style="top:766.5px;width:30px"></div><div class="num" style="top:768px">5</div>
+      </div>
+      <div id="a-column" class="abs">
+        <div class="div" style="top:211.8px"></div>
+        <div class="div" style="top:297.2px"></div>
+        <div class="div" style="top:510.5px"></div>
+        <div class="div" style="top:595.8px"></div>
+      </div>
+
+      <div id="a-band-frontend" class="a-band" style="top:250px;height:213.3px"><svg><rect width="100%" height="100%" fill="url(#a-h-frontend)" /></svg></div>
+      <div id="a-band-packages" class="a-band" style="top:463.3px;height:85.4px"><svg><rect width="100%" height="100%" fill="url(#a-h-packages)" /></svg></div>
+      <div id="a-band-backend" class="a-band" style="top:548.7px;height:213.3px"><svg><rect width="100%" height="100%" fill="url(#a-h-backend)" /></svg></div>
+      <div id="a-band-orm" class="a-band" style="top:762px;height:85.3px"><svg><rect width="100%" height="100%" fill="url(#a-h-orm)" /></svg></div>
+      <div id="a-band-database" class="a-band" style="top:847.3px;height:170.7px"><svg><rect width="100%" height="100%" fill="url(#a-h-database)" /></svg></div>
+      <div id="a-edge" class="abs" style="top:246px"></div>
+
+      <div id="a-lab-frontend" class="a-lab mono" style="top:262px"><span class="path">apps/frontend<span class="check">✓</span></span><span class="meta">Next.js 16 · :3000</span></div>
+      <div id="a-lab-packages" class="a-lab mono" style="top:471px"><span class="path">packages/*<span class="check">✓</span></span><span class="meta">eslint-config · typescript-config</span></div>
+      <div id="a-lab-backend" class="a-lab mono" style="top:560px"><span class="path">apps/backend<span class="check">✓</span></span><span class="meta">NestJS 11 · :3001</span></div>
+      <div id="a-lab-orm" class="a-lab mono" style="top:770px"><span class="path">apps/backend/prisma<span class="check">✓</span></span><span class="meta">Prisma 7</span></div>
+      <div id="a-lab-database" class="a-lab mono" style="top:859px"><span class="path">database<span class="check">✓</span></span><span class="meta">PostgreSQL 16 · :5432</span></div>
+
+      <div id="a-title" class="abs disp"><span class="w">Stop</span><br /><span class="w">configuring</span></div>
+
+      <div id="a-pile" class="abs mono"><span class="ln h">Would create  my-app/</span><span class="ln">.dockerignore · .gitignore · .npmrc ·</span><span class="ln">docker-compose.yml · package.json</span><span class="ln">README.md · turbo.json</span><span class="ln">apps/backend/                20 files</span><span class="ln">apps/frontend/               14 files</span><span class="ln">packages/eslint-config/       5 files</span><span class="ln">packages/typescript-config/   6 files</span><span class="ln h">Customizations</span><span class="ln">- Set package names: my-app, my-app-frontend,</span><span class="ln">  my-app-backend</span><span class="ln">- Set packageManager to npm</span><span class="ln">- Replace {{PROJECT_NAME}} and stack placeholders</span><span class="ln">  (project name "my-app")</span></div>
+
+      <div id="a-bar" class="abs mono" data-layout-allow-overlap><span>npx create-fs-app@latest </span><span class="name">my-app</span><span class="enter">  ⏎</span></div>
+
+      <div id="a-wiz" class="abs mono">
+        <div class="row" id="a-row-fe"><div class="lab">Frontend</div><div class="chips"><div class="chip" id="a-c-next">Next.js</div><div class="chip" id="a-c-react">React</div><div class="chip" id="a-c-vue">Vue</div></div></div>
+        <div class="row" id="a-row-be"><div class="lab">Backend</div><div class="chips"><div class="chip" id="a-c-nest">NestJS</div><div class="chip" id="a-c-express">Express</div><div class="chip" id="a-c-hono">Hono</div><div class="chip" id="a-c-fastify">Fastify</div></div><div class="hint" id="a-hint">Vue works with: express</div></div>
+        <div class="row" id="a-row-db"><div class="lab">Database</div><div class="chips"><div class="chip" id="a-c-pg">PostgreSQL</div><div class="chip" id="a-c-mongo">MongoDB</div></div></div>
+        <div class="orm" id="a-orm">●  ORM: Prisma (only option)</div>
+      </div>
+
+      <div id="a-review" class="abs mono">
+        <div class="hd">◇  Review</div>
+        <span class="ln" id="a-rv1"><span class="k">template</span></span>
+        <span class="ln v" id="a-rv2">turborepo-nextjs-nestjs-postgresql-prisma</span>
+        <span class="ln" id="a-rv3"><span class="k">extras    </span>ESLint, Prettier, Docker, git init</span>
+        <span class="ln" id="a-rv4"><span class="k">auth      </span>none</span>
+        <span class="ln" id="a-rv5"><span class="k">install   </span>no</span>
+        <div class="sep"></div>
+        <div class="hd" id="a-ready" style="margin-bottom:4px">◆  Ready?</div>
+        <div class="opt sel" id="a-opt-create">●  Create project</div>
+        <div class="opt" id="a-opt-change">○  Change an answer</div>
+        <div class="opt" id="a-opt-cancel">○  Cancel</div>
+      </div>
+
+      <div id="a-log" class="abs mono"><span class="ln">◇  Template downloaded  <span class="dim">1.0s</span></span><span class="ln">◇  Project customized  <span class="dim">0.2s</span></span><span class="ln">◇  Git repository initialized  <span class="dim">0.2s</span></span><span class="ln ok">✓ my-app is ready  <span class="dim" style="font-size:30px">1.3s</span></span><span class="ln"> </span><span class="ln h">Next steps</span><span class="ln">  cd my-app</span><span class="ln">  npm install</span><span class="ln">  docker compose up -d</span><span class="ln">  npm run dev</span></div>
+
+      <img id="a-site" class="abs" src="assets/site/home-1920.png" alt="create-fs-app.vercel.app home page" />
+    </div>
+
+    <div id="a-end" class="abs" data-hold>
+      <div id="a-lock" class="abs">
+        <svg id="a-mark" viewBox="140 120 232 240" aria-label="create-fs-app mark">
+          <polygon id="a-f-tan" points="256,120 140,360 256,280" fill="#c2a173" />
+          <polygon id="a-f-orange" points="256,120 372,360 256,280" fill="#ff7a52" />
+          <polygon id="a-f-teal" points="140,360 372,360 256,280" fill="#2ec4b6" />
+          <g id="a-f-line" fill="none" stroke="#0c0c0d" stroke-width="5" stroke-linejoin="round">
+            <polygon points="256,120 140,360 372,360" /><line x1="256" y1="120" x2="256" y2="280" /><line x1="140" y1="360" x2="256" y2="280" /><line x1="372" y1="360" x2="256" y2="280" />
+          </g>
+        </svg>
+        <div id="a-word" class="disp">create-fs-app</div>
+      </div>
+      <div id="a-endbar" class="abs mono"><span>npx create-fs-app@latest </span><span class="name">my-app</span></div>
+      <div id="a-url" class="abs mono">create-fs-app.vercel.app</div>
+    </div>
+
+    <div id="a-ink" class="abs">
+      <div id="a-claim" class="abs disp"><span class="w">Start</span> <span class="w">building</span></div>
+    </div>
+
+    <div id="a-cursor" class="abs"><svg viewBox="5 3 13 19"><path d="M5 3 L5 19 L9 15 L12 22 L15 20.5 L11.5 14 L18 14 Z" fill="#23262b" stroke="#ece6d6" stroke-width="1.1" stroke-linejoin="round" /></svg></div>
+    <div id="a-beat-hook" class="clip" data-beat="hook" data-start="0" data-duration="2.5" data-track-index="9" data-layout-ignore></div>
+    <div id="a-beat-pile" class="clip" data-beat="pile" data-start="2.5" data-duration="3.5" data-track-index="9" data-layout-ignore></div>
+    <div id="a-beat-command" class="clip" data-beat="command" data-start="6.0" data-duration="2.0" data-track-index="9" data-layout-ignore></div>
+    <div id="a-beat-pick" class="clip" data-beat="pick" data-start="8.0" data-duration="4.5" data-track-index="9" data-layout-ignore></div>
+    <div id="a-beat-review" class="clip" data-beat="review" data-start="12.5" data-duration="2.3" data-track-index="9" data-layout-ignore></div>
+    <div id="a-beat-descent" class="clip" data-beat="descent" data-start="14.8" data-duration="7.8" data-track-index="9" data-layout-ignore></div>
+    <div id="a-beat-bedrock" class="clip" data-beat="bedrock" data-start="22.6" data-duration="4.2" data-track-index="9" data-layout-ignore></div>
+    <div id="a-beat-site" class="clip" data-beat="site" data-start="26.8" data-duration="3.2" data-track-index="9" data-layout-ignore></div>
+    <div id="a-beat-claim" class="clip" data-beat="claim" data-start="30.0" data-duration="2.9" data-track-index="9" data-layout-ignore></div>
+    <div id="a-beat-end" class="clip" data-beat="end" data-start="32.9" data-duration="3.1" data-track-index="9" data-layout-ignore></div>
+    <div id="a-grain" class="abs" data-layout-ignore></div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const q = (s) => document.querySelector(s);
+      const qa = (s) => Array.from(document.querySelectorAll(s));
+      const INK = "#23262b", ON_INK = "#ece6d6", RULE = "#9b9584", MUTED = "#5e5c54";
+      const HIDE_R = "inset(0% 100% 0% 0%)", SHOW = "inset(0% 0% 0% 0%)", HIDE_B = "inset(0% 0% 100% 0%)";
+      const print = (el, t, d = 0.16, first = true) => tl.fromTo(el, { clipPath: HIDE_R }, { clipPath: SHOW, duration: d, ease: "power2.out", immediateRender: first }, t);
+      const liftOut = (el, t, d = 0.24) => tl.to(el, { clipPath: HIDE_B, y: "-=24", duration: d, ease: "power3.in" }, t);
+      const words = (els, t, gap = 0.067) => els.forEach((w, i) => tl.fromTo(w, { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.13, ease: "power2.out" }, t + i * gap));
+      // position of an element relative to the world (offsets ignore CSS transforms)
+      const world = q("#a-cam");
+      function pos(el) { let x = 0, y = 0, n = el; while (n && n !== world) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; } return { x, y, w: el.offsetWidth, h: el.offsetHeight }; }
+      const centre = (el, dx = 0.5, dy = 0.55) => { const p = pos(el); return { x: p.x + p.w * dx, y: p.y + p.h * dy }; };
+
+      // ---- initial states
+      gsap.set("#a-cam", { x: 0, y: 0, scale: 1, transformOrigin: "0 0" });
+      qa(".a-band").forEach((b) => gsap.set(b, { clipPath: HIDE_B }));
+      qa(".a-band svg").forEach((s) => gsap.set(s, { y: -24 }));
+      qa(".a-lab .meta").forEach((m) => gsap.set(m, { clipPath: HIDE_R }));
+      qa(".a-lab .check").forEach((c) => gsap.set(c, { opacity: 0, scale: 1.25 }));
+      gsap.set("#a-edge", { opacity: 0 });
+      gsap.set(["#a-bar", "#a-wiz", "#a-review", "#a-hint", "#a-orm", "#a-log"], { opacity: 0 });
+      gsap.set("#a-site", { clipPath: "inset(0% 0% 100% 0%)", opacity: 0 });
+      gsap.set(["#a-ink", "#a-end", "#a-cursor"], { opacity: 0 });
+
+      // ---- 1. hook: Stop configuring
+      // frame 0 is the thumbnail: the title is already on the paper
+      tl.to("#a-title", { opacity: 0, filter: "blur(8px)", duration: 0.2, ease: "power3.in" }, 2.3);
+
+      // ---- 2. tension: the real "Would create" list piles up, accelerating
+      const lines = qa("#a-pile .ln");
+      const pileT = lines.map((_, i) => 2.5 + 3.3 * Math.pow(i / (lines.length - 1), 0.7));
+      lines.forEach((ln, i) => print(ln, pileT[i], 0.12));
+
+      // ---- 3. reveal: the command bar slides over the pile
+      tl.set("#a-bar", { opacity: 1 }, 6.0);
+      tl.fromTo("#a-bar", { x: -1400, filter: "blur(12px)" }, { x: 0, filter: "blur(0px)", duration: 0.5, ease: "expo.out" }, 6.0);
+      tl.to("#a-pile", { clipPath: HIDE_B, y: -24, duration: 0.24, ease: "power3.in" }, 6.3);
+      gsap.set("#a-bar .enter", { clipPath: HIDE_R });
+      print("#a-bar .enter", 7.7, 0.08, false);
+      tl.to("#a-bar", { scale: 0.985, transformOrigin: "50% 50%", duration: 0.033, ease: "none" }, 7.7);
+      tl.to("#a-bar", { scale: 1, duration: 0.066, ease: "power2.out" }, 7.77);
+      tl.to("#a-bar", { y: -290, scale: 0.6, transformOrigin: "0% 0%", duration: 0.45, ease: "power3.inOut" }, 8.0);
+
+      // ---- 4. proof: pick the stack on the site's chips
+      tl.set("#a-wiz", { opacity: 1 }, 8.3);
+      ["#a-row-fe .lab", "#a-row-fe .chips", "#a-row-be .lab", "#a-row-be .chips", "#a-row-db .lab", "#a-row-db .chips"].forEach((s, i) => print(s, 8.3 + i * 0.07, 0.18));
+      const sel = (id, t) => tl.set(id, { backgroundColor: INK, color: ON_INK }, t);
+      const unsel = (id, t) => tl.set(id, { backgroundColor: "rgba(0,0,0,0)", color: INK }, t);
+      const press = (id, t) => { tl.to(id, { scale: 0.96, duration: 0.033, ease: "none" }, t); tl.to(id, { scale: 1, duration: 0.07, ease: "power2.out" }, t + 0.033); };
+      const dis = ["#a-c-nest", "#a-c-hono", "#a-c-fastify"];
+      // cursor path: [arrive time, target]
+      const cur = q("#a-cursor");
+      const stops = [
+        [9.0, "#a-c-vue"], [9.8, "#a-c-next"], [10.5, "#a-c-nest"], [11.15, "#a-c-pg"]
+      ];
+      tl.set(cur, { opacity: 1, x: 1960, y: 1120 }, 8.55);
+      let lastT = 8.55;
+      stops.forEach(([t, id]) => {
+        const c = centre(q(id));
+        tl.to(cur, { x: c.x, y: c.y, duration: Math.min(0.5, t - lastT), ease: "power2.inOut" }, t - Math.min(0.5, t - lastT));
+        tl.to(cur, { scale: 0.88, transformOrigin: "0% 0%", duration: 0.033, ease: "none" }, t + 0.02);
+        tl.to(cur, { scale: 1, duration: 0.08, ease: "power2.out" }, t + 0.053);
+        press(id, t + 0.02);
+        lastT = t + 0.1;
+      });
+      // Vue picked: backends without a Vue template turn dashed, the CLI's hint prints
+      sel("#a-c-vue", 9.02);
+      dis.forEach((d) => tl.set(d, { borderStyle: "dashed", borderColor: RULE, color: MUTED }, 9.02));
+      tl.set("#a-hint", { opacity: 1 }, 9.05);
+      print("#a-hint", 9.05, 0.18);
+      // Next.js picked: every backend is available again
+      unsel("#a-c-vue", 9.82); sel("#a-c-next", 9.82);
+      dis.forEach((d) => tl.set(d, { borderStyle: "solid", borderColor: INK, color: INK }, 9.82));
+      tl.to("#a-hint", { clipPath: HIDE_B, duration: 0.2, ease: "power3.in" }, 9.84);
+      sel("#a-c-nest", 10.52);
+      sel("#a-c-pg", 11.17);
+      tl.set("#a-orm", { opacity: 1 }, 11.45);
+      print("#a-orm", 11.45, 0.22);
+
+      // ---- 5. proof: review box, then Create project
+      tl.to(cur, { x: 1100, y: 760, duration: 0.5, ease: "power2.inOut" }, 11.7);
+      ["#a-row-fe", "#a-row-be", "#a-row-db", "#a-orm"].forEach((s, i) => liftOut(s, 12.4 + i * 0.05));
+      tl.set("#a-review", { opacity: 1 }, 12.55);
+      tl.fromTo("#a-review", { clipPath: HIDE_B }, { clipPath: SHOW, duration: 0.35, ease: "power3.out" }, 12.55);
+      ["#a-rv1", "#a-rv2", "#a-rv3", "#a-rv4", "#a-rv5"].forEach((s, i) => print(s, 12.85 + i * 0.12, 0.16));
+      ["#a-ready", "#a-opt-create", "#a-opt-change", "#a-opt-cancel"].forEach((s, i) => print(s, 13.55 + i * 0.08, 0.16));
+      const cp = centre(q("#a-opt-create"), 0.3, 0.55);
+      tl.to(cur, { x: cp.x, y: cp.y, duration: 0.55, ease: "power2.inOut" }, 14.2);
+      tl.to(cur, { scale: 0.88, transformOrigin: "0% 0%", duration: 0.033, ease: "none" }, 14.8);
+      tl.to(cur, { scale: 1, duration: 0.08, ease: "power2.out" }, 14.833);
+      sel("#a-opt-create", 14.8);
+      press("#a-opt-create", 14.8);
+
+      // ---- 6. the descent: the click starts the camera push on the same frame
+      tl.to(cur, { x: -300, y: 400, duration: 0.5, ease: "power3.in" }, 14.85);
+      tl.set(cur, { opacity: 0 }, 15.36);
+      tl.to("#a-cam", { scale: 2, x: -1800, y: -350, duration: 0.8, ease: "power2.inOut" }, 14.8);
+      tl.to("#a-cam", { y: -1076, duration: 7.0, ease: "power1.inOut" }, 15.6);
+      tl.set(["#a-bar", "#a-review", "#a-wiz"], { opacity: 0 }, 15.7);
+      const bands = [
+        ["frontend", 250, 463.3, 15.5, 17.1],
+        ["packages", 463.3, 548.7, 17.1, 17.8],
+        ["backend", 548.7, 762, 17.8, 19.4],
+        ["orm", 762, 847.3, 19.4, 20.1],
+        ["database", 847.3, 1018, 20.1, 22.6],
+      ];
+      tl.set("#a-edge", { opacity: 1 }, 15.5);
+      bands.forEach(([k, y0, y1, t0, t1]) => {
+        const d = t1 - t0;
+        tl.to("#a-band-" + k, { clipPath: SHOW, duration: d, ease: "power1.inOut" }, t0);
+        tl.to("#a-band-" + k + " svg", { y: 0, duration: d, ease: "power1.inOut" }, t0);
+        tl.fromTo("#a-edge", { y: y0 - 250 }, { y: y1 - 250, duration: d, ease: "power1.inOut", immediateRender: false }, t0);
+        tl.to("#a-lab-" + k + " .path", { color: INK, duration: 0.1, ease: "none" }, t1);
+        tl.to("#a-lab-" + k + " .meta", { clipPath: SHOW, duration: 0.22, ease: "power2.out" }, t1 + 0.04);
+        tl.to("#a-lab-" + k + " .check", { opacity: 1, scale: 1, duration: 0.12, ease: "power4.out" }, t1 + 0.02);
+      });
+      tl.set("#a-edge", { opacity: 0 }, 22.62);
+
+      // ---- 7. payoff: bedrock, pull back, the real site, zoom through its command bar
+      tl.to("#a-cam", { y: -1062, duration: 0.06, ease: "power2.out" }, 22.6);
+      tl.to("#a-cam", { y: -1076, duration: 0.22, ease: "power2.out" }, 22.66);
+      tl.to("#a-cam", { scale: 1, x: 0, y: 0, duration: 2.1, ease: "power2.inOut" }, 22.95);
+      tl.set("#a-log", { opacity: 1 }, 24.4);
+      qa("#a-log .ln").forEach((ln, i) => print(ln, 24.4 + i * 0.12, 0.14));
+      tl.set("#a-site", { opacity: 1 }, 26.8);
+      // the live page prints down over the drawing; its own core lands exactly on the drawn one
+      tl.to("#a-site", { clipPath: SHOW, duration: 1.2, ease: "power2.inOut" }, 26.8);
+      tl.to("#a-cam", { scale: 0.83333, x: 162.8, y: -19.33, duration: 1.4, ease: "power2.inOut" }, 26.8);
+      // zoom through the command bar: screenshot point (780, 650) = world (740.6, 803.2) is bar ink,
+      // clear of its text by 38 px or more; at world scale 14 the frame shows only that ink (from 29.9 s)
+      // The zoom keeps that point under the camera (geometric scale) while it slides to the frame centre.
+      const zp = { p: 0 }, cam = q("#a-cam");
+      tl.to(zp, { p: 1, duration: 0.5, ease: "power2.in", onUpdate: () => {
+        const p = zp.p, s = 0.83333 * Math.pow(14 / 0.83333, p);
+        const px = 780 + (960 - 780) * p, py = 650 + (540 - 650) * p;
+        gsap.set(cam, { scale: s, x: px - 740.6 * s, y: py - 803.2 * s });
+      } }, 29.4);
+
+      // ---- 8. claim on the bar's ink
+      tl.set("#a-ink", { opacity: 1 }, 30.0);
+      words(qa("#a-claim .w"), 30.12, 0.1);
+
+      // ---- 9. end card: the ink lifts out, the mark drops in like core segments
+      tl.set("#a-end", { opacity: 1 }, 32.9);
+      tl.fromTo("#a-ink", { clipPath: SHOW }, { clipPath: HIDE_B, duration: 0.3, ease: "power3.in", immediateRender: false }, 32.9);
+      ["#a-f-tan", "#a-f-orange", "#a-f-teal"].forEach((f, i) => tl.fromTo(f, { y: -260, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: "expo.out" }, 33.05 + i * 0.1));
+      tl.fromTo("#a-f-line", { opacity: 0 }, { opacity: 1, duration: 0.1, ease: "none" }, 33.38);
+      tl.fromTo("#a-word", { clipPath: HIDE_R }, { clipPath: SHOW, duration: 0.25, ease: "power2.out" }, 33.25);
+      tl.fromTo("#a-endbar", { xPercent: -50, clipPath: HIDE_R }, { xPercent: -50, clipPath: SHOW, duration: 0.22, ease: "power2.out" }, 33.3);
+      tl.fromTo("#a-url", { clipPath: HIDE_R }, { clipPath: SHOW, duration: 0.2, ease: "power2.out" }, 33.38);
+      tl.set({}, {}, 36);
+
+      window.__timelines["a-drilled"] = tl;
+    })();
+  </script>
+</template>

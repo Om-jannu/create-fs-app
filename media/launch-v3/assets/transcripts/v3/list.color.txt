@@ -1,0 +1,27 @@
+⠧[1G[0K
+[1mTemplates (12 of 12)[22m
+
+[2m  backend  data                  notes[22m
+[38;2;46;196;182m[1mNext.js[22m[39m
+  [38;2;255;122;82mNestJS[39m   [38;2;194;161;115mPostgreSQL · Prisma[39m   [2mJWT available[22m
+  [38;2;255;122;82mExpress[39m  [38;2;194;161;115mPostgreSQL · Prisma[39m   [2mJWT available[22m
+  [38;2;255;122;82mExpress[39m  [38;2;194;161;115mMongoDB · Mongoose[39m    [2mJWT available[22m
+  [38;2;255;122;82mNestJS[39m   [38;2;194;161;115mMongoDB · Mongoose[39m    [2mJWT available[22m
+  [38;2;255;122;82mHono[39m     [38;2;194;161;115mPostgreSQL · Drizzle[39m
+  [38;2;255;122;82mFastify[39m  [38;2;194;161;115mPostgreSQL · Prisma[39m
+  [38;2;255;122;82mExpress[39m  [38;2;194;161;115mSQLite · Drizzle[39m      [2mno Docker · JWT available[22m
+[38;2;46;196;182m[1mReact[22m[39m
+  [38;2;255;122;82mExpress[39m  [38;2;194;161;115mMongoDB · Mongoose[39m    [2mJWT available[22m
+  [38;2;255;122;82mNestJS[39m   [38;2;194;161;115mPostgreSQL · Prisma[39m   [2mJWT available[22m
+  [38;2;255;122;82mExpress[39m  [38;2;194;161;115mPostgreSQL · Prisma[39m   [2mJWT available[22m
+  [38;2;255;122;82mNestJS[39m   [38;2;194;161;115mMongoDB · Mongoose[39m    [2mJWT available[22m
+[38;2;46;196;182m[1mVue[22m[39m
+  [38;2;255;122;82mExpress[39m  [38;2;194;161;115mPostgreSQL · Prisma[39m   [2mJWT available[22m
+
+[2mDetails:[22m [38;2;46;196;182mcreate-fs-app info nextjs-nestjs-postgresql-prisma[39m
+[2mCreate a project:[22m
+  [38;2;46;196;182mnpx create-fs-app my-app[39m
+  [38;2;46;196;182mnpx create-fs-app my-app --frontend next.js --backend nest.js[39m
+  [38;2;46;196;182mnpx create-fs-app my-app --template <uuid>[39m  [2m(contributed)[22m
+
+⠙[1G[0K

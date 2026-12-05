@@ -129,6 +129,11 @@ export function nodeRange(range: string): string {
   if (!match) return range;
   return '≥' + match[1].replace(/(\.0)+$/, '');
 }
+/** "Node.js 20.19 or newer" for ">=20.19.0"; "Node.js <range>" for other ranges. */
+export function nodeRequirement(range: string): string {
+  const shown = nodeRange(range);
+  return shown.startsWith('≥') ? `Node.js ${shown.slice(1)} or newer` : `Node.js ${shown}`;
+}
 
 /** Unique database · ORM pairs in registry order. */
 export function dataPairs(templates: readonly StackTemplate[]): Array<{ database: string; orm: string }> {

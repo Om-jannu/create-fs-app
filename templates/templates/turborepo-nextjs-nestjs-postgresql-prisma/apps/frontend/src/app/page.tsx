@@ -113,7 +113,7 @@ export default function Home() {
           <div className="row">
             <span className="k">backend</span>
             <span className="v">
-              NestJS 11{" "}
+              NestJS 12{" "}
               <span className="note">Swagger · class-validator</span>
             </span>
           </div>

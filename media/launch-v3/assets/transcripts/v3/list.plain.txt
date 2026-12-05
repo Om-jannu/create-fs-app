@@ -1,0 +1,26 @@
+
+Templates (12 of 12)
+
+  backend  data                  notes
+Next.js
+  NestJS   PostgreSQL · Prisma   JWT available
+  Express  PostgreSQL · Prisma   JWT available
+  Express  MongoDB · Mongoose    JWT available
+  NestJS   MongoDB · Mongoose    JWT available
+  Hono     PostgreSQL · Drizzle
+  Fastify  PostgreSQL · Prisma
+  Express  SQLite · Drizzle      no Docker · JWT available
+React
+  Express  MongoDB · Mongoose    JWT available
+  NestJS   PostgreSQL · Prisma   JWT available
+  Express  PostgreSQL · Prisma   JWT available
+  NestJS   MongoDB · Mongoose    JWT available
+Vue
+  Express  PostgreSQL · Prisma   JWT available
+
+Details: create-fs-app info nextjs-nestjs-postgresql-prisma
+Create a project:
+  npx create-fs-app my-app
+  npx create-fs-app my-app --frontend next.js --backend nest.js
+  npx create-fs-app my-app --template <uuid>  (contributed)
+

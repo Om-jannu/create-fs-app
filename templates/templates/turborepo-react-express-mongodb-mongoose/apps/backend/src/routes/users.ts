@@ -15,7 +15,7 @@ userRouter.patch('/:id', async (req, res) => {
   const id = IdSchema.parse(req.params.id);
   const { name, email } = UpdateSchema.parse(req.body);
   // Explicit $set of known fields: the request body never becomes the update document
-  const u = await User.findByIdAndUpdate(id, { $set: { name, email } }, { new: true, runValidators: true });
+  const u = await User.findByIdAndUpdate(id, { $set: { name, email } }, { returnDocument: 'after', runValidators: true });
   if (!u) { res.status(404).json({ message: 'Not found' }); return; }
   res.json(u);
 });

@@ -5,8 +5,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        For a new official or contributed **template** (new stack combination), please open
-        an issue on the [templates repository](https://github.com/Om-jannu/create-fs-app-templates) instead.
+        For a new official or contributed **template** (new stack combination), please use the
+        **Template request** form instead.
 
   - type: textarea
     id: problem

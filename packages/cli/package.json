@@ -1,10 +1,10 @@
 {
   "name": "create-fs-app",
   "version": "3.0.0",
-  "description": "A CLI tool to create customizable full-stack monorepo applications",
+  "description": "Create a full-stack TypeScript monorepo from one command: a frontend, a backend and a database, already connected.",
   "main": "./dist/index.js",
   "bin": {
-    "create-fs-app": "./dist/index.js"
+    "create-fs-app": "dist/index.js"
   },
   "type": "module",
   "files": [
@@ -35,22 +35,31 @@
   },
   "keywords": [
     "full-stack",
+    "fullstack",
     "monorepo",
     "turborepo",
-    "react",
-    "next.js",
-    "express",
-    "nest.js",
     "typescript",
     "cli",
     "scaffolding",
-    "boilerplate"
+    "boilerplate",
+    "starter",
+    "next.js",
+    "nest.js",
+    "react",
+    "vue",
+    "express",
+    "fastify",
+    "hono",
+    "prisma",
+    "drizzle",
+    "mongoose",
+    "docker"
   ],
   "author": "Om Jannu",
   "license": "ISC",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Om-jannu/create-fs-app.git"
+    "url": "git+https://github.com/Om-jannu/create-fs-app.git"
   },
   "bugs": {
     "url": "https://github.com/Om-jannu/create-fs-app/issues"
@@ -73,6 +82,6 @@
     "vitest": "^4.0.0"
   },
   "engines": {
-    "node": ">=20.19.0"
+    "node": "^20.19.0 || ^22.12.0 || >=24.0.0"
   }
 }

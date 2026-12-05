@@ -1,0 +1,116 @@
+⠼[1G[0K┌  create-fs-app v3.0.0
+[?25l│
+◆  Frontend
+│  ● Next.js (v16 · App Router)
+│  ○ React
+│  ○ Vue
+│  ↑/↓ to navigate • Enter: confirm
+└
+[999D[7A[1B[J◇  Frontend
+│  Next.js
+[?25h[?25l│
+◆  Backend
+│  ● NestJS (v11 · REST)
+│  ○ Express
+│  ○ Hono
+│  ○ Fastify
+│  ↑/↓ to navigate • Enter: confirm
+└
+[999D[8A[1B[J◇  Backend
+│  NestJS
+[?25h[?25l│
+◆  Database
+│  ● PostgreSQL (v16)
+│  ○ MongoDB
+│  ↑/↓ to navigate • Enter: confirm
+└
+[999D[6A[1B[J◇  Database
+│  PostgreSQL
+[?25h│
+●  ORM: Prisma (only option)
+[?25l│
+◆  Package manager
+│  ● npm (bundled with Node.js, detected)
+│  ○ pnpm
+│  ○ yarn
+│  ↑/↓ to navigate • Enter: confirm
+└
+[999D[7A[1B[J◇  Package manager
+│  npm
+[?25h[?25l│
+◆  Extras
+│  ◼ ESLint (lint scripts + configs)
+│  ◼ Prettier (format script)
+│  ◼ Docker (database compose file + app Dockerfiles)
+│  ◻ GitHub Actions CI
+│  ◼ Initialize git (git init + first commit)
+│  ↑/↓ to navigate • Space: select • Enter: confirm
+└
+[999D[9A[1B[J◇  Extras
+│  ESLint, Prettier, Docker, Initialize git
+[?25h[?25l│
+◆  Authentication
+│  ● None (no auth code)
+│  ○ JWT
+│  ↑/↓ to navigate • Enter: confirm
+└
+[999D[6A[1B[J◇  Authentication
+│  None
+[?25h[?25l│
+◆  Install dependencies now?
+│  ○ Yes / ● No
+└
+[999D[4A[1B[J◇  Install dependencies now?
+│  No
+[?25h│
+◇  Review ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│    my-app  Turborepo · npm · node ≥20.19                                     │
+│    ├─ apps/frontend        Next.js 16     :3000  App Router · Tailwind CSS…  │
+│    ├─ packages/*           eslint-config · typescript-config                 │
+│    ├─ apps/backend         NestJS 11      :3001  REST · Swagger /api         │
+│    ├─ apps/backend/prisma  Prisma 7              schema · migrations         │
+│    └─ database             PostgreSQL 16  :5432  docker compose              │
+│                                                                              │
+│    template  turborepo-nextjs-nestjs-postgresql-prisma                       │
+│    extras    ESLint, Prettier, Docker, git init                              │
+│    auth      none                                                            │
+│    install   no                                                              │
+│                                                                              │
+├──────────────────────────────────────────────────────────────────────────────╯
+[?25l│
+◆  Ready?
+│  ● Create project
+│  ○ Change an answer
+│  ○ Cancel
+│  ↑/↓ to navigate • Enter: confirm
+└
+[999D[7A[1B[J◇  Ready?
+│  Create project
+[?25h[?25l│
+◒  Downloading template[1G[J◐  Downloading template[1G[J◓  Downloading template[1G[J◑  Downloading template[1G[J◒  Downloading template[1G[J◐  Downloading template[1G[J◓  Downloading template[1G[J◑  Downloading template[1G[J◒  Downloading template.[1G[J◐  Downloading template.[1G[J◓  Downloading template.[1G[J◑  Downloading template.[1G[J◇  Template downloaded  1.0s
+[?25h[?25l│
+[1G[J◒  Customizing project[1G[J◇  Project customized  0.1s
+[?25h[?25l│
+[1G[J◒  Initializing git[1G[J◇  Git repository initialized  0.2s
+[?25h
+✓ my-app is ready  1.3s
+
+  my-app  Turborepo · npm · node ≥20.19
+  ├─ apps/frontend        Next.js 16     :3000  App Router · Tailwind CSS 4
+  ├─ packages/*           eslint-config · typescript-config
+  ├─ apps/backend         NestJS 11      :3001  REST · Swagger /api
+  ├─ apps/backend/prisma  Prisma 7              schema · migrations
+  └─ database             PostgreSQL 16  :5432  docker compose
+
+Next steps
+  cd my-app
+  npm install
+  cp apps/backend/.env.example apps/backend/.env
+  cp apps/frontend/.env.local.example apps/frontend/.env.local
+  docker compose up -d
+  npm run dev
+│
+└  Done
+
+⠙[1G[0K

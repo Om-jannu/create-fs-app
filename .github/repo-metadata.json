@@ -1,0 +1,29 @@
+{
+  "_comment": "What the GitHub repo should show: the About text and topics (GitHub allows at most 20). Apply with gh repo edit; see RELEASING.md.",
+  "repo": "Om-jannu/create-fs-app",
+  "branch": "master",
+  "site": "https://create-fs-app.vercel.app",
+  "description": "Create a full-stack TypeScript monorepo from one command: a frontend, a backend and a database, already connected.",
+  "homepage": "https://create-fs-app.vercel.app",
+  "topics": [
+    "cli",
+    "scaffolding",
+    "starter",
+    "turborepo",
+    "monorepo",
+    "typescript",
+    "full-stack",
+    "nextjs",
+    "react",
+    "vue",
+    "nestjs",
+    "express",
+    "fastify",
+    "hono",
+    "prisma",
+    "drizzle",
+    "mongoose",
+    "docker",
+    "npm-package"
+  ]
+}

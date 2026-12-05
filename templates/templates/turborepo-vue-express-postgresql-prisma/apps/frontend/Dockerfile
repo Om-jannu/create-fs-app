@@ -1,4 +1,5 @@
 # Build from the project root: docker build -f apps/frontend/Dockerfile -t my-app-frontend .
+# Another backend URL: add --build-arg VITE_API_URL=https://api.example.com
 # Run your package manager's install first: the image installs from the lockfile.
 FROM node:22-alpine AS base
 RUN apk add --no-cache libc6-compat
@@ -12,6 +13,9 @@ RUN if [ -f package-lock.json ]; then npm ci; \
     elif [ -f yarn.lock ]; then corepack enable yarn && yarn install --frozen-lockfile; \
     else echo "No lockfile found. Run npm/pnpm/yarn install in the project root before docker build." && exit 1; \
     fi
+# VITE_API_URL is built into the browser bundle
+ARG VITE_API_URL=http://localhost:3001
+ENV VITE_API_URL=$VITE_API_URL
 RUN ./node_modules/.bin/turbo run build --filter=./apps/frontend
 
 FROM nginx:stable-alpine AS runner

@@ -69,10 +69,21 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          # The notes are the version's own section of CHANGELOG.md (up to the next "## [" heading).
+          CHANGES=$(VERSION="$VERSION" awk '
+            $0 ~ "^## \\[" ENVIRON["VERSION"] "\\]" { found = 1; next }
+            found && /^## \[/ { exit }
+            found { print }
+          ' CHANGELOG.md)
           {
             echo "## What's Changed"
             echo ""
-            echo "See [CHANGELOG.md](https://github.com/Om-jannu/create-fs-app/blob/master/CHANGELOG.md) for details."
+            if [ -n "$(echo "$CHANGES" | tr -d '[:space:]')" ]; then
+              echo "$CHANGES"
+            else
+              echo "See [CHANGELOG.md](https://github.com/Om-jannu/create-fs-app/blob/master/CHANGELOG.md) for details."
+            fi
             echo ""
             echo "## Installation"
             echo ""
@@ -83,12 +94,12 @@ jobs:
             echo "## Links"
             echo ""
             echo "- [npm package](https://www.npmjs.com/package/create-fs-app)"
-            echo "- [Documentation](https://github.com/Om-jannu/create-fs-app#readme)"
+            echo "- [Documentation](https://create-fs-app.vercel.app/docs)"
+            echo "- [Full changelog](https://github.com/Om-jannu/create-fs-app/blob/master/CHANGELOG.md)"
           } > release-notes.md
           gh release create "${{ github.ref_name }}" \
             --title "Release ${{ github.ref_name }}" \
             --notes-file release-notes.md
-
       - name: Summary
         run: |
           echo "## 🎉 Published to npm!" >> $GITHUB_STEP_SUMMARY

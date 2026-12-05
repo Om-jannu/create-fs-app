@@ -1,0 +1,443 @@
+<template>
+  <style>
+    @font-face { font-family: "Barlow Condensed"; font-weight: 700; src: url("assets/fonts/BarlowCondensed-Bold.ttf") format("truetype"); }
+    @font-face { font-family: "JetBrains Mono"; font-weight: 400; src: url("assets/fonts/JetBrainsMono-Regular.woff2") format("woff2"); }
+    @font-face { font-family: "JetBrains Mono"; font-weight: 500; src: url("assets/fonts/JetBrainsMono-Medium.woff2") format("woff2"); }
+    @font-face { font-family: "JetBrains Mono"; font-weight: 600; src: url("assets/fonts/JetBrainsMono-SemiBold.woff2") format("woff2"); }
+    @font-face { font-family: "JetBrains Mono"; font-weight: 700; src: url("assets/fonts/JetBrainsMono-Bold.ttf") format("truetype"); }
+
+    #root {
+      position: absolute; inset: 0; overflow: hidden;
+      background: var(--color-ground, #ece6d6); color: var(--color-ink, #23262b);
+      font-family: "JetBrains Mono", monospace;
+      --ink: var(--color-ink, #23262b); --paper: var(--color-ground, #ece6d6); --orange: var(--color-accent, #ff7a52);
+      --muted: #5e5c54; --rule: #9b9584; --on-ink: #ece6d6; --on-ink-muted: #b9b2a0;
+    }
+    #root .abs { position: absolute; }
+    #root .disp { font-family: "Barlow Condensed", sans-serif; font-weight: 700; letter-spacing: -0.015em; line-height: 0.98; }
+    #b-strip { left: 0; top: 0; width: 1920px; height: 150px; background: var(--paper); }
+    #b-strip-t { left: 120px; top: 30px; font-size: 96px; white-space: pre; }
+    #b-grid { left: 0; top: 0; width: 1920px; height: 1080px; }
+    .pane { position: absolute; width: 640px; height: 465px; background: var(--ink); color: var(--on-ink); border: 3px solid var(--paper); box-sizing: border-box; overflow: hidden; }
+    .pane .ph, .pane .ph2 { position: absolute; left: 30px; font-size: 34px; font-weight: 600; white-space: pre; }
+    .pane .ph { top: 22px; } .pane .ph2 { top: 250px; }
+    .pane .pl { position: absolute; left: 30px; font-size: 28px; font-weight: 500; line-height: 36px; color: var(--on-ink-muted); white-space: pre; }
+    .pane .pl:nth-of-type(1) { }
+    .pane .cur { position: absolute; top: 24px; width: 17px; height: 34px; background: var(--on-ink-muted); }
+    .pane .cur2 { top: 252px; }
+    .pane .split { position: absolute; left: 0; top: 228px; width: 100%; height: 3px; background: var(--paper); }
+    #b-one { left: 640px; top: 615px; width: 640px; height: 465px; background: var(--ink); transform-origin: 50% 50%; }
+    #b-ver { left: 160px; top: 380px; white-space: pre; }
+    #b-ver .w1 { font-size: 230px; display: inline-block; }
+    #b-ver .w2 { font-family: "JetBrains Mono", monospace; font-weight: 600; font-size: 84px; letter-spacing: 0; display: inline-block; margin-left: 36px; }
+    #b-wiz { left: 160px; top: 70px; width: 1600px; height: 4000px; }
+    .wl { position: absolute; left: 0; font-size: 32px; line-height: 44px; font-weight: 500; white-space: pre; }
+    .wl.b { font-weight: 700; }
+    .wl.hd { font-weight: 700; }
+    .wl.mu, .wl .mu { color: var(--muted); }
+    .wl.sel { font-weight: 700; }
+    .wl.ok { font-weight: 700; font-size: 40px; }
+    .wl.ok .mu { font-size: 32px; font-weight: 500; }
+    .wl .port { display: inline-block; padding: 0 4px; margin: 0 -4px; }
+    #b-claim1, #b-claim2 { left: 160px; top: 410px; font-size: 220px; white-space: pre; }
+    #b-claim1 .w, #b-claim2 .w { display: inline-block; }
+    #b-end { left: 0; top: 0; width: 1920px; height: 1080px; background: var(--paper); z-index: 60; }
+    #b-lock { left: 0; top: 300px; width: 1920px; display: flex; justify-content: center; align-items: flex-end; gap: 34px; }
+    #b-mark { width: 146px; height: 150px; overflow: visible; }
+    #b-word { font-size: 104px; line-height: 0.9; }
+    #b-endbar { left: 50%; top: 520px; height: 112px; padding: 0 40px; background: var(--ink); color: var(--on-ink); display: flex; align-items: center; font-size: 50px; font-weight: 600; white-space: pre; }
+    #b-endbar .name { color: var(--orange); }
+    #b-url { left: 0; width: 1920px; top: 680px; text-align: center; font-size: 38px; font-weight: 600; }
+
+    #b-grain { left: 0; top: 0; width: 1920px; height: 1080px; z-index: 90; pointer-events: none; opacity: 0.03;
+      background: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E"); }
+  </style>
+  <div id="root" data-composition-id="b-monday" data-width="1920" data-height="1080" data-duration="36">
+    <div id="b-grid" class="abs">
+      <div class="pane" id="b-p0" style="left:0px;top:150px"><div class="ph">apps/frontend</div><div class="cur" id="b-p0-cur" style="left:309px"></div><div class="pl" id="b-p0-l0" style="top:80px">next.config.ts</div><div class="pl" id="b-p0-l1" style="top:118px">package.json</div><div class="pl" id="b-p0-l2" style="top:156px">Dockerfile</div><div class="split" id="b-p0-split"></div><div class="ph2" id="b-p0-h2">apps/frontend/src/app</div><div class="cur cur2" id="b-p0-cur2" style="left:472px"></div><div class="pl" id="b-p0-m0" style="top:306px">layout.tsx</div><div class="pl" id="b-p0-m1" style="top:344px">page.tsx</div><div class="pl" id="b-p0-m2" style="top:382px">globals.css</div></div><div class="pane" id="b-p1" style="left:640px;top:150px"><div class="ph">apps/backend</div><div class="cur" id="b-p1-cur" style="left:289px"></div><div class="pl" id="b-p1-l0" style="top:80px">nest-cli.json</div><div class="pl" id="b-p1-l1" style="top:118px">package.json</div><div class="pl" id="b-p1-l2" style="top:156px">Dockerfile</div><div class="split" id="b-p1-split"></div><div class="ph2" id="b-p1-h2">apps/backend/src</div><div class="cur cur2" id="b-p1-cur2" style="left:370px"></div><div class="pl" id="b-p1-m0" style="top:306px">main.ts</div><div class="pl" id="b-p1-m1" style="top:344px">app.module.ts</div><div class="pl" id="b-p1-m2" style="top:382px">rate-limit.ts</div></div><div class="pane" id="b-p2" style="left:1280px;top:150px"><div class="ph">schema.prisma</div><div class="cur" id="b-p2-cur" style="left:309px"></div><div class="pl" id="b-p2-l0" style="top:80px">apps/backend/prisma/</div><div class="pl" id="b-p2-l1" style="top:118px">apps/backend/prisma.config.ts</div><div class="pl" id="b-p2-l2" style="top:156px">src/prisma/prisma.service.ts</div><div class="split" id="b-p2-split"></div><div class="ph2" id="b-p2-h2">apps/backend/src/users</div><div class="cur cur2" id="b-p2-cur2" style="left:493px"></div><div class="pl" id="b-p2-m0" style="top:306px">users.module.ts</div><div class="pl" id="b-p2-m1" style="top:344px">users.service.ts</div><div class="pl" id="b-p2-m2" style="top:382px">dto/create-user.dto.ts</div></div><div class="pane" id="b-p3" style="left:0px;top:615px"><div class="ph">docker-compose.yml</div><div class="cur" id="b-p3-cur" style="left:411px"></div><div class="pl" id="b-p3-l0" style="top:80px">apps/backend/Dockerfile</div><div class="pl" id="b-p3-l1" style="top:118px">apps/frontend/Dockerfile</div><div class="pl" id="b-p3-l2" style="top:156px">.dockerignore</div><div class="split" id="b-p3-split"></div><div class="ph2" id="b-p3-h2">packages/eslint-config</div><div class="cur cur2" id="b-p3-cur2" style="left:493px"></div><div class="pl" id="b-p3-m0" style="top:306px">base.js</div><div class="pl" id="b-p3-m1" style="top:344px">next.js</div><div class="pl" id="b-p3-m2" style="top:382px">react-internal.js</div></div><div class="pane" id="b-p4" style="left:640px;top:615px"><div class="ph">turbo.json</div><div class="cur" id="b-p4-cur" style="left:248px"></div><div class="pl" id="b-p4-l0" style="top:80px">package.json</div><div class="pl" id="b-p4-l1" style="top:118px">.npmrc</div><div class="pl" id="b-p4-l2" style="top:156px">README.md</div><div class="split" id="b-p4-split"></div><div class="ph2" id="b-p4-h2">packages/typescript-config</div><div class="cur cur2" id="b-p4-cur2" style="left:574px"></div><div class="pl" id="b-p4-m0" style="top:306px">base.json</div><div class="pl" id="b-p4-m1" style="top:344px">nestjs.json</div><div class="pl" id="b-p4-m2" style="top:382px">nextjs.json</div></div><div class="pane" id="b-p5" style="left:1280px;top:615px"><div class="ph">.env.example</div><div class="cur" id="b-p5-cur" style="left:289px"></div><div class="pl" id="b-p5-l0" style="top:80px">apps/backend/.env.example</div><div class="pl" id="b-p5-l1" style="top:118px">apps/frontend/.env.local.example</div><div class="pl" id="b-p5-l2" style="top:156px">.gitignore</div><div class="split" id="b-p5-split"></div><div class="ph2" id="b-p5-h2">apps/frontend</div><div class="cur cur2" id="b-p5-cur2" style="left:309px"></div><div class="pl" id="b-p5-m0" style="top:306px">tsconfig.json</div><div class="pl" id="b-p5-m1" style="top:344px">eslint.config.mjs</div><div class="pl" id="b-p5-m2" style="top:382px">postcss.config.mjs</div></div>
+    </div>
+    <div id="b-strip" class="abs"><div id="b-strip-t" class="abs disp">New project: my-app</div></div>
+    <div id="b-one" class="abs"></div>
+    <div id="b-ver" class="abs disp"><span class="w1">create-fs-app</span><span class="w2">v3.0.0</span></div>
+    <div id="b-wiz" class="abs" data-layout-allow-overflow>
+        <div class="wl hd" id="b-w000" style="top:0px">┌  create-fs-app v3.0.0</div>
+        <div class="wl mu" id="b-w001" style="top:44px">│</div>
+        <div class="wl b" id="b-w002" style="top:88px">◆  Frontend</div>
+        <div class="wl " id="b-w003" style="top:132px">│  ●  Next.js (v16 · App Router)</div>
+        <div class="wl " id="b-w004" style="top:176px">│  ○  React</div>
+        <div class="wl " id="b-w005" style="top:220px">│  ○  Vue</div>
+        <div class="wl mu" id="b-w006" style="top:264px">│  ↑/↓ to navigate • Enter: confirm</div>
+        <div class="wl mu" id="b-w007" style="top:308px">└</div>
+        <div class="wl b" id="b-w008" style="top:88px">◇  Frontend</div>
+        <div class="wl " id="b-w009" style="top:132px">│  Next.js</div>
+        <div class="wl mu" id="b-w010" style="top:176px">│</div>
+        <div class="wl b" id="b-w011" style="top:220px">◆  Backend</div>
+        <div class="wl " id="b-w012" style="top:264px">│  ●  NestJS (v11 · REST)</div>
+        <div class="wl " id="b-w013" style="top:308px">│  ○  Express</div>
+        <div class="wl " id="b-w014" style="top:352px">│  ○  Hono</div>
+        <div class="wl " id="b-w015" style="top:396px">│  ○  Fastify</div>
+        <div class="wl mu" id="b-w016" style="top:440px">│  ↑/↓ to navigate • Enter: confirm</div>
+        <div class="wl mu" id="b-w017" style="top:484px">└</div>
+        <div class="wl b" id="b-w018" style="top:220px">◇  Backend</div>
+        <div class="wl " id="b-w019" style="top:264px">│  NestJS</div>
+        <div class="wl mu" id="b-w020" style="top:308px">│</div>
+        <div class="wl b" id="b-w021" style="top:352px">◆  Database</div>
+        <div class="wl " id="b-w022" style="top:396px">│  ●  PostgreSQL (v16)</div>
+        <div class="wl " id="b-w023" style="top:440px">│  ○  MongoDB</div>
+        <div class="wl mu" id="b-w024" style="top:484px">│  ↑/↓ to navigate • Enter: confirm</div>
+        <div class="wl mu" id="b-w025" style="top:528px">└</div>
+        <div class="wl b" id="b-w026" style="top:352px">◇  Database</div>
+        <div class="wl " id="b-w027" style="top:396px">│  PostgreSQL</div>
+        <div class="wl mu" id="b-w028" style="top:440px">│</div>
+        <div class="wl b" id="b-w029" style="top:484px">●  ORM: Prisma (only option)</div>
+        <div class="wl mu" id="b-w030" style="top:528px">│</div>
+        <div class="wl b" id="b-w031" style="top:572px">◆  Package manager</div>
+        <div class="wl " id="b-w032" style="top:616px">│  ●  npm (bundled with Node.js, detected)</div>
+        <div class="wl " id="b-w033" style="top:660px">│  ○  pnpm</div>
+        <div class="wl " id="b-w034" style="top:704px">│  ○  yarn</div>
+        <div class="wl mu" id="b-w035" style="top:748px">│  ↑/↓ to navigate • Enter: confirm</div>
+        <div class="wl mu" id="b-w036" style="top:792px">└</div>
+        <div class="wl b" id="b-w037" style="top:572px">◇  Package manager</div>
+        <div class="wl " id="b-w038" style="top:616px">│  npm</div>
+        <div class="wl mu" id="b-w039" style="top:660px">│</div>
+        <div class="wl b" id="b-w040" style="top:704px">◆  Extras</div>
+        <div class="wl " id="b-w041" style="top:748px">│  ◼  ESLint (lint scripts + configs)</div>
+        <div class="wl " id="b-w042" style="top:792px">│  ◼  Prettier (format script)</div>
+        <div class="wl " id="b-w043" style="top:836px">│  ◼  Docker (database compose file + app Dockerfiles)</div>
+        <div class="wl " id="b-w044" style="top:880px">│  ◻  GitHub Actions CI</div>
+        <div class="wl " id="b-w045" style="top:924px">│  ◼  Initialize git (git init + first commit)</div>
+        <div class="wl mu" id="b-w046" style="top:968px">│  ↑/↓ to navigate • Space: select • Enter: confirm</div>
+        <div class="wl mu" id="b-w047" style="top:1012px">└</div>
+        <div class="wl b" id="b-w048" style="top:704px">◇  Extras</div>
+        <div class="wl " id="b-w049" style="top:748px">│  ESLint, Prettier, Docker, Initialize git</div>
+        <div class="wl mu" id="b-w050" style="top:792px">│</div>
+        <div class="wl b" id="b-w051" style="top:836px">◆  Authentication</div>
+        <div class="wl " id="b-w052" style="top:880px">│  ●  None (no auth code)</div>
+        <div class="wl " id="b-w053" style="top:924px">│  ○  JWT</div>
+        <div class="wl mu" id="b-w054" style="top:968px">│  ↑/↓ to navigate • Enter: confirm</div>
+        <div class="wl mu" id="b-w055" style="top:1012px">└</div>
+        <div class="wl b" id="b-w056" style="top:836px">◇  Authentication</div>
+        <div class="wl " id="b-w057" style="top:880px">│  None</div>
+        <div class="wl mu" id="b-w058" style="top:924px">│</div>
+        <div class="wl b" id="b-w059" style="top:968px">◆  Install dependencies now?</div>
+        <div class="wl " id="b-w060" style="top:1012px">│  ○  Yes / ●  No</div>
+        <div class="wl mu" id="b-w061" style="top:1056px">└</div>
+        <div class="wl b" id="b-w062" style="top:968px">◇  Install dependencies now?</div>
+        <div class="wl " id="b-w063" style="top:1012px">│  No</div>
+        <div class="wl mu" id="b-w064" style="top:1056px">│</div>
+        <div class="wl b" id="b-w065" style="top:1100px">◇  Review ─────────────────────────────────────────────────────────────────────╮</div>
+        <div class="wl " id="b-w066" style="top:1144px">│                                                                              │</div>
+        <div class="wl " id="b-w067" style="top:1188px">│    my-app  Turborepo · npm · node ≥20.19                                     │</div>
+        <div class="wl " id="b-w068" style="top:1232px">│    ├─ apps/frontend        Next.js 16     :3000  App Router · Tailwind CSS…  │</div>
+        <div class="wl " id="b-w069" style="top:1276px">│    ├─ packages/*           eslint-config · typescript-config                 │</div>
+        <div class="wl " id="b-w070" style="top:1320px">│    ├─ apps/backend         NestJS 11      :3001  REST · Swagger /api         │</div>
+        <div class="wl " id="b-w071" style="top:1364px">│    ├─ apps/backend/prisma  Prisma 7              schema · migrations         │</div>
+        <div class="wl " id="b-w072" style="top:1408px">│    └─ database             PostgreSQL 16  :5432  docker compose              │</div>
+        <div class="wl " id="b-w073" style="top:1452px">│                                                                              │</div>
+        <div class="wl " id="b-w074" style="top:1496px">│    template  turborepo-nextjs-nestjs-postgresql-prisma                       │</div>
+        <div class="wl " id="b-w075" style="top:1540px">│    extras    ESLint, Prettier, Docker, git init                              │</div>
+        <div class="wl " id="b-w076" style="top:1584px">│    auth      none                                                            │</div>
+        <div class="wl " id="b-w077" style="top:1628px">│    install   no                                                              │</div>
+        <div class="wl " id="b-w078" style="top:1672px">│                                                                              │</div>
+        <div class="wl " id="b-w079" style="top:1716px">├──────────────────────────────────────────────────────────────────────────────╯</div>
+        <div class="wl " id="b-w080" style="top:1760px">│</div>
+        <div class="wl b" id="b-w081" style="top:1804px">◆  Ready?</div>
+        <div class="wl sel" id="b-w082" style="top:1848px">│  ●  Create project</div>
+        <div class="wl " id="b-w083" style="top:1892px">│  ○  Change an answer</div>
+        <div class="wl " id="b-w084" style="top:1936px">│  ○  Cancel</div>
+        <div class="wl mu" id="b-w085" style="top:1980px">│  ↑/↓ to navigate • Enter: confirm</div>
+        <div class="wl mu" id="b-w086" style="top:2024px">└</div>
+        <div class="wl b" id="b-w087" style="top:1804px">◇  Ready?</div>
+        <div class="wl " id="b-w088" style="top:1848px">│  Create project</div>
+        <div class="wl mu" id="b-w089" style="top:1892px">│</div>
+        <div class="wl spin" id="b-w090" style="top:1936px">◒  Downloading template</div>
+        <div class="wl b" id="b-w091" style="top:1936px">◇  Template downloaded  <span class="mu">1.0s</span></div>
+        <div class="wl mu" id="b-w092" style="top:1980px">│</div>
+        <div class="wl b" id="b-w093" style="top:2024px">◇  Project customized  <span class="mu">0.2s</span></div>
+        <div class="wl mu" id="b-w094" style="top:2068px">│</div>
+        <div class="wl b" id="b-w095" style="top:2112px">◇  Git repository initialized  <span class="mu">0.2s</span></div>
+        <div class="wl ok" id="b-w096" style="top:2156px">✓ my-app is ready  <span class="mu">1.3s</span></div>
+        <div class="wl " id="b-w097" style="top:2200px"> </div>
+        <div class="wl b" id="b-w098" style="top:2244px">  my-app  Turborepo · npm · node ≥20.19</div>
+        <div class="wl " id="b-w099" style="top:2288px">  ├─ apps/frontend        Next.js 16     <span class="port">:3000</span>  App Router · Tailwind CSS 4</div>
+        <div class="wl " id="b-w100" style="top:2332px">  ├─ packages/*           eslint-config · typescript-config</div>
+        <div class="wl " id="b-w101" style="top:2376px">  ├─ apps/backend         NestJS 11      <span class="port">:3001</span>  REST · Swagger /api</div>
+        <div class="wl " id="b-w102" style="top:2420px">  ├─ apps/backend/prisma  Prisma 7              schema · migrations</div>
+        <div class="wl " id="b-w103" style="top:2464px">  └─ database             PostgreSQL 16  <span class="port">:5432</span>  docker compose</div>
+        <div class="wl " id="b-w104" style="top:2508px"> </div>
+        <div class="wl b" id="b-w105" style="top:2552px">Next steps</div>
+        <div class="wl " id="b-w106" style="top:2596px">  cd my-app</div>
+        <div class="wl " id="b-w107" style="top:2640px">  npm install</div>
+        <div class="wl " id="b-w108" style="top:2684px">  cp apps/backend/.env.example apps/backend/.env</div>
+        <div class="wl " id="b-w109" style="top:2728px">  cp apps/frontend/.env.local.example apps/frontend/.env.local</div>
+        <div class="wl " id="b-w110" style="top:2772px">  docker compose up -d</div>
+        <div class="wl " id="b-w111" style="top:2816px">  npm run dev</div>
+        <div class="wl mu" id="b-w112" style="top:2860px">│</div>
+        <div class="wl b" id="b-w113" style="top:2904px">└  Done</div>
+    </div>
+    <div id="b-claim1" class="abs disp"><span class="w">Stop</span> <span class="w">configuring</span></div>
+    <div id="b-claim2" class="abs disp"><span class="w">Start</span> <span class="w">building</span></div>
+    <div id="b-end" class="abs" data-hold>
+      <div id="b-lock" class="abs">
+        <svg id="b-mark" viewBox="140 120 232 240" aria-label="create-fs-app mark">
+          <polygon id="b-f-tan" points="256,120 140,360 256,280" fill="#c2a173" />
+          <polygon id="b-f-orange" points="256,120 372,360 256,280" fill="#ff7a52" />
+          <polygon id="b-f-teal" points="140,360 372,360 256,280" fill="#2ec4b6" />
+          <g id="b-f-line" fill="none" stroke="#0c0c0d" stroke-width="5" stroke-linejoin="round">
+            <polygon points="256,120 140,360 372,360" /><line x1="256" y1="120" x2="256" y2="280" /><line x1="140" y1="360" x2="256" y2="280" /><line x1="372" y1="360" x2="256" y2="280" />
+          </g>
+        </svg>
+        <div id="b-word" class="disp">create-fs-app</div>
+      </div>
+      <div id="b-endbar" class="abs" style="font-family:'JetBrains Mono',monospace"><span>npx create-fs-app@latest </span><span class="name">my-app</span></div>
+      <div id="b-url" class="abs" style="font-family:'JetBrains Mono',monospace">create-fs-app.vercel.app</div>
+    </div>
+
+    <div id="b-beat-hook" class="clip" data-beat="hook" data-start="0" data-duration="2.5" data-track-index="9" data-layout-ignore></div>
+    <div id="b-beat-churn" class="clip" data-beat="churn" data-start="2.5" data-duration="4.5" data-track-index="9" data-layout-ignore></div>
+    <div id="b-beat-collapse" class="clip" data-beat="collapse" data-start="7.0" data-duration="2.0" data-track-index="9" data-layout-ignore></div>
+    <div id="b-beat-wizard" class="clip" data-beat="wizard" data-start="9.0" data-duration="7.8" data-track-index="9" data-layout-ignore></div>
+    <div id="b-beat-review" class="clip" data-beat="review" data-start="16.8" data-duration="4.2" data-track-index="9" data-layout-ignore></div>
+    <div id="b-beat-success" class="clip" data-beat="success" data-start="21.0" data-duration="5.9" data-track-index="9" data-layout-ignore></div>
+    <div id="b-beat-claim" class="clip" data-beat="claim" data-start="26.9" data-duration="5.5" data-track-index="9" data-layout-ignore></div>
+    <div id="b-beat-end" class="clip" data-beat="end" data-start="32.4" data-duration="3.6" data-track-index="9" data-layout-ignore></div>
+    <div id="b-grain" class="abs" data-layout-ignore></div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const q = (s) => document.querySelector(s);
+      const qa = (s) => Array.from(document.querySelectorAll(s));
+      const INK = "#23262b", ON_INK = "#ece6d6", PAPER = "#ece6d6";
+      const HIDE_R = "inset(0% 100% 0% 0%)", SHOW = "inset(0% 0% 0% 0%)", HIDE_B = "inset(0% 0% 100% 0%)";
+      const words = (els, t, gap = 0.1) => els.forEach((w, i) => tl.fromTo(w, { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.13, ease: "power2.out" }, t + i * gap));
+
+      // ---- initial states
+      gsap.set(".pane .pl, .pane .ph2, .pane .cur2", { clipPath: HIDE_R });
+      gsap.set(".pane .split", { scaleX: 0, transformOrigin: "0% 50%" });
+      gsap.set(["#b-one", "#b-ver", "#b-claim1", "#b-claim2"], { opacity: 0 });
+      gsap.set(".wl", { opacity: 0 });
+
+      // ---- 1-2. the old way: six panes, cursors blinking as timeline steps, paths filling faster and faster
+      qa(".pane .cur").forEach((c, i) => {
+        for (let k = 0; k < 14; k++) tl.set(c, { opacity: k % 2 ? 1 : 0 }, 0.5 + k * 0.5 + (i % 3) * 0.08);
+      });
+      const sched = [
+        ["#b-p0-l0", 2.5],
+        ["#b-p1-l0", 2.707],
+        ["#b-p2-l0", 2.861],
+        ["#b-p3-l0", 2.999],
+        ["#b-p4-l0", 3.129],
+        ["#b-p5-l0", 3.251],
+        ["#b-p0-l1", 3.369],
+        ["#b-p1-l1", 3.483],
+        ["#b-p2-l1", 3.594],
+        ["#b-p3-l1", 3.702],
+        ["#b-p4-l1", 3.808],
+        ["#b-p5-l1", 3.912],
+        ["#b-p0-l2", 4.014],
+        ["#b-p1-l2", 4.114],
+        ["#b-p2-l2", 4.212],
+        ["#b-p3-l2", 4.309],
+        ["#b-p4-l2", 4.405],
+        ["#b-p5-l2", 4.5],
+        ["#b-p0-m0", 4.95],
+        ["#b-p1-m0", 5.177],
+        ["#b-p2-m0", 5.332],
+        ["#b-p3-m0", 5.467],
+        ["#b-p4-m0", 5.592],
+        ["#b-p5-m0", 5.709],
+        ["#b-p0-m1", 5.82],
+        ["#b-p1-m1", 5.927],
+        ["#b-p2-m1", 6.03],
+        ["#b-p3-m1", 6.129],
+        ["#b-p4-m1", 6.226],
+        ["#b-p5-m1", 6.321],
+        ["#b-p0-m2", 6.413],
+        ["#b-p1-m2", 6.504],
+        ["#b-p2-m2", 6.593],
+        ["#b-p3-m2", 6.68],
+        ["#b-p4-m2", 6.766],
+        ["#b-p5-m2", 6.85]
+      ];
+      sched.forEach(([s, t]) => tl.to(s, { clipPath: SHOW, duration: 0.1, ease: "power2.out" }, t));
+      // the panes split again at 4.6 s: a paper rule cuts each pane, a second file head prints
+      qa(".pane .split").forEach((s, i) => tl.to(s, { scaleX: 1, duration: 0.2, ease: "power3.out" }, 4.6 + (i % 3) * 0.04 + Math.floor(i / 3) * 0.06));
+      qa(".pane .ph2").forEach((h, i) => tl.to(h, { clipPath: SHOW, duration: 0.12, ease: "power2.out" }, 4.75 + i * 0.03));
+      qa(".pane .cur2").forEach((h, i) => tl.to(h, { clipPath: SHOW, duration: 0.05 }, 4.8 + i * 0.03));
+
+      // ---- 3. reveal: every pane collapses into the middle one, which floods to paper and grows to the frame
+      tl.to("#b-strip", { clipPath: HIDE_B, y: -24, duration: 0.24, ease: "power3.in" }, 6.95);
+      qa(".pane").forEach((p, i) => {
+        const c = i % 3, r = Math.floor(i / 3);
+        tl.to(p, { x: (1 - c) * 640, y: 615 - (150 + r * 465), duration: 0.45, ease: "power3.in" }, 7.0 + (i === 4 ? 0 : 0.02 * i));
+      });
+      tl.set("#b-one", { opacity: 1 }, 7.45);
+      tl.set("#b-grid", { opacity: 0, visibility: "hidden" }, 7.45);
+      tl.to("#b-one", { scaleX: 3, scaleY: 2.33, y: -307.5, backgroundColor: PAPER, duration: 0.5, ease: "power2.inOut" }, 7.45);
+      // once flooded it is the same paper as the ground: drop it so nothing ink sits behind the wizard
+      tl.set("#b-one", { opacity: 0, visibility: "hidden" }, 8.0);
+      tl.set("#b-ver", { opacity: 1 }, 7.6);
+      words(qa("#b-ver span"), 7.6, 0.12);
+      tl.to("#b-ver", { y: -330, x: -60, scale: 0.28, transformOrigin: "0% 0%", opacity: 0, duration: 0.35, ease: "power3.in" }, 8.75);
+
+      // ---- 4. the real wizard on paper at 2x; Enter submits each prompt into its answer
+      const wl = [
+        ["#b-w000", 9.05, null],
+        ["#b-w001", 9.1, null],
+        ["#b-w002", 9.3, 10.05],
+        ["#b-w003", 9.33, 10.05],
+        ["#b-w004", 9.360000000000001, 10.05],
+        ["#b-w005", 9.39, 10.05],
+        ["#b-w006", 9.42, 10.05],
+        ["#b-w007", 9.450000000000001, 10.05],
+        ["#b-w008", 10.05, null],
+        ["#b-w009", 10.05, null],
+        ["#b-w010", 10.05, null],
+        ["#b-w011", 10.3, 11.05],
+        ["#b-w012", 10.33, 11.05],
+        ["#b-w013", 10.360000000000001, 11.05],
+        ["#b-w014", 10.39, 11.05],
+        ["#b-w015", 10.42, 11.05],
+        ["#b-w016", 10.450000000000001, 11.05],
+        ["#b-w017", 10.48, 11.05],
+        ["#b-w018", 11.05, null],
+        ["#b-w019", 11.05, null],
+        ["#b-w020", 11.05, null],
+        ["#b-w021", 11.3, 12.05],
+        ["#b-w022", 11.33, 12.05],
+        ["#b-w023", 11.360000000000001, 12.05],
+        ["#b-w024", 11.39, 12.05],
+        ["#b-w025", 11.42, 12.05],
+        ["#b-w026", 12.05, null],
+        ["#b-w027", 12.05, null],
+        ["#b-w028", 12.05, null],
+        ["#b-w029", 12.25, null],
+        ["#b-w030", 12.28, null],
+        ["#b-w031", 12.6, 13.35],
+        ["#b-w032", 12.629999999999999, 13.35],
+        ["#b-w033", 12.66, 13.35],
+        ["#b-w034", 12.69, 13.35],
+        ["#b-w035", 12.719999999999999, 13.35],
+        ["#b-w036", 12.75, 13.35],
+        ["#b-w037", 13.35, null],
+        ["#b-w038", 13.35, null],
+        ["#b-w039", 13.35, null],
+        ["#b-w040", 13.65, 14.4],
+        ["#b-w041", 13.68, 14.4],
+        ["#b-w042", 13.71, 14.4],
+        ["#b-w043", 13.74, 14.4],
+        ["#b-w044", 13.77, 14.4],
+        ["#b-w045", 13.8, 14.4],
+        ["#b-w046", 13.83, 14.4],
+        ["#b-w047", 13.860000000000001, 14.4],
+        ["#b-w048", 14.4, null],
+        ["#b-w049", 14.4, null],
+        ["#b-w050", 14.4, null],
+        ["#b-w051", 14.85, 15.6],
+        ["#b-w052", 14.879999999999999, 15.6],
+        ["#b-w053", 14.91, 15.6],
+        ["#b-w054", 14.94, 15.6],
+        ["#b-w055", 14.969999999999999, 15.6],
+        ["#b-w056", 15.6, null],
+        ["#b-w057", 15.6, null],
+        ["#b-w058", 15.6, null],
+        ["#b-w059", 15.85, 16.6],
+        ["#b-w060", 15.879999999999999, 16.6],
+        ["#b-w061", 15.91, 16.6],
+        ["#b-w062", 16.6, null],
+        ["#b-w063", 16.6, null],
+        ["#b-w064", 16.6, null],
+        ["#b-w065", 16.85, null],
+        ["#b-w066", 16.900000000000002, null],
+        ["#b-w067", 16.950000000000003, null],
+        ["#b-w068", 17.0, null],
+        ["#b-w069", 17.05, null],
+        ["#b-w070", 17.1, null],
+        ["#b-w071", 17.150000000000002, null],
+        ["#b-w072", 17.200000000000003, null],
+        ["#b-w073", 17.25, null],
+        ["#b-w074", 17.3, null],
+        ["#b-w075", 17.35, null],
+        ["#b-w076", 17.400000000000002, null],
+        ["#b-w077", 17.450000000000003, null],
+        ["#b-w078", 17.5, null],
+        ["#b-w079", 17.55, null],
+        ["#b-w080", 17.6, null],
+        ["#b-w081", 19.7, 21.0],
+        ["#b-w082", 19.74, 21.0],
+        ["#b-w083", 19.779999999999998, 21.0],
+        ["#b-w084", 19.82, 21.0],
+        ["#b-w085", 19.86, 21.0],
+        ["#b-w086", 19.9, 21.0],
+        ["#b-w087", 21.0, null],
+        ["#b-w088", 21.0, null],
+        ["#b-w089", 21.0, null],
+        ["#b-w090", 21.15, 22.0],
+        ["#b-w091", 22.0, null],
+        ["#b-w092", 22.03, null],
+        ["#b-w093", 22.15, null],
+        ["#b-w094", 22.18, null],
+        ["#b-w095", 22.3, null],
+        ["#b-w096", 22.5, null],
+        ["#b-w097", 22.55, null],
+        ["#b-w098", 22.7, null],
+        ["#b-w099", 22.8, null],
+        ["#b-w100", 22.9, null],
+        ["#b-w101", 23.0, null],
+        ["#b-w102", 23.1, null],
+        ["#b-w103", 23.2, null],
+        ["#b-w104", 23.25, null],
+        ["#b-w105", 23.4, null],
+        ["#b-w106", 23.5, null],
+        ["#b-w107", 23.58, null],
+        ["#b-w108", 23.66, null],
+        ["#b-w109", 23.74, null],
+        ["#b-w110", 23.82, null],
+        ["#b-w111", 23.9, null],
+        ["#b-w112", 25.9, null],
+        ["#b-w113", 26.0, null]
+      ];
+      wl.forEach(([s, show, hide]) => {
+        tl.set(s, { opacity: 1 }, show);
+        if (hide !== null) tl.set(s, { opacity: 0 }, hide);
+      });
+      tl.to("#b-wiz", { y: -116, duration: 0.3, ease: "power2.inOut" }, 13.6);
+      tl.to("#b-wiz", { y: -160, duration: 0.3, ease: "power2.inOut" }, 15.8);
+      tl.to("#b-wiz", { y: -864, duration: 0.3, ease: "power2.inOut" }, 16.8);
+      tl.to("#b-wiz", { y: -1128, duration: 0.3, ease: "power2.inOut" }, 19.65);
+      tl.to("#b-wiz", { y: -2008, duration: 0.3, ease: "power2.inOut" }, 21.95);
+      // clack's spinner: one line, its glyph steps every 0.14 s
+      tl.set("#b-w090", { textContent: "◐  Downloading template" }, 21.29); tl.set("#b-w090", { textContent: "◓  Downloading template" }, 21.43); tl.set("#b-w090", { textContent: "◑  Downloading template" }, 21.57); tl.set("#b-w090", { textContent: "◒  Downloading template." }, 21.71); tl.set("#b-w090", { textContent: "◐  Downloading template." }, 21.85);
+
+      // ---- 5. payoff: the ports are stamped on ink one after another
+      qa(".wl .port").forEach((p, i) => {
+        const t = 24.3 + i * 0.4;
+        tl.set(p, { backgroundColor: INK, color: ON_INK }, t);
+        tl.fromTo(p, { scale: 1.25 }, { scale: 1, duration: 0.12, ease: "power4.out", immediateRender: false }, t);
+      });
+
+      // ---- 6. claim, one line at a time
+      tl.to("#b-wiz", { clipPath: HIDE_B, duration: 0.24, ease: "power3.in" }, 26.85);
+      tl.set("#b-claim1", { opacity: 1 }, 27.1);
+      words(qa("#b-claim1 .w"), 27.1);
+      tl.to("#b-claim1", { opacity: 0, filter: "blur(8px)", duration: 0.2, ease: "power3.in" }, 29.35);
+      tl.set("#b-claim2", { opacity: 1 }, 29.6);
+      words(qa("#b-claim2 .w"), 29.6);
+      tl.to("#b-claim2", { clipPath: HIDE_B, duration: 0.24, ease: "power3.in" }, 32.2);
+
+      // ---- 7. end card
+      // end card: the facets drop in like core segments, the wordmark and the command print in
+      gsap.set("#b-end", { opacity: 0 });
+      tl.set("#b-end", { opacity: 1 }, 32.4);
+      ["#b-f-tan", "#b-f-orange", "#b-f-teal"].forEach((f, i) => tl.fromTo(f, { y: -260, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: "expo.out" }, 32.4 + 0.15 + i * 0.1));
+      tl.fromTo("#b-f-line", { opacity: 0 }, { opacity: 1, duration: 0.1, ease: "none" }, 32.4 + 0.48);
+      tl.fromTo("#b-word", { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.25, ease: "power2.out" }, 32.4 + 0.35);
+      tl.fromTo("#b-endbar", { xPercent: -50, clipPath: "inset(0% 100% 0% 0%)" }, { xPercent: -50, clipPath: "inset(0% 0% 0% 0%)", duration: 0.22, ease: "power2.out" }, 32.4 + 0.4);
+      tl.fromTo("#b-url", { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.2, ease: "power2.out" }, 32.4 + 0.48);
+
+      tl.set({}, {}, 36);
+      window.__timelines["b-monday"] = tl;
+    })();
+  </script>
+</template>

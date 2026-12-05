@@ -112,13 +112,13 @@ export default function Home() {
           <div className="row">
             <span className="k">backend</span>
             <span className="v">
-              Express 4 <span className="note">Zod · ts-node-dev</span>
+              Express 5 <span className="note">Zod · ts-node-dev</span>
             </span>
           </div>
           <div className="row">
             <span className="k">database</span>
             <span className="v">
-              MongoDB 7 <span className="note">Mongoose 8</span>
+              MongoDB 7 <span className="note">Mongoose 9</span>
             </span>
           </div>
         </div>
