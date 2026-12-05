@@ -71,11 +71,12 @@ jobs:
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
           # The notes are the version's own section of CHANGELOG.md (up to the next "## [" heading).
+          # This job runs in packages/cli, the CHANGELOG is at the repository root.
           CHANGES=$(VERSION="$VERSION" awk '
             $0 ~ "^## \\[" ENVIRON["VERSION"] "\\]" { found = 1; next }
             found && /^## \[/ { exit }
             found { print }
-          ' CHANGELOG.md)
+          ' "$GITHUB_WORKSPACE/CHANGELOG.md")
           {
             echo "## What's Changed"
             echo ""
