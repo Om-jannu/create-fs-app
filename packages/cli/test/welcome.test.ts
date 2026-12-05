@@ -58,7 +58,9 @@ describe('welcome page', () => {
     const entry = welcomeEntry(template)!;
     const page = read(dir, entry);
     expect(page).toContain('cfa-welcome/cfa-welcome.js');
-    expect(page).toContain('<cfa-welcome');
+    expect(page).toMatch(/<cfa-welcome|<CfaWelcome/);
+    // No JSX augmentation: with yarn the build can see a second copy of @types/react
+    expect(read(dir, 'apps/frontend/src/cfa-welcome/cfa-welcome.d.ts')).not.toContain('react');
     expect(page).not.toContain('/ dev');
     const stack = stackOf(dir);
     expect(stack).toMatchObject({ name: 'demo', entry, packageManager: 'npm', auth: null, docker: template.supports.docker });
@@ -107,7 +109,6 @@ describe('welcome page', () => {
     for (const file of ['vite.config.ts', 'vitest.config.ts']) {
       expect(read(dir, `apps/frontend/${file}`)).toContain("isCustomElement: (tag) => tag === 'cfa-welcome'");
     }
-    expect(read(dir, 'apps/frontend/src/cfa-welcome/cfa-welcome.d.ts')).not.toContain('react');
   });
 
   it('React: ESLint ignores the generated module', async () => {

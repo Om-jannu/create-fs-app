@@ -71,13 +71,20 @@
   };
 
   // Harness controls (hidden with ?chrome=0 for captures)
+  // Built with DOM APIs, never innerHTML: the query string is user input
   const link = (params, label, current) => {
     const u = new URLSearchParams(location.search);
     for (const [k, v] of Object.entries(params)) v == null ? u.delete(k) : u.set(k, v);
-    return `<li><a href="?${u}"${current ? ' aria-current="page"' : ''}>${label}</a></li>`;
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    a.href = `?${u}`;
+    a.textContent = label;
+    if (current) a.setAttribute('aria-current', 'page');
+    li.append(a);
+    return li;
   };
-  document.getElementById('states').innerHTML = Object.keys(STATES).map(s => link({ state: s }, s, s === name)).join('');
-  document.getElementById('themes').innerHTML = [['system', null], ['light', 'light'], ['dark', 'dark']].map(([l, v]) => link({ theme: v }, l, theme === v)).join('');
+  document.getElementById('states').replaceChildren(...Object.keys(STATES).map(s => link({ state: s }, s, s === name)));
+  document.getElementById('themes').replaceChildren(...[['system', null], ['light', 'light'], ['dark', 'dark']].map(([l, v]) => link({ theme: v }, l, theme === v)));
   if (q.get('chrome') !== '0') document.querySelector('.harness').hidden = false;
 
   const el = document.querySelector('cfa-welcome');
