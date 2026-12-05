@@ -145,6 +145,28 @@ jobs:
       matrix:
         node-version: [20, 22, 24]
         template: ${{ fromJSON(needs.changes.outputs.templates) }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm (version from root package.json "packageManager")
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: 'pnpm'
+
+      - name: Install CLI dependencies
+        run: pnpm install --frozen-lockfile --filter create-fs-app...
+
+      - name: Build CLI
+        run: pnpm --filter create-fs-app run build
+
+      - name: Scaffold, install, build and test (plain and JWT variants)
+        run: node packages/cli/scripts/e2e-templates.mjs --template ${{ matrix.template }} --auth
+
   e2e-pnpm:
     name: E2E pnpm (turborepo-nextjs-nestjs-postgresql-prisma, Node 22)
     needs: changes
@@ -265,6 +287,28 @@ jobs:
       fail-fast: false
       matrix:
         docker-template: ${{ fromJSON(needs.changes.outputs.docker_templates) }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm (version from root package.json "packageManager")
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+
+      - name: Install CLI dependencies
+        run: pnpm install --frozen-lockfile --filter create-fs-app...
+
+      - name: Build CLI
+        run: pnpm --filter create-fs-app run build
+
+      - name: Build and start the Docker images
+        run: node packages/cli/scripts/e2e-docker.mjs --template ${{ matrix.docker-template }} --start
+
   docker-pm:
     name: Docker ${{ matrix.pm }} (turborepo-nextjs-nestjs-postgresql-prisma)
     needs: changes
