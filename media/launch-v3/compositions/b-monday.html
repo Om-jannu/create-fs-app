@@ -58,9 +58,9 @@
     </div>
     <div id="b-strip" class="abs"><div id="b-strip-t" class="abs disp">New project: my-app</div></div>
     <div id="b-one" class="abs"></div>
-    <div id="b-ver" class="abs disp"><span class="w1">create-fs-app</span><span class="w2">v3.0.0</span></div>
+    <div id="b-ver" class="abs disp"><span class="w1">create-fs-app</span><span class="w2">v3.2.0</span></div>
     <div id="b-wiz" class="abs" data-layout-allow-overflow>
-        <div class="wl hd" id="b-w000" style="top:0px">┌  create-fs-app v3.0.0</div>
+        <div class="wl hd" id="b-w000" style="top:0px">┌  create-fs-app v3.2.0</div>
         <div class="wl mu" id="b-w001" style="top:44px">│</div>
         <div class="wl b" id="b-w002" style="top:88px">◆  Frontend</div>
         <div class="wl " id="b-w003" style="top:132px">│  ●  Next.js (v16 · App Router)</div>
@@ -72,7 +72,7 @@
         <div class="wl " id="b-w009" style="top:132px">│  Next.js</div>
         <div class="wl mu" id="b-w010" style="top:176px">│</div>
         <div class="wl b" id="b-w011" style="top:220px">◆  Backend</div>
-        <div class="wl " id="b-w012" style="top:264px">│  ●  NestJS (v11 · REST)</div>
+        <div class="wl " id="b-w012" style="top:264px">│  ●  NestJS (v12 · Swagger)</div>
         <div class="wl " id="b-w013" style="top:308px">│  ○  Express</div>
         <div class="wl " id="b-w014" style="top:352px">│  ○  Hono</div>
         <div class="wl " id="b-w015" style="top:396px">│  ○  Fastify</div>
@@ -104,12 +104,13 @@
         <div class="wl " id="b-w041" style="top:748px">│  ◼  ESLint (lint scripts + configs)</div>
         <div class="wl " id="b-w042" style="top:792px">│  ◼  Prettier (format script)</div>
         <div class="wl " id="b-w043" style="top:836px">│  ◼  Docker (database compose file + app Dockerfiles)</div>
-        <div class="wl " id="b-w044" style="top:880px">│  ◻  GitHub Actions CI</div>
-        <div class="wl " id="b-w045" style="top:924px">│  ◼  Initialize git (git init + first commit)</div>
-        <div class="wl mu" id="b-w046" style="top:968px">│  ↑/↓ to navigate • Space: select • Enter: confirm</div>
-        <div class="wl mu" id="b-w047" style="top:1012px">└</div>
+        <div class="wl " id="b-w043w" style="top:880px">│  ◼  Welcome page (start page that checks frontend, backend and database)</div>
+        <div class="wl " id="b-w044" style="top:924px">│  ◻  GitHub Actions CI</div>
+        <div class="wl " id="b-w045" style="top:968px">│  ◼  Initialize git (git init + first commit)</div>
+        <div class="wl mu" id="b-w046" style="top:1012px">│  ↑/↓ to navigate • Space: select • Enter: confirm</div>
+        <div class="wl mu" id="b-w047" style="top:1056px">└</div>
         <div class="wl b" id="b-w048" style="top:704px">◇  Extras</div>
-        <div class="wl " id="b-w049" style="top:748px">│  ESLint, Prettier, Docker, Initialize git</div>
+        <div class="wl " id="b-w049" style="top:748px">│  ESLint, Prettier, Docker, Welcome page, Initialize git</div>
         <div class="wl mu" id="b-w050" style="top:792px">│</div>
         <div class="wl b" id="b-w051" style="top:836px">◆  Authentication</div>
         <div class="wl " id="b-w052" style="top:880px">│  ●  None (no auth code)</div>
@@ -127,15 +128,15 @@
         <div class="wl mu" id="b-w064" style="top:1056px">│</div>
         <div class="wl b" id="b-w065" style="top:1100px">◇  Review ─────────────────────────────────────────────────────────────────────╮</div>
         <div class="wl " id="b-w066" style="top:1144px">│                                                                              │</div>
-        <div class="wl " id="b-w067" style="top:1188px">│    my-app  Turborepo · npm · node ≥20.19                                     │</div>
+        <div class="wl " id="b-w067" style="top:1188px">│    my-app  Turborepo · npm · node ^20.19.0 || ^22.12.0 || >=24.0.0           │</div>
         <div class="wl " id="b-w068" style="top:1232px">│    ├─ apps/frontend        Next.js 16     :3000  App Router · Tailwind CSS…  │</div>
         <div class="wl " id="b-w069" style="top:1276px">│    ├─ packages/*           eslint-config · typescript-config                 │</div>
-        <div class="wl " id="b-w070" style="top:1320px">│    ├─ apps/backend         NestJS 11      :3001  REST · Swagger /api         │</div>
+        <div class="wl " id="b-w070" style="top:1320px">│    ├─ apps/backend         NestJS 12      :3001  Swagger · rate limit        │</div>
         <div class="wl " id="b-w071" style="top:1364px">│    ├─ apps/backend/prisma  Prisma 7              schema · migrations         │</div>
         <div class="wl " id="b-w072" style="top:1408px">│    └─ database             PostgreSQL 16  :5432  docker compose              │</div>
         <div class="wl " id="b-w073" style="top:1452px">│                                                                              │</div>
         <div class="wl " id="b-w074" style="top:1496px">│    template  turborepo-nextjs-nestjs-postgresql-prisma                       │</div>
-        <div class="wl " id="b-w075" style="top:1540px">│    extras    ESLint, Prettier, Docker, git init                              │</div>
+        <div class="wl " id="b-w075" style="top:1540px">│    extras    ESLint, Prettier, Docker, welcome page, git init                │</div>
         <div class="wl " id="b-w076" style="top:1584px">│    auth      none                                                            │</div>
         <div class="wl " id="b-w077" style="top:1628px">│    install   no                                                              │</div>
         <div class="wl " id="b-w078" style="top:1672px">│                                                                              │</div>
@@ -151,17 +152,17 @@
         <div class="wl " id="b-w088" style="top:1848px">│  Create project</div>
         <div class="wl mu" id="b-w089" style="top:1892px">│</div>
         <div class="wl spin" id="b-w090" style="top:1936px">◒  Downloading template</div>
-        <div class="wl b" id="b-w091" style="top:1936px">◇  Template downloaded  <span class="mu">1.0s</span></div>
+        <div class="wl b" id="b-w091" style="top:1936px">◇  Template downloaded  <span class="mu">2.3s</span></div>
         <div class="wl mu" id="b-w092" style="top:1980px">│</div>
-        <div class="wl b" id="b-w093" style="top:2024px">◇  Project customized  <span class="mu">0.2s</span></div>
+        <div class="wl b" id="b-w093" style="top:2024px">◇  Project customized  <span class="mu">0.1s</span></div>
         <div class="wl mu" id="b-w094" style="top:2068px">│</div>
         <div class="wl b" id="b-w095" style="top:2112px">◇  Git repository initialized  <span class="mu">0.2s</span></div>
-        <div class="wl ok" id="b-w096" style="top:2156px">✓ my-app is ready  <span class="mu">1.3s</span></div>
+        <div class="wl ok" id="b-w096" style="top:2156px">✓ my-app is ready  <span class="mu">2.6s</span></div>
         <div class="wl " id="b-w097" style="top:2200px"> </div>
-        <div class="wl b" id="b-w098" style="top:2244px">  my-app  Turborepo · npm · node ≥20.19</div>
+        <div class="wl b" id="b-w098" style="top:2244px">  my-app  Turborepo · npm · node ^20.19.0 || ^22.12.0 || >=24.0.0</div>
         <div class="wl " id="b-w099" style="top:2288px">  ├─ apps/frontend        Next.js 16     <span class="port">:3000</span>  App Router · Tailwind CSS 4</div>
         <div class="wl " id="b-w100" style="top:2332px">  ├─ packages/*           eslint-config · typescript-config</div>
-        <div class="wl " id="b-w101" style="top:2376px">  ├─ apps/backend         NestJS 11      <span class="port">:3001</span>  REST · Swagger /api</div>
+        <div class="wl " id="b-w101" style="top:2376px">  ├─ apps/backend         NestJS 12      <span class="port">:3001</span>  Swagger · rate limit</div>
         <div class="wl " id="b-w102" style="top:2420px">  ├─ apps/backend/prisma  Prisma 7              schema · migrations</div>
         <div class="wl " id="b-w103" style="top:2464px">  └─ database             PostgreSQL 16  <span class="port">:5432</span>  docker compose</div>
         <div class="wl " id="b-w104" style="top:2508px"> </div>
@@ -327,6 +328,7 @@
         ["#b-w041", 13.68, 14.4],
         ["#b-w042", 13.71, 14.4],
         ["#b-w043", 13.74, 14.4],
+        ["#b-w043w", 13.755, 14.4],
         ["#b-w044", 13.77, 14.4],
         ["#b-w045", 13.8, 14.4],
         ["#b-w046", 13.83, 14.4],
@@ -402,7 +404,7 @@
         tl.set(s, { opacity: 1 }, show);
         if (hide !== null) tl.set(s, { opacity: 0 }, hide);
       });
-      tl.to("#b-wiz", { y: -116, duration: 0.3, ease: "power2.inOut" }, 13.6);
+      tl.to("#b-wiz", { y: -160, duration: 0.3, ease: "power2.inOut" }, 13.6);
       tl.to("#b-wiz", { y: -160, duration: 0.3, ease: "power2.inOut" }, 15.8);
       tl.to("#b-wiz", { y: -864, duration: 0.3, ease: "power2.inOut" }, 16.8);
       tl.to("#b-wiz", { y: -1128, duration: 0.3, ease: "power2.inOut" }, 19.65);

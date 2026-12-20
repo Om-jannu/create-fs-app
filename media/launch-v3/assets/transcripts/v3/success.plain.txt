@@ -1,13 +1,13 @@
-create-fs-app v3.0.0  Creating my-app
-✓ Template from cache (cached 11/29/2026, 9:47:34 PM)  0.0s
-✓ Project customized  0.1s
+create-fs-app v3.2.0  Creating my-app
+✓ Template from cache (cached 12/20/2026, 11:56:14 AM)  0.0s
+✓ Project customized  0.2s
 
-✓ my-app is ready  0.1s
+✓ my-app is ready  0.3s
 
-  my-app  Turborepo · npm · node ≥20.19
+  my-app  Turborepo · npm · node ^20.19.0 || ^22.12.0 || >=24.0.0
   ├─ apps/frontend        Next.js 16     :3000  App Router · Tailwind CSS 4
   ├─ packages/*           eslint-config · typescript-config
-  ├─ apps/backend         NestJS 11      :3001  REST · Swagger /api
+  ├─ apps/backend         NestJS 12      :3001  Swagger · rate limit
   ├─ apps/backend/prisma  Prisma 7              schema · migrations
   └─ database             PostgreSQL 16  :5432  docker compose
 

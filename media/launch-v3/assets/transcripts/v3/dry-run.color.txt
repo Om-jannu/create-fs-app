@@ -1,11 +1,11 @@
-⠇[1G[0K[2mcreate-fs-app v3.0.0[22m  Planning [1mmy-app[22m
+⠹[1G[0K[2mcreate-fs-app v3.2.0[22m  Planning [1mmy-app[22m
 
 [1mDry run[22m  turborepo-nextjs-nestjs-postgresql-prisma [2m(official)[22m
 
-  [1mmy-app[22m  [2mTurborepo · npm · node ≥20.19[22m
+  [1mmy-app[22m  [2mTurborepo · npm · node ^20.19.0 || ^22.12.0 || >=24.0.0[22m
 [2m  ├─[22m [38;2;46;196;182mapps/frontend[39m        Next.js 16     :3000  [2mApp Router · Tailwind CSS 4[22m
 [2m  ├─[22m packages/*           [2meslint-config · typescript-config[22m
-[2m  ├─[22m [38;2;255;122;82mapps/backend[39m         NestJS 11      :3001  [2mREST · Swagger /api[22m
+[2m  ├─[22m [38;2;255;122;82mapps/backend[39m         NestJS 12      :3001  [2mSwagger · rate limit[22m
 [2m  ├─[22m [38;2;194;161;115mapps/backend/prisma[39m  Prisma 7              [2mschema · migrations[22m
 [2m  └─[22m [38;2;194;161;115mdatabase[39m             PostgreSQL 16  :5432  [2mdocker compose[22m
 
@@ -13,6 +13,11 @@
   apps/frontend/
   packages/*
   apps/backend/
+  apps/frontend/src/cfa-welcome/cfa-welcome.js
+  apps/frontend/src/cfa-welcome/cfa-welcome-display.woff2
+  apps/frontend/src/cfa-welcome/OFL-BarlowCondensed.txt
+  apps/frontend/src/cfa-welcome/cfa-welcome.d.ts
+  apps/frontend/src/cfa-welcome/stack.ts
 [2m  template files: downloaded from https://github.com/Om-jannu/create-fs-app[22m
 [2m    (templates/templates/turborepo-nextjs-nestjs-postgresql-prisma)[22m
 
@@ -20,6 +25,8 @@
   - Set package names: my-app, my-app-frontend, my-app-backend
   - Set packageManager to npm
   - Replace {{PROJECT_NAME}} and stack placeholders (project name "my-app")
+  - Use the welcome page as the start page (apps/frontend/src/app/page.tsx),
+    which checks the frontend, backend and database
 
 Git init  yes
 Install   no (run npm install yourself)
