@@ -11,6 +11,11 @@ allowBuilds:
   esbuild: false
 
 # Carried over from apps/web/package.json "overrides" (npm), which pnpm does not read.
+minimumReleaseAgeExclude:
+  - '@clack/core@1.6.1'
+  - '@clack/prompts@1.9.1'
+  - tar@8.2.3
+
 overrides:
   postcss: ^8.5.25
   sharp: ^0.35.3

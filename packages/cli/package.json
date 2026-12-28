@@ -1,6 +1,6 @@
 {
   "name": "create-fs-app",
-  "version": "3.2.0",
+  "version": "3.3.0",
   "description": "Create a full-stack TypeScript monorepo from one command: a frontend, a backend and a database, already connected.",
   "main": "./dist/index.js",
   "bin": {
@@ -68,23 +68,23 @@
   },
   "homepage": "https://create-fs-app.vercel.app/",
   "dependencies": {
-    "@clack/prompts": "^1.9.0",
-    "commander": "^14.0.1",
+    "@clack/prompts": "^1.9.1",
+    "commander": "^15.1.0",
     "picocolors": "^1.1.1",
-    "tar": "^7.5.0",
-    "zod": "^4.1.12"
+    "tar": "^8.2.3",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@eslint/js": "^9.39.2",
-    "@types/node": "^24.8.1",
-    "@typescript-eslint/eslint-plugin": "^8.46.1",
-    "@typescript-eslint/parser": "^8.46.1",
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.8",
+    "@typescript-eslint/eslint-plugin": "^8.77.0",
+    "@typescript-eslint/parser": "^8.77.0",
     "esbuild": "^0.28.2",
-    "eslint": "^9.38.0",
-    "typescript": "^5.9.3",
-    "vitest": "^4.0.0"
+    "eslint": "^10.17.0",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
   },
   "engines": {
-    "node": "^20.19.0 || ^22.12.0 || >=24.0.0"
+    "node": "^22.12.0 || >=24.0.0"
   }
 }

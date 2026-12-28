@@ -8,7 +8,7 @@
   [![npm version](https://img.shields.io/npm/v/create-fs-app.svg)](https://www.npmjs.com/package/create-fs-app)
   [![npm downloads](https://img.shields.io/npm/dm/create-fs-app.svg)](https://www.npmjs.com/package/create-fs-app)
   [![License: ISC](https://img.shields.io/npm/l/create-fs-app.svg)](https://opensource.org/licenses/ISC)
-  [![Node.js ^20.19 || ^22.12 || >=24](https://img.shields.io/badge/node-%5E20.19%20%7C%7C%20%5E22.12%20%7C%7C%20%3E%3D24-brightgreen)](https://nodejs.org)
+  [![Node.js ^22.12 || >=24](https://img.shields.io/badge/node-%5E22.12%20%7C%7C%20%3E%3D24-brightgreen)](https://nodejs.org)
 
   <img src="https://raw.githubusercontent.com/Om-jannu/create-fs-app/master/assets/command-run.png" alt="create-fs-app in a terminal: the success screen with the project ready, the layer log of apps and packages with versions and ports, and the next steps" width="800"/>
 
@@ -88,7 +88,7 @@ Each choice has a short hint next to it. Stack hints come from the template regi
 The wizard ends with a **Review** step: the layer log of the project (each app and package, its framework version and port) plus your extras, auth and install choice. Then pick **Create project**, **Change an answer** (choose the answer to change; later stack answers that no longer fit are asked again) or **Cancel**. Ctrl+C prints `Cancelled` and exits without writing anything.
 
 ```text
-  demo  Turborepo · npm · node ^20.19.0 || ^22.12.0 || >=24.0.0
+  demo  Turborepo · npm · node ^22.12.0 || >=24.0.0
   ├─ apps/frontend        Next.js 16     :3000  App Router · Tailwind CSS 4
   ├─ packages/*           eslint-config · typescript-config
   ├─ apps/backend         NestJS 12      :3001  Swagger · rate limit
@@ -168,7 +168,7 @@ The CLI never prompts when stdin or stdout is not a terminal, or when the `CI` e
 
 ## Official Templates
 
-Official templates live in [`templates/`](https://github.com/Om-jannu/create-fs-app/tree/master/templates) of this repository and are built and tested in CI on Node 20, 22 and 24. Every template is a Turborepo with `apps/frontend`, `apps/backend` and shared `packages/{eslint-config,typescript-config}`, written in strict TypeScript with Tailwind CSS v4.
+Official templates live in [`templates/`](https://github.com/Om-jannu/create-fs-app/tree/master/templates) of this repository and are built and tested in CI on Node 22 and 24. Every template is a Turborepo with `apps/frontend`, `apps/backend` and shared `packages/{eslint-config,typescript-config}`, written in strict TypeScript with Tailwind CSS v4.
 
 | Template | Stack |
 |----------|-------|
@@ -177,7 +177,7 @@ Official templates live in [`templates/`](https://github.com/Om-jannu/create-fs-
 | `turborepo-nextjs-express-postgresql-prisma` | Next.js 16 + Express 5 + PostgreSQL 16 + Prisma 7 |
 | `turborepo-nextjs-express-mongodb-mongoose` | Next.js 16 + Express 5 + MongoDB 7 + Mongoose 9 |
 | `turborepo-nextjs-express-sqlite-drizzle` | Next.js 16 + Express 5 + SQLite (libSQL) + Drizzle (no Docker or database setup) |
-| `turborepo-nextjs-hono-postgresql-drizzle` | Next.js 16 + Hono 4 + PostgreSQL 16 + Drizzle |
+| `turborepo-nextjs-hono-postgresql-drizzle` | Next.js 16 + Hono 5 + PostgreSQL 16 + Drizzle |
 | `turborepo-nextjs-fastify-postgresql-prisma` | Next.js 16 + Fastify 5 + PostgreSQL 16 + Prisma 7 |
 | `turborepo-react-nestjs-postgresql-prisma` | React 19 (Vite) + NestJS 12 + PostgreSQL 16 + Prisma 7 |
 | `turborepo-react-nestjs-mongodb-mongoose` | React 19 (Vite) + NestJS 12 + MongoDB 7 + Mongoose 9 |
@@ -373,7 +373,7 @@ npx create-fs-app@latest preset delete <name>
 npx create-fs-app@latest health
 ```
 
-Required: **Node.js 20.19+, 22.12+ or 24+** and **npm**. Optional: **git** (only needed for `git init`), **Docker** (binary and daemon), **pnpm**, **yarn**. Exits with code 1 only when a required tool is missing.
+Required: **Node.js 22.12+ or 24+** and **npm**. Optional: **git** (only needed for `git init`), **Docker** (binary and daemon), **pnpm**, **yarn**. Exits with code 1 only when a required tool is missing.
 
 ### `cache <subcommand>`
 
@@ -425,7 +425,7 @@ create-fs-app my-app \
 
 | Tool | Version |
 |------|---------|
-| Node.js | **20.19+**, **22.12+** or **24+** (Node.js 21 and 23 are not supported) |
+| Node.js | **22.12+** or **24+** (Node.js 20, 21 and 23 are not supported) |
 | npm, pnpm or yarn | npm comes with Node.js |
 | git | optional, only for `git init` in the new project |
 | Docker | optional, runs the database of the generated project and builds its app images |

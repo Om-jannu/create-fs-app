@@ -599,6 +599,6 @@ export async function installDependencies(
   try {
     await run(packageManager, ['install'], { cwd: targetDir, stdio: 'inherit' });
   } catch (error) {
-    throw new Error(`Failed to install dependencies: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    throw new Error(`Failed to install dependencies: ${error instanceof Error ? error.message : 'Unknown error'}`, { cause: error });
   }
 }

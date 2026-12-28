@@ -203,7 +203,7 @@ A contributed template PR is merged when it:
 An official template additionally needs:
 
 - An entry in `official` with a unique `stack`; no other official entry may have the same five values. A new stack value (for example a new backend) shows up in the CLI flags and wizard as soon as an official entry uses it.
-- The layout above with `apps/backend/.env.example`, `apps/frontend/.env.local.example` (Next.js) or `.env.example` (Vite), root `engines.node` `^20.19.0 || ^22.12.0 || >=24.0.0`, and the shared `packages/{eslint-config,typescript-config}`.
+- The layout above with `apps/backend/.env.example`, `apps/frontend/.env.local.example` (Next.js) or `.env.example` (Vite), root `engines.node` `^22.12.0 || >=24.0.0`, and the shared `packages/{eslint-config,typescript-config}`.
 - `npm run lint` passing with `--max-warnings 0`.
 - A `test` script in `apps/frontend` and `apps/backend` (Vitest, `vitest run`), a root `"test": "turbo run test"` script and a `test` task in `turbo.json` (`"dependsOn": ["^build"]`). The tests must pass without a running database; the e2e script runs them after the build.
 - A passing run of `node packages/cli/scripts/e2e-templates.mjs --template <key> --auth`.

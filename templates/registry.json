@@ -30,7 +30,7 @@
         "docker": true,
         "turbopack": true
       },
-      "node": "^20.19.0 || ^22.12.0 || >=24.0.0",
+      "node": "^22.12.0 || >=24.0.0",
       "layers": {
         "frontend": {
           "path": "apps/frontend",
@@ -123,7 +123,7 @@
         "docker": true,
         "turbopack": true
       },
-      "node": "^20.19.0 || ^22.12.0 || >=24.0.0",
+      "node": "^22.12.0 || >=24.0.0",
       "layers": {
         "frontend": {
           "path": "apps/frontend",
@@ -217,7 +217,7 @@
         "docker": true,
         "turbopack": false
       },
-      "node": "^20.19.0 || ^22.12.0 || >=24.0.0",
+      "node": "^22.12.0 || >=24.0.0",
       "layers": {
         "frontend": {
           "path": "apps/frontend",
@@ -310,7 +310,7 @@
         "docker": true,
         "turbopack": true
       },
-      "node": "^20.19.0 || ^22.12.0 || >=24.0.0",
+      "node": "^22.12.0 || >=24.0.0",
       "layers": {
         "frontend": {
           "path": "apps/frontend",
@@ -403,7 +403,7 @@
         "docker": true,
         "turbopack": true
       },
-      "node": "^20.19.0 || ^22.12.0 || >=24.0.0",
+      "node": "^22.12.0 || >=24.0.0",
       "layers": {
         "frontend": {
           "path": "apps/frontend",
@@ -498,7 +498,7 @@
         "docker": true,
         "turbopack": false
       },
-      "node": "^20.19.0 || ^22.12.0 || >=24.0.0",
+      "node": "^22.12.0 || >=24.0.0",
       "layers": {
         "frontend": {
           "path": "apps/frontend",
@@ -592,7 +592,7 @@
         "docker": true,
         "turbopack": false
       },
-      "node": "^20.19.0 || ^22.12.0 || >=24.0.0",
+      "node": "^22.12.0 || >=24.0.0",
       "layers": {
         "frontend": {
           "path": "apps/frontend",
@@ -686,7 +686,7 @@
         "docker": true,
         "turbopack": false
       },
-      "node": "^20.19.0 || ^22.12.0 || >=24.0.0",
+      "node": "^22.12.0 || >=24.0.0",
       "layers": {
         "frontend": {
           "path": "apps/frontend",
@@ -756,11 +756,11 @@
     },
     "turborepo-nextjs-hono-postgresql-drizzle": {
       "id": "1347fc22-6720-4e3a-a3b4-212e07fa6ae1",
-      "description": "Next.js 16 App Router + Hono 4 REST API + PostgreSQL 16 + Drizzle ORM",
+      "description": "Next.js 16 App Router + Hono 5 REST API + PostgreSQL 16 + Drizzle ORM",
       "features": [
         "Turborepo monorepo",
         "Next.js 16 (App Router, Tailwind CSS v4)",
-        "Hono 4 on Node.js — small, fast, Web-standard API",
+        "Hono 5 on Node.js — small, fast, Web-standard API",
         "Rate limiting per client IP (hono-rate-limiter)",
         "Zod request validation",
         "Drizzle ORM + drizzle-kit migrations",
@@ -780,7 +780,7 @@
         "docker": true,
         "turbopack": true
       },
-      "node": "^20.19.0 || ^22.12.0 || >=24.0.0",
+      "node": "^22.12.0 || >=24.0.0",
       "layers": {
         "frontend": {
           "path": "apps/frontend",
@@ -804,7 +804,7 @@
           "path": "apps/backend",
           "name": "Hono",
           "package": "hono",
-          "version": "4",
+          "version": "5",
           "port": 3001,
           "notes": [
             "Zod",
@@ -873,7 +873,7 @@
         "docker": true,
         "turbopack": true
       },
-      "node": "^20.19.0 || ^22.12.0 || >=24.0.0",
+      "node": "^22.12.0 || >=24.0.0",
       "layers": {
         "frontend": {
           "path": "apps/frontend",
@@ -967,7 +967,7 @@
         "docker": true,
         "turbopack": false
       },
-      "node": "^20.19.0 || ^22.12.0 || >=24.0.0",
+      "node": "^22.12.0 || >=24.0.0",
       "layers": {
         "frontend": {
           "path": "apps/frontend",
@@ -1060,7 +1060,7 @@
         "docker": false,
         "turbopack": true
       },
-      "node": "^20.19.0 || ^22.12.0 || >=24.0.0",
+      "node": "^22.12.0 || >=24.0.0",
       "layers": {
         "frontend": {
           "path": "apps/frontend",

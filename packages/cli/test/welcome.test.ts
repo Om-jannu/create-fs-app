@@ -72,7 +72,7 @@ describe('welcome page', () => {
     const stack = buildWelcomeStack(config(NEST_PG, { packageManager: 'pnpm' }), NEST_PG);
     expect(stack).toMatchObject({
       packageManager: 'pnpm',
-      node: '20.19+',
+      node: '22.12+',
       backend: { name: 'NestJS', docs: '/api', health: '/health', probe: '/users' },
       orm: { schema: 'apps/backend/prisma/schema.prisma', setup: 'cd apps/backend && pnpm run prisma:migrate && cd ../..' },
       database: { kind: 'postgresql', service: 'postgres', env: 'DATABASE_URL', port: 5432 },

@@ -11,12 +11,12 @@
     "clean": "turbo run clean && find . -name node_modules -type d -prune -exec rm -rf {} +"
   },
   "devDependencies": {
-    "prettier": "^3.7.4",
-    "turbo": "^2.9.15",
-    "typescript": "5.9.2"
+    "prettier": "^3.10.3",
+    "turbo": "^2.11.17",
+    "typescript": "6.0.3"
   },
   "engines": {
-    "node": "^20.19.0 || ^22.12.0 || >=24.0.0"
+    "node": "^22.12.0 || >=24.0.0"
   },
   "packageManager": "npm@11.5.2",
   "workspaces": [

@@ -140,7 +140,7 @@ node packages/cli/scripts/e2e-docker.mjs --template turborepo-react-express-post
 
 It scaffolds the project, installs it (this writes the lockfile the images install from) and runs `docker build -f apps/<app>/Dockerfile .` from the project root for both apps, recording build time and image size. With `--start` it runs the frontend image and waits for HTTP 200 on `/`, starts the database with `docker compose up -d --wait`, runs the backend image against it the way the template README does (`--env-file apps/backend/.env`, copied from `.env.example`, plus `-e` for the database URL on `host.docker.internal`) and waits for 200 on `/health`. With `--auth` it scaffolds with `--auth jwt` (Express and NestJS backends), puts `JWT_SECRET`, `AUTH_USER_EMAIL` and a password hash into that `.env`, and also requires `POST /auth/login` to return a token. Templates without Docker are listed as "no Docker". It always removes its containers, the compose database and volume, and the `cfa-e2e-*` images it tagged.
 
-CI runs the template e2e (scaffold, install, build and test) for every template on Node 20, 22 and 24, plus one pnpm run and one yarn run (Node 22), the unit tests and a real npm scaffold on Windows, the Docker check (`--start`) for every Docker template, and the Docker check with pnpm and yarn for `turborepo-nextjs-nestjs-postgresql-prisma`, and the Docker check with `--auth jwt` for one Express and one NestJS template.
+CI runs the template e2e (scaffold, install, build and test) for every template on Node 22 and 24, plus one pnpm run and one yarn run (Node 22), the unit tests and a real npm scaffold on Windows, the Docker check (`--start`) for every Docker template, and the Docker check with pnpm and yarn for `turborepo-nextjs-nestjs-postgresql-prisma`, and the Docker check with `--auth jwt` for one Express and one NestJS template.
 
 ---
 
@@ -152,7 +152,7 @@ create-fs-app/                    # pnpm + Turborepo monorepo
 ├── templates/                    # registry.json, scripts/, templates/<key>/ (not workspace packages)
 └── packages/cli/                 # The create-fs-app npm package
     ├── src/
-    │   ├── index.ts              # Entry: Node ^20.19 || ^22.12 || >=24 check, then main() from cli/program.js
+    │   ├── index.ts              # Entry: Node ^22.12 || >=24 check, then main() from cli/program.js
     │   ├── cli/
     │   │   ├── program.ts        # Commander wiring for every command and flag; buildProgram(), main()
     │   │   ├── resolve-config.ts # Flags / preset / --yes → config; validation; TTY rule

@@ -8,6 +8,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 Versions prior to `2.0.0` predate this changelog — see the
 [full commit history](https://github.com/Om-jannu/create-fs-app/commits/master) for that era.
 
+## [3.3.0] - 2026-12-28
+A security and dependency release. **Node.js 22.12 or newer is now required** (Node 20 reached end of life in April 2026). The flags, prompts and template keys are unchanged.
+### Changed
+- **Node.js 20 is no longer supported**, by the CLI and by generated projects. `engines.node` is `^22.12.0 || >=24.0.0` everywhere. `npm`, `pnpm` and `yarn` all stay supported.
+- Dependencies updated to the latest versions that work together, in the CLI, the website and all 12 templates. This closes the open Dependabot alerts: `next` (website, including five critical), `tar` (CLI), `zod` and `vitest` (templates).
+  - CLI: node-tar 8 (needs Node 22), commander 15, zod 4.6, TypeScript 6, ESLint 10, Vitest 5.
+  - Templates: TypeScript 6, Vitest 5, zod 4 (Express and Hono validation), Hono 5, Next.js 16.5, React 19.3, NestJS 12.7, Prisma 7.10, dotenv 18, class-validator 0.15, `unplugin-swc` 2.
+  - Website: Next.js 16.5.3, React 19.3.
+- Template TypeScript configs follow TypeScript 6: `baseUrl` is removed (the `@/*` path alias is relative to the app) and the backends use `moduleResolution: "bundler"`. The frontends' Vitest configs compile JSX with Oxc (`oxc.jsx`), because Vitest 5 runs on Vite 8.
+### Not updated yet
+- **Prisma 8** (templates keep Prisma 7.10): it removes `prisma generate` for a new contract workflow, so the five Prisma templates need a rewrite. Planned separately.
+- **ESLint 10 in the templates** (they stay on ESLint 9.39): `eslint-plugin-react` does not support ESLint 10 yet, and `npm install` fails on the peer range.
+- **TypeScript 7**: `typescript-eslint` does not support it yet.
 ## [3.2.0] - 2026-12-6
 ### Added
 - A welcome page as the start page of every generated project (`<cfa-welcome>`, in `apps/frontend/src/cfa-welcome/`). It shows the frontend, the backend and the database as three connected panels, checks them live against the project's own backend, and shows the exact command that fixes a broken part (database not started, missing `JWT_SECRET`, CORS, first-run migrations). Light and dark follow the system setting. It makes no outside requests and stores nothing. The element ships inside the CLI package (9 KB gzipped), so older CLIs are not affected.
