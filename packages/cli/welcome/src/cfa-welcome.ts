@@ -304,7 +304,7 @@ export class CfaWelcome extends Base {
       this.#render();
     } else if (t.dataset.copy != null) {
       const text = t.dataset.copy;
-      let ok = false;
+      let ok: boolean;
       try { await navigator.clipboard.writeText(text); ok = true; } catch {
         const ta = document.createElement('textarea');
         ta.value = text;

@@ -12,7 +12,8 @@
     "resolveJsonModule": true,
     "declaration": false,
     "sourceMap": false,
-    "isolatedModules": true
+    "isolatedModules": true,
+    "types": ["node"]
   },
   "include": ["src/**/*", "src/**/*.json"],
   "exclude": ["node_modules", "dist", "templates", "tests"]

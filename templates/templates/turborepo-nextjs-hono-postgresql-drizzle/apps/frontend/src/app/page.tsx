@@ -78,7 +78,7 @@ export default function Home() {
           <div className="row">
             <span className="k">backend</span>
             <span className="v">
-              Hono 4 <span className="note">Zod · tsx</span>
+              Hono 5 <span className="note">Zod · tsx</span>
             </span>
           </div>
           <div className="row">

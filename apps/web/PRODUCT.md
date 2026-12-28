@@ -34,7 +34,7 @@ Community-contributed templates (identified by UUID) and offline template cachin
 ## Capabilities and Constraints
 
 - Template catalog comes from `templates/registry.json` in the monorepo. As of CLI v3 (in progress) there are 12 official templates, all Turborepo: 8 existing (Next.js or React with NestJS or Express, PostgreSQL + Prisma or MongoDB + Mongoose) plus Hono + Drizzle, Fastify + Prisma, Vue + Express + Prisma, and Express + SQLite + Drizzle. Contributed templates: none yet.
-- CLI v3 changes the wizard to offer only combinations that exist, adds a final review step and `--dry-run`, and requires Node 20 or newer. Site copy must match the shipped CLI, not the older wide option list.
+- CLI v3 changes the wizard to offer only combinations that exist, adds a final review step and `--dry-run`, and requires Node 20 or newer (Node 22.12 or newer from 3.3). Site copy must match the shipped CLI, not the older wide option list.
 - The builder must only produce commands for combinations that exist in the registry.
 
 ## Brand Commitments

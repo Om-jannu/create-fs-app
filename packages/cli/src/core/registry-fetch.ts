@@ -137,7 +137,7 @@ export async function loadLocalRegistry(dir: string): Promise<LoadedRegistry> {
     try {
       data = JSON.parse(await fs.readFile(file, 'utf-8'));
     } catch (error) {
-      throw new Error(`Could not read ${file}: ${error instanceof Error ? error.message : String(error)}`);
+      throw new Error(`Could not read ${file}: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
     }
     const parsed = RegistrySchema.safeParse(data);
     if (!parsed.success) {

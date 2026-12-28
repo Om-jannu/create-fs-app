@@ -1070,7 +1070,7 @@ export default function DocsPage() {
             <p>What changed for people who used create-fs-app 2.x:</p>
             <ul className={styles.list}>
               <li>
-                {NODE_REQUIREMENT} is required (was 18), because the Prisma 7 templates need it.
+                {NODE_REQUIREMENT} is required (was 18). Node 20 is no longer supported from 3.3.
               </li>
               <li>
                 Templates come from the <a href={templatesUrl}>templates folder</a> of this repo instead of the old

@@ -2,16 +2,13 @@
  * Template download from GitHub as a tarball (no git needed).
  *
  * https://codeload.github.com/<owner>/<repo>/tar.gz/<ref> is streamed through
- * node-tar; only entries under <top>/<subfolder>/ are extracted, with the
+ * node-tar 8; only entries under <top>/<subfolder>/ are extracted, with the
  * prefix stripped. node-tar rejects absolute paths and ".." entries.
  */
 
 import fs from 'fs/promises';
 import path from 'path';
 import { randomUUID } from 'crypto';
-import { Readable } from 'stream';
-import { pipeline } from 'stream/promises';
-import type { ReadableStream as WebReadableStream } from 'stream/web';
 import { CliError } from '../utils/cli-error.js';
 
 const DOWNLOAD_TIMEOUT = 60_000;
@@ -105,17 +102,16 @@ export async function downloadTemplate(source: DownloadSource, destDir: string):
 
   try {
     try {
-      await pipeline(
-        Readable.fromWeb(res.body as unknown as WebReadableStream<Uint8Array>),
-        tar.x({
-          cwd: tmpDir,
-          strip: 1 + depth,
-          filter: (entryPath: string) => {
-            const rest = entryPath.split('/').slice(1).join('/');
-            return prefix === '' || rest.startsWith(prefix);
-          },
-        }),
-      );
+      // node-tar 8 reads the web stream itself; entries outside <top>/<subfolder>/ are skipped
+      await tar.extract({
+        input: res.body,
+        cwd: tmpDir,
+        strip: 1 + depth,
+        filter: (entryPath: string) => {
+          const rest = entryPath.split('/').slice(1).join('/');
+          return prefix === '' || rest.startsWith(prefix);
+        },
+      });
     } catch (error) {
       throw networkError(error instanceof Error ? error.message : String(error));
     }

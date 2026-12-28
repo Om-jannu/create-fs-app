@@ -24,7 +24,7 @@
  *   - Must follow the pattern: {monorepo}-{frontend}-{backend}-{db}-{orm}-{variant}
  *   - variant suffix describes what makes your template different
  *
- * Requirements: Node ≥ 20.19
+ * Requirements: Node ≥ 22.12
  */
 
 import { randomUUID }      from 'crypto';
@@ -233,7 +233,7 @@ npx create-fs-app my-app --template ${key}
 
 ## Requirements
 
-- Node.js 20+
+- Node.js 22.12+
 - pnpm 9+
 - Docker (for database)
 `;

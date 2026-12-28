@@ -2,7 +2,7 @@
   "name": "notes",
   "packageManager": "npm",
   "monorepo": "turborepo",
-  "node": "20.19+",
+  "node": "22.12+",
   "entry": "apps/frontend/src/App.tsx",
   "docker": true,
   "auth": null,

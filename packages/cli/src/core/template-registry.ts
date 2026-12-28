@@ -111,7 +111,7 @@ export type TemplateLayers = z.infer<typeof LayersSchema>;
 export type TemplateWelcome = z.infer<typeof WelcomeSchema>;
 
 /** Registry bundled with the CLI (synced from templates/registry.json at build time). */
-// Read as a file: a JSON module import prints an ExperimentalWarning on Node < 20.19.
+// Read as a file: a JSON module import prints an ExperimentalWarning on Node < 22.12.
 // tsconfig "include" lists src/**/*.json so tsc copies it to dist/core/.
 export const FALLBACK_REGISTRY: Registry = RegistrySchema.parse(
   JSON.parse(readFileSync(new URL('./registry.fallback.json', import.meta.url), 'utf-8')),

@@ -2,7 +2,7 @@
   "name": "tiny-crm",
   "packageManager": "npm",
   "monorepo": "turborepo",
-  "node": "20.19+",
+  "node": "22.12+",
   "entry": "apps/frontend/src/app/page.tsx",
   "docker": false,
   "auth": null,

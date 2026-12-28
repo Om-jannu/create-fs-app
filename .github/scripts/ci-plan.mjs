@@ -49,7 +49,7 @@ const changedKeys = everything
   : [...new Set(files.map((file) => /^templates\/templates\/([^/]+)\//.exec(file)?.[1]).filter(Boolean))].filter((key) => all.includes(key));
 
 const plan = {
-  // CLI lint, typecheck, unit tests on Node 20/22/24 (the unit tests scaffold from templates/)
+  // CLI lint, typecheck, unit tests on Node 22/24 (the unit tests scaffold from templates/)
   cli: touches(new RegExp(String.raw`^(packages\/cli\/|${ROOT_CONFIG}|templates\/|${WORKFLOW})`)),
   // Website build and the check of every command the site shows (it reads templates/)
   web: touches(new RegExp(String.raw`^(apps\/web\/|packages\/cli\/package\.json$|templates\/|${ROOT_CONFIG}|${WORKFLOW})`)),

@@ -123,13 +123,13 @@ export function layerRows(
   return rows;
 }
 
-/** ">=20.19.0" → "≥20.19"; other ranges are shown as they are. */
+/** ">=22.12.0" → "≥22.12"; other ranges are shown as they are. */
 export function nodeRange(range: string): string {
   const match = range.trim().match(/^>=\s*(\d+(?:\.\d+)*)$/);
   if (!match) return range;
   return '≥' + match[1].replace(/(\.0)+$/, '');
 }
-/** "Node.js 20.19 or newer" for ">=20.19.0"; "Node.js <range>" for other ranges. */
+/** "Node.js 22.12 or newer" for ">=22.12.0"; "Node.js <range>" for other ranges. */
 export function nodeRequirement(range: string): string {
   const shown = nodeRange(range);
   return shown.startsWith('≥') ? `Node.js ${shown.slice(1)} or newer` : `Node.js ${shown}`;

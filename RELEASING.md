@@ -10,7 +10,7 @@
    - `.github/repo-metadata.json`: the GitHub About text and topics (at most 20).
 3. Run the template e2e on every Node version CI uses, each with the npm that Node ships, before you push. A machine with a newer npm hides problems: Node 22 ships npm 10.9, and `npm install` crashed there on vitest 4.1 while it passed on npm 12.
    ```sh
-   for v in 20 22 24; do nvm exec $v env TMPDIR=/tmp node packages/cli/scripts/e2e-templates.mjs --all --auth; done
+   for v in 22 24; do nvm exec $v env TMPDIR=/tmp node packages/cli/scripts/e2e-templates.mjs --all --auth; done
    ```
 4. Bump `packages/cli/package.json` to the release version.
 

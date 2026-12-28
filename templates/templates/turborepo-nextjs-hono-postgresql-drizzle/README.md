@@ -8,7 +8,7 @@ Full-stack monorepo: Next.js · Hono · PostgreSQL · Drizzle · Turborepo.
 |----------|-------------------------------------------|
 | Monorepo | Turborepo 2                               |
 | Frontend | Next.js 16 · App Router · Tailwind CSS v4 |
-| Backend  | Hono 4 on Node.js · Zod validation        |
+| Backend  | Hono 5 on Node.js · Zod validation        |
 | ORM      | Drizzle ORM · drizzle-kit                 |
 | Database | PostgreSQL 16 (Docker Compose)            |
 | Language | TypeScript (strict)                       |
@@ -17,7 +17,7 @@ Full-stack monorepo: Next.js · Hono · PostgreSQL · Drizzle · Turborepo.
 
 ### Prerequisites
 
-- Node.js 20.19+, 22.12+ or 24+
+- Node.js 22.12+ or 24+
 - Docker with Docker Compose (for the database)
 
 ### 1. Install

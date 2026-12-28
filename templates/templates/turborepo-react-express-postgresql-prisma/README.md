@@ -17,7 +17,7 @@ Full-stack monorepo: React (Vite) · Express · PostgreSQL · Prisma · Turborep
 
 ### Prerequisites
 
-- Node.js 20.19+, 22.12+ or 24+
+- Node.js 22.12+ or 24+
 - Docker with Docker Compose (for the database)
 
 ### 1. Install

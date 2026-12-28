@@ -73,7 +73,7 @@ export function layerRows(template: TemplateMetadata, project: ProjectLayerOptio
   return rows;
 }
 
-/** ">=20.19.0" → "≥20.19" (ASCII: ">=20.19"); other ranges are shown as they are. */
+/** ">=22.12.0" → "≥22.12" (ASCII: ">=22.12"); other ranges are shown as they are. */
 export function nodeRange(range: string, ge: string): string {
   const match = range.trim().match(/^>=\s*(\d+(?:\.\d+)*)$/);
   if (!match) return range;

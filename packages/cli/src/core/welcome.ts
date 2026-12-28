@@ -178,7 +178,7 @@ export function welcomeFiles(template: TemplateMetadata): string[] {
   ];
 }
 
-/** "^20.19.0 || ^22.12.0 || >=24.0.0" → "20.19+" (the lowest supported version). */
+/** "^22.12.0 || >=24.0.0" → "22.12+" (the lowest supported version). */
 function nodeLabel(range: string | undefined): string | undefined {
   const match = range?.match(/(\d+)\.(\d+)/);
   return match ? `${match[1]}.${match[2]}+` : undefined;
