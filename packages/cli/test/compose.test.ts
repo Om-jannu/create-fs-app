@@ -195,6 +195,28 @@ describe('composeProject', () => {
     const { read } = await compose(parts, { base: 'turborepo', data: 'sqlite-drizzle' });
     expect(read('README.md')).toBe('| a |\n|---|\n| 1 |\n| 2 |\n\nAfter\n');
   });
+  it('joins AGENTS.md sections like the README ones: by file name, *.cont.md, variants, never copied', async () => {
+    const tree = {
+      ...base,
+      ...part('data', 'postgresql-drizzle', { capabilities: ['docker'] }),
+      ...part('data', 'sqlite-drizzle'),
+      'base/turborepo/agents/10-intro.md': '# my-app\n',
+      'base/turborepo/agents/20-list.md': '## Where\n- a\n',
+      'data/postgresql-drizzle/agents/21-more.cont.md': '- b\n',
+      'base/turborepo/variants/capability=docker/agents/50-docker.md': '## Docker\n',
+      'base/turborepo/readme/10-intro.md': '# readme\n',
+    };
+    const withDocker = await compose(makeParts(tree), { base: 'turborepo', data: 'postgresql-drizzle' });
+    expect(withDocker.read('AGENTS.md')).toBe('# my-app\n\n## Where\n- a\n- b\n\n## Docker\n');
+    expect(withDocker.read('README.md')).toBe('# readme\n');
+    expect(withDocker.result.files.some(f => f.startsWith('agents/'))).toBe(false);
+    const sqlite = await compose(makeParts(tree), { base: 'turborepo', data: 'sqlite-drizzle' });
+    expect(sqlite.read('AGENTS.md')).toBe('# my-app\n\n## Where\n- a\n');
+  });
+  it('writes no AGENTS.md when no part has agent sections', async () => {
+    const { result } = await compose(makeParts(base), { base: 'turborepo' });
+    expect(result.files).not.toContain('AGENTS.md');
+  });
   it('reports a missing part, a bad manifest, an unmet requirement and an unknown catalog entry', async () => {
     await expect(compose(makeParts(base), { base: 'turborepo', backend: 'nope' })).rejects.toThrow(/No part "nope" for backend/);
     await expect(compose(makeParts({ ...base, 'backend/x/part.json': { name: 'y', slot: 'backend' } }), { base: 'turborepo', backend: 'x' }))

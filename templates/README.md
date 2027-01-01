@@ -81,11 +81,12 @@ Inside a part:
 | `variants/capability=<c>/` | Copied only when a chosen part lists `<c>` in `capabilities` (every Dockerfile needs `docker`) |
 | `compose.service.yml`, `compose.volumes.yml` | Docker Compose fragments of a database part |
 | `readme/NN-*.md` | Sections of the generated README, ordered by file name across parts; `*.cont.md` continues the previous section |
+| `agents/NN-*.md` | Sections of the generated `AGENTS.md`, joined like the README sections (same `variants/<...>/agents/` folders, same markers plus `{{LOCKFILE}}` and `<!-- if welcome -->`). Keep it short and factual: an agent reads it every session |
 Two parts that provide the same file are an error, except `package.json` and `turbo.json` (deep merged) and `.gitignore`, `.dockerignore` and `.env.example` (lines appended). To replace a file from an earlier part, list its path in `overrides`. The full rules are in the header of `packages/cli/src/core/compose.ts`.
 ---
 ## Adding a Part
 Adding one value to a slot (for example a fifth backend) creates stacks with every value of the other slots, so the new part has to work with all of them.
-1. Create `templates/parts/<slot>/<name>/` with `part.json`, `files/` and, where needed, `readme/`, `variants/` and compose fragments. Set `"slot"` and a `registry` block (copy one from a part in the same slot). Use `{{PROJECT_NAME}}` and `my-app` as in [Placeholders](#placeholders).
+1. Create `templates/parts/<slot>/<name>/` with `part.json`, `files/` and, where needed, `readme/`, `agents/`, `variants/` and compose fragments. Set `"slot"` and a `registry` block (copy one from a part in the same slot). Use `{{PROJECT_NAME}}` and `my-app` as in [Placeholders](#placeholders).
 2. Add the glue for each existing part it meets, as `variants/<slot>=<name>/` in the data or frontend part, or the reverse.
 3. If the part only works with some others, say so in `requires` (the JWT part lists the backends it supports).
 4. Regenerate the registry and validate it:

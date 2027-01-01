@@ -1,0 +1,1 @@
+3. Route: create `apps/backend/src/routes/posts.ts` like `routes/users.ts` (a `FastifyPluginAsync`, zod schemas, calls to `postRepository` from `../data`), then register it in `buildApp()` in `apps/backend/src/app.ts` next to `app.register(userRoutes, { prefix: '/users' })`.

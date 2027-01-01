@@ -1,0 +1,4 @@
+- `apps/backend/src/index.ts`: starts the server (prepares the database, then listens)
+- `apps/backend/src/app.ts`: `buildApp()`: plugins, `/health`, the route registrations and the error handler
+- `apps/backend/src/routes/users.ts`: the `/users` routes as a Fastify plugin (zod validates input; `NotFoundError` maps to 404, `ConflictError` to 409, a zod error to 400)
+- `apps/backend/src/lib/rate-limit.ts`: the rate limit and trusted-proxy settings

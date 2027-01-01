@@ -1,0 +1,1 @@
+- Backend tests call the Express `app` from `apps/backend/src/app.ts` with supertest, after `vi.mock('../src/data')` (see `apps/backend/test/users.test.ts`).

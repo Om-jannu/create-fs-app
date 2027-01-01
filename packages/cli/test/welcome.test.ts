@@ -126,6 +126,6 @@ describe('welcome page', () => {
     const cfg = config(NEST_PG);
     expect(describeCustomizations(cfg, 'official', NEST_PG).join('\n')).toContain('welcome page');
     expect(plannedFileChanges(cfg, 'official', NEST_PG).added).toContain('apps/frontend/src/cfa-welcome/stack.ts');
-    expect(plannedFileChanges({ ...cfg, welcome: false }, 'official', NEST_PG).added).toEqual([]);
+    expect(plannedFileChanges({ ...cfg, welcome: false }, 'official', NEST_PG).added).toEqual(['AGENTS.md']);
   });
 });

@@ -21,6 +21,9 @@
  *                        it is not copied into the project. A section named *.cont.md continues
  *                        the previous section (joined by one newline, for table rows, list items
  *                        and the rest of a paragraph); any other section is a new block.
+ *   agents/<NN>-*.md     AGENTS.md sections, joined exactly like the readme/ sections (same
+ *                        variants/<...>/agents/ folders, same *.cont.md rule). AGENTS.md is written
+ *                        only when some part has agent sections.
  *
  * Merge rules (a path two parts both provide):
  *   package.json, turbo.json   deep merge; arrays are unioned; dependency maps are
@@ -76,6 +79,8 @@ const JSON_MERGE = new Set(['package.json', 'turbo.json']);
 const LINE_MERGE = new Set(['.gitignore', '.dockerignore', '.env.example']);
 const DEPENDENCY_KEYS = new Set(['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies', 'overrides', 'resolutions']);
 
+/** Section folders a part may have: each is joined into one project file. */
+const SECTION_FILES = [['readme', 'README.md'], ['agents', 'AGENTS.md']] as const;
 const toPosix = (p: string): string => p.split(path.sep).join('/');
 
 async function walk(dir: string): Promise<string[]> {
@@ -182,7 +187,7 @@ export async function composeProject(partsDir: string, selection: PartSelection,
     }
   }
   const contributions = new Map<string, Contribution[]>();
-  const readmes: { name: string; file: string }[] = [];
+  const sections: Record<string, { name: string; file: string }[]> = Object.fromEntries(SECTION_FILES.map(([dir]) => [dir, []]));
   const services: string[] = [];
   const volumes: string[] = [];
 
@@ -210,18 +215,20 @@ export async function composeProject(partsDir: string, selection: PartSelection,
     for (const [index, root] of roots.entries()) {
       const isVariant = index > 0; // roots[0] is files/
       if (isVariant) {
-        for (const file of await walk(path.join(root, 'readme'))) readmes.push({ name: path.basename(file), file });
+        for (const [dir] of SECTION_FILES) {
+          for (const file of await walk(path.join(root, dir))) sections[dir]!.push({ name: path.basename(file), file });
+        }
       }
       for (const file of await walk(root)) {
         const rel = toPosix(path.relative(root, file));
-        if (isVariant && rel.startsWith('readme/')) continue; // README sections, not project files
+        if (isVariant && SECTION_FILES.some(([dir]) => rel.startsWith(`${dir}/`))) continue; // README/AGENTS.md sections, not project files
         const list = contributions.get(rel) ?? [];
         list.push({ from: `${slot}/${name}`, absolute: file, overrides });
         contributions.set(rel, list);
       }
     }
-    for (const file of await walk(path.join(partDir, 'readme'))) {
-      readmes.push({ name: path.basename(file), file });
+    for (const [dir] of SECTION_FILES) {
+      for (const file of await walk(path.join(partDir, dir))) sections[dir]!.push({ name: path.basename(file), file });
     }
     const service = path.join(partDir, 'compose.service.yml');
     if (existsSync(service)) services.push((await fs.readFile(service, 'utf-8')).replace(/\s+$/, ''));
@@ -287,15 +294,16 @@ export async function composeProject(partsDir: string, selection: PartSelection,
     await write('docker-compose.yml', `services:\n${services.join('\n')}\n${volumeBlock}`);
   }
 
-  if (readmes.length > 0) {
-    const ordered = readmes.sort((a, b) => a.name.localeCompare(b.name));
+  for (const [dir, target] of SECTION_FILES) {
+    const found = sections[dir]!;
+    if (found.length === 0) continue;
+    const ordered = found.sort((a, b) => a.name.localeCompare(b.name));
     let text = '';
     for (const [i, section] of ordered.entries()) {
       const body = (await fs.readFile(section.file, 'utf-8')).replace(/\s+$/, '');
       text += i === 0 ? body : (section.name.endsWith('.cont.md') ? '\n' : '\n\n') + body;
     }
-    await write('README.md', text + '\n');
+    await write(target, text + '\n');
   }
-
   return { files: written.sort(), parts: order.map(([slot, name]) => `${slot}/${name}`) };
 }

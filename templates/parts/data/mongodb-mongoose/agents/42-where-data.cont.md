@@ -1,0 +1,1 @@
+- `apps/backend/src/data/index.ts`: the Mongoose model, the `UserRepository` implementation (`userRepository`) and `prepareDatabase()`

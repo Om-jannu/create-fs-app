@@ -1,0 +1,1 @@
+4. Test: copy `test/support/in-memory-user-repository.ts` to an in-memory `PostRepository`, and write `apps/backend/test/posts.test.ts` like `users.test.ts`: `vi.mock('../src/data', ...)` returns your in-memory repositories (also `userRepository` and `prepareDatabase`, which `app.ts` needs), and `buildApp().inject(...)` sends the requests.

@@ -25,6 +25,7 @@
 - [Stack Flags](#stack-flags)
 - [Official Templates](#official-templates)
 - [JWT Authentication](#jwt-authentication)
+- [AGENTS.md for AI coding tools](#agentsmd-for-ai-coding-tools)
 - [Contributed and Custom Templates](#contributed-and-custom-templates)
 - [All CLI Options](#all-cli-options)
 - [Presets](#presets)
@@ -134,6 +135,7 @@ npx create-fs-app@latest my-app \
 | `--orm` | `prisma`, `mongoose`, `drizzle` |
 | `--package-manager` | `npm`, `pnpm`, `yarn` |
 | `--auth` | `none`, `jwt` (`jwt` works with `nest.js`, `express`, `hono` and `fastify`) |
+| `--agents` | a comma-separated list of `claude`, `cursor`, `copilot`, `kiro`, or `all`, or `none` (see [AGENTS.md](#agentsmd-for-ai-coding-tools)) |
 
 Values are case-insensitive. Aliases: `nextjs` → `next.js`, `nestjs` → `nest.js`, `fastify-ts` → `fastify`, `postgres` → `postgresql`, `mongo` → `mongodb`.
 
@@ -212,6 +214,35 @@ Wrong credentials get a 401, and `POST /auth/login` is rate limited to 5 attempt
 
 ---
 
+## AGENTS.md for AI coding tools
+
+Every project made from the official stacks has an `AGENTS.md` in its root. It follows the [AGENTS.md](https://agents.md) convention (plain markdown that coding agents read at the start of a session) and is short: about 100 lines, with no marketing. It is composed from the parts of your stack like the README, so it only describes what the project has:
+
+- the stack, and the commands in your package manager's form (`install`, `dev`, `build`, `test`, `check-types`, and `lint` and `format` only when you kept ESLint and Prettier), also per app
+- the database commands of the data part (Prisma migrate, Drizzle push or generate, or a note that SQLite and MongoDB need none), and how to start the database when the project has Docker
+- where things are: the routes, the `UserRepository` contract in `apps/backend/src/users/user.repository.ts`, the implementation in `apps/backend/src/data/`, the schema, the env files and the frontend entry
+- how to add a resource end to end (contract, data implementation, route, test with the in-memory repository in `apps/backend/test/support/`)
+- the testing rules (tests need no database; run the test script before finishing)
+- the files not to edit by hand (the lockfile, the generated Prisma client in `apps/backend/generated`, the welcome page in `apps/frontend/src/cfa-welcome/`)
+- with `--auth jwt`: the routes, the environment variables and how to create the password hash; with Docker: the Docker notes
+
+Several tools look for their own file name. `--agents` adds a small file for each tool you name, and each one only points to `AGENTS.md`, so the instructions live in one place:
+
+```bash
+npx create-fs-app@latest my-app --agents claude,cursor,copilot,kiro   # or: --agents all
+```
+
+| Value | File written | Format |
+|-------|--------------|--------|
+| `claude` | `CLAUDE.md` | `@AGENTS.md` (an import) and one sentence |
+| `cursor` | `.cursor/rules/project.mdc` | frontmatter with `alwaysApply: true`, and a pointer |
+| `copilot` | `.github/copilot-instructions.md` | a pointer, plain markdown |
+| `kiro` | `.kiro/steering/project.md` | frontmatter with `inclusion: always`, and a pointer |
+
+`--agents none`, or leaving the flag out, writes `AGENTS.md` only. Claude Code, Cursor, GitHub Copilot and Kiro also read `AGENTS.md` themselves (Claude Code only when the project has no `CLAUDE.md`), so the pointer files are optional. `--agents` is saved in presets, shown by `--dry-run`, and not applied to custom templates (`--template-url`). Contributed templates that are not composed from parts have no `AGENTS.md`, so they get no pointer files.
+
+---
+
 ## Contributed and Custom Templates
 
 ### Contributed templates
@@ -232,7 +263,7 @@ npx create-fs-app@latest my-app --template-url https://github.com/owner/repo
 npx create-fs-app@latest my-app --template-url https://github.com/owner/repo/tree/main/path/to/template
 ```
 
-The CLI downloads the repository as a tarball (no git needed). A URL without `/tree/<branch>` uses the repository's default branch. For custom templates the CLI only sets the root package name and `packageManager`, replaces `{{PROJECT_NAME}}`, applies the pnpm workspace settings for `--package-manager pnpm`, and adds CI with `--ci`. `--auth jwt`, `--no-eslint`, `--no-prettier` and `--no-docker` are not applied to custom templates (the CLI warns).
+The CLI downloads the repository as a tarball (no git needed). A URL without `/tree/<branch>` uses the repository's default branch. For custom templates the CLI only sets the root package name and `packageManager`, replaces `{{PROJECT_NAME}}`, applies the pnpm workspace settings for `--package-manager pnpm`, and adds CI with `--ci`. `--auth jwt`, `--agents`, `--no-eslint`, `--no-prettier` and `--no-docker` are not applied to custom templates (the CLI warns).
 
 > create-fs-app 2.x reads its templates from the old `create-fs-app-templates` repository. 3.x reads them from [`templates/`](https://github.com/Om-jannu/create-fs-app/tree/master/templates) of this repository.
 
@@ -264,6 +295,7 @@ Project options
   --welcome / --no-welcome    Welcome start page with live checks (default) or the template's plain page
   --ci / --no-ci              Add a GitHub Actions CI workflow (default: no)
   --auth <strategy>           none | jwt (jwt: nest.js, express, hono, fastify)
+  --agents <list>             Pointer files to AGENTS.md: claude, cursor, copilot, kiro, all, none (AGENTS.md is always written)
 
 Behavior
   --no-git                    Skip git initialization

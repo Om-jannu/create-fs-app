@@ -1,0 +1,1 @@
+- Frontend tests live in `apps/frontend/__tests__/` (React Testing Library in jsdom, `fetch` stubbed).

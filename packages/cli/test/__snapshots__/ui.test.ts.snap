@@ -69,6 +69,8 @@ Stack
   --preset <name>          Use a configuration preset
 
 Output
+  --agents <list>          Add pointer files to AGENTS.md: claude, cursor,
+                           copilot, kiro, all, none
   --eslint                 Keep ESLint (default)
   --no-eslint              Remove ESLint configs and lint scripts
   --prettier               Keep Prettier (default)
@@ -262,6 +264,8 @@ Create a full-stack monorepo application
   --preset <name>          Use a configuration preset
 
 [1mOutput[22m
+  --agents <list>          Add pointer files to AGENTS.md: claude, cursor,
+                           copilot, kiro, all, none
   --eslint                 Keep ESLint (default)
   --no-eslint              Remove ESLint configs and lint scripts
   --prettier               Keep Prettier (default)

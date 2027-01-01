@@ -12,7 +12,8 @@ import { downloadTemplate } from './download.js';
 import { getTemplateFromCache } from './template-cache.js';
 import { randomUUID } from 'crypto';
 import { composeProject } from './compose.js';
-import { renderReadme } from './readme.js';
+import { renderAgents, renderReadme } from './readme.js';
+import { agentPointerPaths, writeAgentPointers } from './agents.js';
 import { applyWelcome, supportsWelcome, welcomeEntry, welcomeFiles } from './welcome.js';
 
 /**
@@ -165,7 +166,13 @@ export async function customizeTemplate(
     await applyWelcome(targetDir, config, options.template);
   }
 
-  // 6. pnpm needs "workspace:*" for local packages (templates ship npm-style "*")
+  // 6. AGENTS.md (after the welcome page: it mentions the generated start page only when it is there) and the
+  //    pointer files of --agents
+  if (!custom && options.template?.parts) {
+    await renderAgents(targetDir, config, options.template);
+    await writeAgentPointers(targetDir, config.agents);
+  }
+  // 7. pnpm needs "workspace:*" for local packages (templates ship npm-style "*")
   if (config.packageManager === 'pnpm') {
     await fixWorkspaceProtocol(targetDir);
   }
@@ -207,6 +214,11 @@ export function describeCustomizations(config: ProjectConfig, kind: TemplateKind
     );
   }
 
+  if (!custom && template?.parts) {
+    actions.push(config.agents.length > 0
+      ? `Write AGENTS.md and one-line pointers to it for ${config.agents.join(', ')} (${agentPointerPaths(config.agents).join(', ')})`
+      : 'Write AGENTS.md (agent instructions; --agents adds pointer files for Claude Code, Cursor, Copilot, Kiro)');
+  }
   if (!custom && config.welcome && template && supportsWelcome(template)) {
     actions.push(`Use the welcome page as the start page (${welcomeEntry(template)}), which checks the frontend, backend and database`);
   }
@@ -232,6 +244,7 @@ export function plannedFileChanges(config: ProjectConfig, kind: TemplateKind, te
     if (!config.prettier) removed.push(...PRETTIER_FILES);
     if (config.auth === 'jwt') added.push('apps/backend/src/auth/credentials.ts', 'apps/backend/scripts/hash-password.mjs');
     if (config.welcome && template && supportsWelcome(template)) added.push(...welcomeFiles(template));
+    if (template?.parts) added.push('AGENTS.md', ...agentPointerPaths(config.agents));
   }
   return { added, removed };
 }

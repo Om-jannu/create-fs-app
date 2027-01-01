@@ -49,6 +49,16 @@ describe('renderReadmeText', () => {
     expect(renderReadmeText(text, ctx())).toBe('a\nD\nE\nz\n');
     expect(renderReadmeText(text, ctx({ flags: { docker: false, eslint: false, prettier: true } }))).toBe('a\nN\nz\n');
   });
+  it('replaces {{LOCKFILE}} per package manager', () => {
+    expect(renderReadmeText('{{LOCKFILE}}\n', ctx())).toBe('package-lock.json\n');
+    expect(renderReadmeText('{{LOCKFILE}}\n', ctx({ packageManager: 'pnpm' }))).toBe('pnpm-lock.yaml\n');
+    expect(renderReadmeText('{{LOCKFILE}}\n', ctx({ packageManager: 'yarn' }))).toBe('yarn.lock\n');
+  });
+  it('supports the welcome condition (off when the flag is absent)', () => {
+    const text = '<!-- if welcome -->\nW\n<!-- end -->\nz\n';
+    expect(renderReadmeText(text, ctx())).toBe('z\n');
+    expect(renderReadmeText(text, ctx({ flags: { docker: true, eslint: true, prettier: true, welcome: true } }))).toBe('W\nz\n');
+  });
   it('does not treat $ in values as a replacement pattern', () => {
     expect(renderReadmeText('{{ENV_COPY}}\n', ctx({ envCopy: ['echo $&'] }))).toBe('echo $&\n');
   });

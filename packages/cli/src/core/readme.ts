@@ -1,5 +1,5 @@
 /**
- * README.md of a project composed from parts.
+ * README.md and AGENTS.md of a project composed from parts.
  *
  * compose.ts joins the README sections of the chosen parts (readme/<NN>-*.md). The sections are
  * written once, in npm-neutral form, with these markers. renderReadme() resolves them for the
@@ -18,6 +18,10 @@
  *   <!-- if not docker -->    --docker on); also `eslint` and `prettier` (the --no-eslint and
  *   <!-- end -->              --no-prettier toggles). Markers sit on their own line; no nesting.
  *
+ *   {{LOCKFILE}}              the chosen package manager's lockfile (package-lock.json, pnpm-lock.yaml, yarn.lock)
+ *
+ * AGENTS.md is composed from the parts' agents/ sections (compose.ts) and resolved with the same
+ * markers; `welcome` is a fourth condition for it (the <cfa-welcome> start page is in the project).
  * {{PROJECT_NAME}} and {{PACKAGE_MANAGER}} are replaced by customizeTemplate like in every file.
  */
 import fs from 'fs/promises';
@@ -26,13 +30,17 @@ import path from 'path';
 import type { ProjectConfig } from '../types/index.js';
 import type { TemplateLayer, TemplateMetadata } from './template-registry.js';
 
-export type ReadmeFlag = 'docker' | 'eslint' | 'prettier';
-const FLAGS: readonly string[] = ['docker', 'eslint', 'prettier'] satisfies ReadmeFlag[];
+export type ReadmeFlag = 'docker' | 'eslint' | 'prettier' | 'welcome';
+const FLAGS: readonly string[] = ['docker', 'eslint', 'prettier', 'welcome'] satisfies ReadmeFlag[];
+const LOCKFILES: Record<ProjectConfig['packageManager'], string> = {
+  npm: 'package-lock.json', pnpm: 'pnpm-lock.yaml', yarn: 'yarn.lock',
+};
 
 export interface ReadmeContext {
   name: string;
   packageManager: ProjectConfig['packageManager'];
-  flags: Record<ReadmeFlag, boolean>;
+  /** `welcome` is only set for AGENTS.md; absent means false. */
+  flags: Record<Exclude<ReadmeFlag, 'welcome'>, boolean> & { welcome?: boolean };
   /** Markdown table for {{STACK_TABLE}}. */
   stackTable: string;
   /** Text for {{STACK_SUMMARY}}. */
@@ -121,11 +129,12 @@ const CONDITIONAL = /^<!-- if (not )?(\S+) -->\n([\s\S]*?)^<!-- end -->\n?/gm;
 export function renderReadmeText(text: string, ctx: ReadmeContext): string {
   let out = text.replace(CONDITIONAL, (_match, not: string | undefined, flag: string, body: string) => {
     if (!FLAGS.includes(flag)) throw new ReadmeError(`Unknown README condition "${flag}"`);
-    const on = ctx.flags[flag as ReadmeFlag];
+    const on = ctx.flags[flag as ReadmeFlag] ?? false;
     return (not ? !on : on) ? body : '';
   });
   out = out
     .replace(/\{\{run (frontend|backend) ([^\s}]+)\}\}/g, (_m, app: string, script: string) => workspaceRun(ctx.packageManager, ctx.name, app, script))
+    .replace(/\{\{LOCKFILE\}\}/g, () => LOCKFILES[ctx.packageManager])
     .replace(/\{\{ENV_COPY\}\}/g, () => ctx.envCopy.join('\n'))
     .replace(/\{\{STACK_TABLE\}\}/g, () => ctx.stackTable)
     .replace(/\{\{STACK_SUMMARY\}\}/g, () => ctx.stackSummary);
@@ -143,23 +152,34 @@ async function turboMajor(targetDir: string): Promise<string | undefined> {
   }
 }
 
-/** Resolve the markers in targetDir/README.md (does nothing without one). */
-export async function renderReadme(targetDir: string, config: ProjectConfig, template: TemplateMetadata): Promise<void> {
-  const file = path.join(targetDir, 'README.md');
-  let text: string;
-  try {
-    text = await fs.readFile(file, 'utf-8');
-  } catch {
-    return;
-  }
+async function buildContext(targetDir: string, config: ProjectConfig, template: TemplateMetadata): Promise<ReadmeContext> {
   const docker = config.docker && existsSync(path.join(targetDir, 'docker-compose.yml'));
-  const ctx: ReadmeContext = {
+  return {
     name: config.name,
     packageManager: config.packageManager,
-    flags: { docker, eslint: config.eslint, prettier: config.prettier },
+    flags: {
+      docker, eslint: config.eslint, prettier: config.prettier,
+      welcome: existsSync(path.join(targetDir, 'apps', 'frontend', 'src', 'cfa-welcome', 'cfa-welcome.js')),
+    },
     stackTable: buildStackTable(template, await turboMajor(targetDir), docker),
     stackSummary: buildStackSummary(template),
     envCopy: envCopyCommands(targetDir),
   };
-  await fs.writeFile(file, renderReadmeText(text, ctx));
 }
+/** Resolve the markers in targetDir/<file> (does nothing without one). */
+async function renderFile(file: string, targetDir: string, config: ProjectConfig, template: TemplateMetadata): Promise<void> {
+  const fullPath = path.join(targetDir, file);
+  let text: string;
+  try {
+    text = await fs.readFile(fullPath, 'utf-8');
+  } catch {
+    return;
+  }
+  await fs.writeFile(fullPath, renderReadmeText(text, await buildContext(targetDir, config, template)));
+}
+/** Resolve the markers in targetDir/README.md (does nothing without one). */
+export const renderReadme = (targetDir: string, config: ProjectConfig, template: TemplateMetadata): Promise<void> =>
+  renderFile('README.md', targetDir, config, template);
+/** Resolve the markers in targetDir/AGENTS.md (does nothing without one). Run after the welcome page is applied. */
+export const renderAgents = (targetDir: string, config: ProjectConfig, template: TemplateMetadata): Promise<void> =>
+  renderFile('AGENTS.md', targetDir, config, template);

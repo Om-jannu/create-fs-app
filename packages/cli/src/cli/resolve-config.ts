@@ -9,10 +9,12 @@
  */
 
 import {
+  AGENT_TOOLS,
   AUTH_STRATEGIES,
   PACKAGE_MANAGERS,
   PackageManagerSchema,
   ProjectConfigSchema,
+  type AgentTool,
   type PackageManager,
   type ProjectConfig,
   type ProjectOptions,
@@ -33,6 +35,7 @@ import {
   getOfficialTemplates,
   type TemplateMetadata,
 } from '../core/template-registry.js';
+import { expandAgents } from '../core/agents.js';
 import { getContributedByUUID } from '../core/template-list.js';
 import { getBuiltinPreset, listPresets, loadPreset } from '../core/presets.js';
 import { authBackends, supportsAuth, templateSupportsAuth } from '../core/auth/support.js';
@@ -61,6 +64,7 @@ export interface CreateFlags {
   cache?: boolean;
   localTemplates?: string;
   auth?: string;
+  agents?: string;
   yes?: boolean;
   dryRun?: boolean;
   // Removed in v3 (hidden, warn and ignore)
@@ -71,7 +75,7 @@ export interface CreateFlags {
 
 /** Options that are not part of the stack; undefined = not given (the wizard asks). */
 export type GivenOptions = Partial<Pick<ProjectOptions,
-  'packageManager' | 'eslint' | 'prettier' | 'docker' | 'ci' | 'welcome' | 'git' | 'auth' | 'install'>>;
+  'packageManager' | 'eslint' | 'prettier' | 'docker' | 'ci' | 'welcome' | 'git' | 'auth' | 'agents' | 'install'>>;
 
 /** What the wizard starts from. */
 export interface WizardSeed {
@@ -156,6 +160,26 @@ export function parseAuth(value: string | undefined): ProjectOptions['auth'] | u
   return v;
 }
 
+/** --agents claude,cursor | all | none → the tools that get a pointer file (none: []). */
+export function parseAgents(value: string | undefined): AgentTool[] | undefined {
+  if (value === undefined) return undefined;
+  const valid = [...AGENT_TOOLS, 'all', 'none'];
+  const words = value.split(',').map(w => w.trim().toLowerCase());
+  const bad = words.filter(w => !valid.includes(w));
+  if (bad.length > 0 || words.length === 0) {
+    throw new UsageError(`--agents ${bad.length > 0 ? bad.map(w => w || '""').join(', ') : '""'} is not supported`, {
+      reason: `Supported: ${valid.join(', ')} (a comma-separated list of tools, or all, or none)`,
+      fix: '--agents claude,cursor',
+    });
+  }
+  if (words.includes('none') && words.length > 1) {
+    throw new UsageError('--agents none cannot be combined with other values', {
+      reason: 'none means AGENTS.md only.',
+      fix: '--agents none',
+    });
+  }
+  return expandAgents(words);
+}
 export function assertAuthSupported(auth: ProjectOptions['auth'] | undefined, backend: string | undefined): void {
   if (auth === 'jwt' && !supportsAuth(backend)) {
     throw new UsageError(`--auth jwt is not available for ${backend ?? 'this template'}`, {
@@ -292,6 +316,7 @@ export async function resolveCreate(
 ): Promise<ResolvedCreate> {
   const base = flags.preset ? await readPreset(flags.preset, flags.dryRun === true) : {};
   const explicitAuth = parseAuth(flags.auth);
+  const explicitAgents = parseAgents(flags.agents);
   const given: GivenOptions = {
     packageManager: parsePackageManager(flags.packageManager) ?? base.packageManager,
     eslint:   flags.eslint   ?? base.eslint,
@@ -299,6 +324,7 @@ export async function resolveCreate(
     docker:   flags.docker   ?? base.docker,
     ci:       flags.ci       ?? base.ci,
     welcome:  flags.welcome  ?? base.welcome,
+    agents:   explicitAgents ?? base.agents,
     auth:     explicitAuth ?? base.auth,
     git:      ctx.gitGiven     ? flags.git     : base.git,
     install:  ctx.installGiven ? flags.install : base.install,
@@ -338,6 +364,7 @@ export async function resolveCreate(
     }
     const ignored = [
       given.auth === 'jwt' && '--auth jwt',
+      explicitAgents && explicitAgents.length > 0 && '--agents',
       flags.docker === false && '--no-docker',
       flags.eslint === false && '--no-eslint',
       flags.prettier === false && '--no-prettier',
@@ -347,7 +374,7 @@ export async function resolveCreate(
     }
     const template = createCustomTemplate(parsed.parsed.repoUrl, parsed.parsed.branch, parsed.parsed.subfolder);
     const config = ProjectConfigSchema.parse({
-      ...given, name: requireName(), stack: undefined, auth: 'none', eslint: true, prettier: true, docker: true, welcome: false,
+      ...given, name: requireName(), stack: undefined, auth: 'none', agents: [], eslint: true, prettier: true, docker: true, welcome: false,
     });
     return { kind: 'custom', template, config };
   }

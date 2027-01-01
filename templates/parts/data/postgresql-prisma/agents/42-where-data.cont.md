@@ -1,0 +1,2 @@
+- `apps/backend/src/data/index.ts`: the Prisma client, the `UserRepository` implementation (`userRepository`) and `prepareDatabase()`
+- `apps/backend/prisma/schema.prisma`: the database schema

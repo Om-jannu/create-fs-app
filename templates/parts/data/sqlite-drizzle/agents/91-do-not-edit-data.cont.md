@@ -1,0 +1,1 @@
+- `apps/backend/drizzle`: the SQL migrations and `meta/` are written by `{{run backend db:generate}}`. Do not edit an applied migration; generate a new one.

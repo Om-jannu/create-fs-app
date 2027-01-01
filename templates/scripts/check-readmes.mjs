@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Scaffold every stack with the built CLI (no install, no git) and check the README.md of each.
+ * Scaffold every stack with the built CLI (no install, no git) and check the README.md and the AGENTS.md of each.
  *
  *   node templates/scripts/check-readmes.mjs [--templates <dir>] [--only <key-substring>] [--jobs <n>] [--keep]
  *
@@ -16,6 +16,13 @@
  *   - list only paths that exist in the project (Layout section, cp sources in Configure environment)
  *   - state the versions that are installed (registry layers vs package.json, compose image tags)
  *   - not mention lint/format when those were switched off, and mention the right "create tables" step
+ *
+ * AGENTS.md (same scaffolds) must: exist with the required sections, stay under 150 lines, have no
+ * {{placeholder}} or marker, use only the chosen package manager's commands and lockfile, run only scripts
+ * that exist, mention only paths that exist (the `posts` example and generated or git-ignored paths excepted),
+ * repeat the README's Stack table, and contain Docker, lint, format, auth and welcome-page text only when
+ * that is enabled. One extra scaffold per `--agents` value (claude, cursor, copilot, kiro, all, none) checks
+ * the pointer files: they exist only when asked for, are short, and point to AGENTS.md.
  */
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -102,7 +109,122 @@ function installedSpec(packages, name) {
   return null;
 }
 
-function checkProject({ dir, key, entry, pm, variant, flags }) {
+/** Every `<pm> run X` / workspace form in `text` must name a script that exists in the package it targets. */
+function checkRunCommands(text, pm, packages, fail) {
+  for (const m of text.matchAll(/\b(npm|pnpm|yarn)\s+(run|install|--filter|workspace|i)\b/g)) {
+    if (m[1] !== pm) fail(`uses ${m[1]} (${m[0]}) in a ${pm} project`);
+  }
+  const wsName = name => packages.get(name);
+  const need = (pkgEntry, script, where) => {
+    if (!pkgEntry) return fail(`${where}: no workspace package for it`);
+    if (!pkgEntry.json.scripts?.[script]) fail(`${where}: "${script}" is not a script of ${pkgEntry.rel === '.' ? 'the root package.json' : pkgEntry.rel}`);
+  };
+  const byPath = rel => [...packages.values()].find(p => p.rel === rel);
+  const lines = text.split('\n');
+  for (const line of lines) {
+    for (const m of line.matchAll(/npm run ([\w:.-]+) --workspace ([\w.@/-]+)/g)) need(wsName(m[2]), m[1], m[0]);
+    for (const m of line.matchAll(/pnpm --filter ([\w.@/-]+) run ([\w:.-]+)/g)) need(wsName(m[1]), m[2], m[0]);
+    for (const m of line.matchAll(/yarn workspace ([\w.@/-]+) run ([\w:.-]+)/g)) need(wsName(m[1]), m[2], m[0]);
+    for (const m of line.matchAll(/\b(?:npm|pnpm|yarn) run ([\w:.-]+)(?![\w:.-])(?! --workspace)/g)) {
+      // a plain "<pm> run x" is a root script unless it follows cd apps/<app> &&
+      const cd = line.slice(0, m.index).match(/cd apps\/(\w+)\s*&&\s*$/);
+      need(cd ? byPath(`apps/${cd[1]}`) : byPath('.'), m[1], m[0]);
+    }
+  }
+
+}
+const LOCKFILES = { npm: 'package-lock.json', pnpm: 'pnpm-lock.yaml', yarn: 'yarn.lock' };
+const AGENT_TOOLS = ['claude', 'cursor', 'copilot', 'kiro'];
+const AGENT_FILES = { claude: 'CLAUDE.md', cursor: '.cursor/rules/project.mdc', copilot: '.github/copilot-instructions.md', kiro: '.kiro/steering/project.md' };
+/** The tools an `--agents <value>` asks for. */
+const toolsFor = value => (value ?? '').split(',').flatMap(v => (v === 'all' ? AGENT_TOOLS : AGENT_TOOLS.includes(v) ? [v] : []));
+/** Backticked tokens that look like project paths: apps/..., packages/..., and the root files the text names. */
+function pathTokens(text) {
+  const out = [];
+  for (const m of text.matchAll(/`([^`\s]+)`/g)) {
+    const token = m[1].replace(/\/$/, '');
+    if (/^(apps|packages)\/[\w./@-]+$/.test(token) || /^(README\.md|docker-compose\.yml)$/.test(token)) out.push(token);
+  }
+  return out;
+}
+/** AGENTS.md of a scaffolded project and the pointer files of --agents. Returns error messages. */
+function checkAgents({ dir, pm, flags, entry, agentsValue }) {
+  const errors = [];
+  const fail = message => errors.push(`AGENTS.md: ${message}`);
+  const file = path.join(dir, 'AGENTS.md');
+  if (!fs.existsSync(file)) return ['AGENTS.md is missing'];
+  const text = fs.readFileSync(file, 'utf-8');
+  const readme = fs.readFileSync(path.join(dir, 'README.md'), 'utf-8');
+  const packages = readPackages(dir);
+  const hasDocker = exists(dir, 'docker-compose.yml');
+  const hasWelcome = exists(dir, 'apps/frontend/src/cfa-welcome/cfa-welcome.js');
+  const lines = text.split('\n');
+  for (const m of text.matchAll(/\{\{[^}]*\}\}|<!--[^>]*-->/g)) fail(`unresolved ${m[0]}`);
+  if (!text.startsWith(`# ${PROJECT}\n`)) fail('does not start with the project title');
+  if (lines.length > 150) fail(`${lines.length} lines; an agent reads it every session, keep it under 150`);
+  // sections
+  const heading = prefix => lines.some(l => l.startsWith(prefix));
+  for (const h of ['## Stack', '## Commands', '## Database (', '## Where things are', '## Add a resource (example: posts)', '## Testing', '## Do not edit by hand']) {
+    if (!heading(h)) fail(`missing section "${h}"`);
+  }
+  if (heading('## Docker') !== hasDocker) fail(hasDocker ? 'missing section "## Docker"' : 'Docker section in a project without Docker');
+  if (heading('## Authentication') !== flags.auth) fail(flags.auth ? 'missing section "## Authentication (JWT)"' : 'Authentication section without --auth jwt');
+  if (section(text, '## Stack') !== section(readme, '## Stack')) fail('Stack table differs from the README');
+  // toggles
+  if (!hasDocker && /docker|compose/i.test(text)) fail(`mentions Docker/compose but the project has no Docker files (${lines.find(l => /docker|compose/i.test(l)).slice(0, 80)})`);
+  if (hasDocker && !/docker compose up -d \w+/.test(text)) fail('Docker project without "docker compose up -d <service>"');
+  if (!flags.eslint && /\blint\b|eslint/i.test(text)) fail('mentions lint/ESLint with --no-eslint');
+  if (!flags.prettier && /prettier|\bformat\b/i.test(text)) fail('mentions Prettier/format with --no-prettier');
+  if (flags.eslint && !new RegExp(`\`?${pm} run lint\\b`).test(text)) fail('no lint command');
+  if (flags.prettier && !new RegExp(`${pm} run format\\b`).test(text)) fail('no format command');
+  if (flags.auth) {
+    for (const needle of ['JWT_SECRET', '/auth/login', '/auth/me', 'AUTH_USER_PASSWORD_HASH', 'auth:hash-password']) {
+      if (!(section(text, '## Authentication (JWT)') ?? '').includes(needle)) fail(`Authentication section does not mention ${needle}`);
+    }
+  } else if (/\bjwt\b|JWT_SECRET|\/auth\//i.test(text)) {
+    fail('mentions JWT/auth without --auth jwt');
+  }
+  if (hasWelcome !== text.includes('apps/frontend/src/cfa-welcome')) fail(hasWelcome ? 'does not list the generated welcome page as a file not to edit' : 'mentions the welcome page but the project has none');
+  // package manager: commands, scripts and lockfile
+  const others = Object.entries(LOCKFILES).filter(([name]) => name !== pm).map(([, lock]) => lock);
+  for (const lock of others) if (text.includes(lock)) fail(`mentions ${lock} in a ${pm} project`);
+  if (!text.includes(LOCKFILES[pm])) fail(`does not name ${LOCKFILES[pm]}`);
+  checkRunCommands(text, pm, packages, fail);
+  // paths: every apps/... or packages/... path must exist, except files the reader is told to create or that are generated
+  const addResource = section(text, '## Add a resource (example: posts)') ?? '';
+  const planned = p => /post/i.test(p) && addResource.includes(p);
+  const generated = p => ['apps/backend/generated', 'apps/backend/prisma/migrations', 'apps/backend/dev.db'].includes(p) || /\/\.env(\.local)?$/.test(p);
+  for (const p of new Set(pathTokens(text))) {
+    if (!exists(dir, p) && !planned(p) && !generated(p)) fail(`path "${p}" does not exist in the project`);
+  }
+  // database commands per data part
+  const orm = `${entry.stack.database}-${entry.stack.orm}`;
+  const db = section(text, lines.find(l => l.startsWith('## Database (')) ?? '') ?? '';
+  if (orm === 'postgresql-prisma' && !db.includes('prisma:migrate')) fail('no prisma:migrate command');
+  if (orm === 'postgresql-drizzle' && !db.includes('db:push')) fail('no db:push command');
+  if (orm === 'sqlite-drizzle' && !db.includes('db:generate')) fail('no db:generate command');
+  if (orm === 'mongodb-mongoose' && (/prisma:|db:/.test(db) || !db.includes('MONGODB_URI'))) fail('MongoDB section must name MONGODB_URI and no migration command');
+  // pointer files of --agents
+  const wanted = toolsFor(agentsValue);
+  for (const tool of AGENT_TOOLS) {
+    const rel = AGENT_FILES[tool];
+    const present = exists(dir, rel);
+    if (present !== wanted.includes(tool)) {
+      errors.push(`${rel} ${present ? 'exists' : 'is missing'} with --agents ${agentsValue ?? '(not given)'}`);
+      continue;
+    }
+    if (!present) continue;
+    const body = fs.readFileSync(path.join(dir, rel), 'utf-8');
+    if (!body.includes('AGENTS.md')) errors.push(`${rel} does not point to AGENTS.md`);
+    if (body.split('\n').length > 12) errors.push(`${rel} is longer than a pointer (${body.split('\n').length} lines)`);
+    if (tool === 'claude' && !body.startsWith('@AGENTS.md\n')) errors.push('CLAUDE.md does not start with the @AGENTS.md import');
+    if (tool === 'cursor' && !/^---\n[\s\S]*\nalwaysApply: true\n---\n/.test(body)) errors.push('project.mdc has no frontmatter with alwaysApply: true');
+    if (tool === 'kiro' && !/^---\ninclusion: always\n---\n/.test(body)) errors.push('kiro project.md has no frontmatter with inclusion: always');
+    if (tool === 'copilot' && body.startsWith('---')) errors.push('copilot-instructions.md must be plain markdown');
+  }
+  return errors;
+}
+function checkProject({ dir, key, entry, pm, variant, flags, agents }) {
   const errors = [];
   const fail = message => errors.push(message);
   const readmeFile = path.join(dir, 'README.md');
@@ -152,28 +274,8 @@ function checkProject({ dir, key, entry, pm, variant, flags }) {
   if (flags.eslint && !new RegExp(`\`${pm} run lint\``).test(readme)) fail('Scripts table has no lint row');
   if (flags.prettier && !new RegExp(`\`${pm} run format\``).test(readme)) fail('Scripts table has no format row');
 
-  // package manager commands
-  for (const m of readme.matchAll(/\b(npm|pnpm|yarn)\s+(run|install|--filter|workspace|i)\b/g)) {
-    if (m[1] !== pm) fail(`uses ${m[1]} (${m[0]}) in a ${pm} project`);
-  }
-  const wsName = name => packages.get(name);
-  const need = (pkgEntry, script, where) => {
-    if (!pkgEntry) return fail(`${where}: no workspace package for it`);
-    if (!pkgEntry.json.scripts?.[script]) fail(`${where}: "${script}" is not a script of ${pkgEntry.rel === '.' ? 'the root package.json' : pkgEntry.rel}`);
-  };
-  const byPath = rel => [...packages.values()].find(p => p.rel === rel);
-  const lines = readme.split('\n');
-  for (const line of lines) {
-    for (const m of line.matchAll(/npm run ([\w:.-]+) --workspace ([\w.@/-]+)/g)) need(wsName(m[2]), m[1], m[0]);
-    for (const m of line.matchAll(/pnpm --filter ([\w.@/-]+) run ([\w:.-]+)/g)) need(wsName(m[1]), m[2], m[0]);
-    for (const m of line.matchAll(/yarn workspace ([\w.@/-]+) run ([\w:.-]+)/g)) need(wsName(m[1]), m[2], m[0]);
-    for (const m of line.matchAll(/\b(?:npm|pnpm|yarn) run ([\w:.-]+)(?![\w:.-])(?! --workspace)/g)) {
-      // a plain "<pm> run x" is a root script unless it follows cd apps/<app> &&
-      const cd = line.slice(0, m.index).match(/cd apps\/(\w+)\s*&&\s*$/);
-      need(cd ? byPath(`apps/${cd[1]}`) : byPath('.'), m[1], m[0]);
-    }
-  }
-
+  // package manager commands and the scripts they run
+  checkRunCommands(readme, pm, packages, fail);
   // create-tables step
   const orm = `${stack.database}-${stack.orm}`;
   const hasTables = readme.includes('### Create the database tables');
@@ -226,7 +328,7 @@ function checkProject({ dir, key, entry, pm, variant, flags }) {
 
   // the README must be the composed one: title and no leftover template name
   if (!readme.startsWith(`# ${PROJECT}\n`)) fail('README does not start with the project title');
-  return errors;
+  return [...errors, ...checkAgents({ dir, pm, flags, entry, agentsValue: agents })];
 }
 
 async function main() {
@@ -245,6 +347,16 @@ async function main() {
       }
     }
     jobs.push({ key, entry, pm: 'pnpm', variant: 'no-lint', extra: ['--no-eslint', '--no-prettier'], flags: { eslint: false, prettier: false, auth: false } });
+  }
+  // one scaffold per --agents value, and one without the welcome page, on the first stack
+  if (keys.length > 0) {
+    const key = keys[0];
+    const entry = registry.official[key];
+    const flags = { eslint: true, prettier: true, auth: false };
+    for (const value of ['claude', 'cursor', 'copilot', 'kiro', 'all', 'none', 'claude,kiro']) {
+      jobs.push({ key, entry, pm: 'pnpm', variant: 'agents', extra: ['--agents', value], flags, agents: value });
+    }
+    jobs.push({ key, entry, pm: 'pnpm', variant: 'no-welcome', extra: ['--no-welcome'], flags });
   }
 
   const work = fs.mkdtempSync(path.join(os.tmpdir(), 'cfa-readmes-'));
@@ -268,7 +380,7 @@ async function main() {
       const dir = path.join(cwd, PROJECT);
       const stackArgs = STACK_FIELDS.flatMap(f => [`--${f}`, job.entry.stack[f]]);
       const res = await run(process.execPath, [cliEntry, PROJECT, ...stackArgs, '--local-templates', args.templates, '--package-manager', job.pm, '--no-git', '--yes', ...job.extra], { cwd, env });
-      const label = `${job.key} [${job.pm}, ${job.variant}]`;
+      const label = `${job.key} [${job.pm}, ${job.variant}${job.agents ? ` ${job.agents}` : ''}]`;
       if (res.code !== 0) {
         failures.push({ label, errors: [`scaffold failed (exit ${res.code}): ${res.output.trim().split('\n').slice(-6).join(' | ')}`] });
       } else {
@@ -285,7 +397,7 @@ async function main() {
 
   const seconds = ((Date.now() - started) / 1000).toFixed(0);
   const counts = v => jobs.filter(j => j.variant === v).length;
-  console.log(`${keys.length} stacks, ${jobs.length} READMEs (default ${counts('default')}, no-docker ${counts('no-docker')}, jwt ${counts('jwt')}, no-lint ${counts('no-lint')}) in ${seconds}s`);
+  console.log(`${keys.length} stacks, ${jobs.length} projects, each with README.md and AGENTS.md (default ${counts('default')}, no-docker ${counts('no-docker')}, jwt ${counts('jwt')}, no-lint ${counts('no-lint')}, agents ${counts('agents')}, no-welcome ${counts('no-welcome')}) in ${seconds}s`);
   if (failures.length > 0) {
     for (const f of failures.sort((a, b) => a.label.localeCompare(b.label))) {
       console.log(`\nFAIL ${f.label}`);
@@ -294,7 +406,7 @@ async function main() {
     console.log(`\n${failures.length} of ${jobs.length} failed`);
     process.exit(1);
   }
-  console.log(`All ${jobs.length} READMEs OK`);
+  console.log(`All ${jobs.length} projects OK`);
 }
 
 main().catch(error => {

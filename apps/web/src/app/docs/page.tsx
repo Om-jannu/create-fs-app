@@ -223,7 +223,7 @@ const GROUPS: Array<{ name: string; sections: Section[] }> = [
     sections: [
       { id: 'stack-flags', title: 'Stack flags', keywords: ['--frontend', '--backend', '--database', '--orm', '--monorepo', '--package-manager', 'aliases', ...FIELDS.flatMap(f => values[f])] },
       { id: 'missing-values', title: 'Missing or invalid values', keywords: ['errors', 'exit code', 'ci', 'no terminal', '--yes', 'defaults'] },
-      { id: 'output-flags', title: 'Output flags', keywords: ['--eslint', '--no-eslint', '--prettier', '--no-prettier', '--docker', '--no-docker', '--welcome', '--no-welcome', '--ci', '--no-git', '--install', '--yes', '-y'] },
+      { id: 'output-flags', title: 'Output flags', keywords: ['--eslint', '--no-eslint', '--prettier', '--no-prettier', '--docker', '--no-docker', '--welcome', '--no-welcome', '--ci', '--agents', 'AGENTS.md', 'CLAUDE.md', 'cursor', 'copilot', 'kiro', '--no-git', '--install', '--yes', '-y'] },
       { id: 'dry-run', title: 'Dry run', keywords: ['--dry-run', 'preview', 'nothing was written'] },
       { id: 'auth', title: 'JWT auth', keywords: ['--auth', 'jwt', 'login', 'JWT_SECRET', 'password', ...AUTH_BACKENDS] },
       { id: 'presets', title: 'Presets', keywords: ['--preset', 'preset save', 'preset list', 'preset delete', ...PRESETS.map(p => p.name)] },
@@ -755,6 +755,19 @@ export default function DocsPage() {
                 </tr>
                 <tr>
                   <td>
+                    <C>--agents</C> <C>&lt;list&gt;</C>
+                  </td>
+                  <td>
+                    Every project has an <C>AGENTS.md</C> (commands, layout, how to add a resource, testing, files not
+                    to edit). <C>--agents</C> also writes a pointer file to it for the tools you name:{' '}
+                    <C>claude</C> (<C>CLAUDE.md</C>), <C>cursor</C> (<C>.cursor/rules/project.mdc</C>),{' '}
+                    <C>copilot</C> (<C>.github/copilot-instructions.md</C>) and <C>kiro</C> (
+                    <C>.kiro/steering/project.md</C>), as a comma-separated list, <C>all</C> or <C>none</C> (default: <C>AGENTS.md</C>{' '}
+                    only). Saved in presets
+                  </td>
+                </tr>
+                <tr>
+                  <td>
                     <C>--no-git</C>
                   </td>
                   <td>Skip git initialization</td>
@@ -957,7 +970,7 @@ export default function DocsPage() {
             <p>
               For these templates the CLI only sets the root package name and <C>packageManager</C>, replaces{' '}
               <C>{'{{PROJECT_NAME}}'}</C>, applies the pnpm workspace settings for <C>--package-manager pnpm</C>, and
-              adds CI with <C>--ci</C>. <C>--auth jwt</C>, <C>--no-eslint</C>, <C>--no-prettier</C> and{' '}
+              adds CI with <C>--ci</C>. <C>--auth jwt</C>, <C>--agents</C>, <C>--no-eslint</C>, <C>--no-prettier</C> and{' '}
               <C>--no-docker</C> are not applied, and the CLI warns.
             </p>
           </Section>

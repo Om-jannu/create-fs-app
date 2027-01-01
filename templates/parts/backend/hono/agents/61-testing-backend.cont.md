@@ -1,0 +1,1 @@
+- Backend tests call the Hono `app` from `apps/backend/src/app.ts` through a Node server (`@hono/node-server`) with supertest, after `vi.mock('../src/data')` (see `apps/backend/test/users.test.ts`).
