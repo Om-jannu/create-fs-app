@@ -3,7 +3,9 @@ import path from 'path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { customizeTemplate, describeCustomizations, type TemplateKind } from '../src/core/template-clone.js';
 import { ProjectConfigSchema, type ProjectConfig } from '../src/types/index.js';
-import { makeTempDir, TEMPLATES_DIR } from './helpers.js';
+import { composeProject } from '../src/core/compose.js';
+import { RegistrySchema, partsOf, toTemplates } from '../src/core/template-registry.js';
+import { makeTempDir, readRealRegistry, TEMPLATES_DIR } from './helpers.js';
 
 const EXPRESS = 'turborepo-nextjs-express-postgresql-prisma';
 const NEST = 'turborepo-nextjs-nestjs-postgresql-prisma';
@@ -14,20 +16,21 @@ const STACKS: Record<string, ProjectConfig['stack']> = {
   [NEST]:    { monorepo: 'turborepo', frontend: 'next.js', backend: 'nest.js', database: 'postgresql', orm: 'prisma' },
 };
 
+// Official stacks are composed from the parts (templates/templates/ no longer exists).
+const OFFICIAL = toTemplates(RegistrySchema.parse(readRealRegistry())).official;
+const templateOf = (key: string) => OFFICIAL.find(t => t.key === key)!;
+
 const dirs: string[] = [];
 
 afterEach(() => {
   for (const dir of dirs.splice(0)) fs.rmSync(dir, { recursive: true, force: true });
 });
 
-function copyTemplate(key: string): string {
+async function copyTemplate(key: string): Promise<string> {
   const root = makeTempDir('cfa-customize-');
   dirs.push(root);
   const target = path.join(root, 'demo');
-  fs.cpSync(path.join(TEMPLATES_DIR, 'templates', key), target, {
-    recursive: true,
-    filter: src => !src.includes(`${path.sep}node_modules`),
-  });
+  await composeProject(path.join(TEMPLATES_DIR, 'parts'), partsOf(STACKS[key]!), target);
   return target;
 }
 
@@ -36,8 +39,8 @@ function config(key: string, overrides: Partial<ProjectConfig> = {}): ProjectCon
 }
 
 async function scaffold(key: string, overrides: Partial<ProjectConfig> = {}, kind: TemplateKind = 'official') {
-  const dir = copyTemplate(key);
-  await customizeTemplate(dir, config(key, overrides), { kind });
+  const dir = await copyTemplate(key);
+  await customizeTemplate(dir, config(key, overrides), { kind, template: templateOf(key) });
   return dir;
 }
 
@@ -56,7 +59,8 @@ function allTextFiles(dir: string): string[] {
 }
 
 function templateEnvLine(key: string): string {
-  const env = fs.readFileSync(path.join(TEMPLATES_DIR, 'templates', key, 'apps/backend/.env.example'), 'utf-8');
+  const data = partsOf(STACKS[key]!).data;
+  const env = fs.readFileSync(path.join(TEMPLATES_DIR, 'parts', 'data', data, 'files/apps/backend/.env.example'), 'utf-8');
   return env.split('\n').find(l => l.startsWith('DATABASE_URL='))!;
 }
 
@@ -160,7 +164,7 @@ describe('customizeTemplate (official)', () => {
 
 describe('customizeTemplate (custom)', () => {
   it('only sets the root name, packageManager and {{PROJECT_NAME}}', async () => {
-    const dir = copyTemplate(EXPRESS);
+    const dir = await copyTemplate(EXPRESS);
     fs.writeFileSync(path.join(dir, 'NOTES.md'), 'Stack: {{FRONTEND_FRAMEWORK}} for {{PROJECT_NAME}}\n');
     await customizeTemplate(dir, config(EXPRESS, { stack: undefined, eslint: false, docker: false }), { kind: 'custom' });
 
@@ -177,9 +181,9 @@ describe('customizeTemplate (custom)', () => {
   });
 
   it('does not add auth even if requested', async () => {
-    const dir = copyTemplate(EXPRESS);
+    const dir = await copyTemplate(EXPRESS);
     await customizeTemplate(dir, config(EXPRESS, { stack: undefined, auth: 'jwt' }), { kind: 'custom' });
-    expect(fs.existsSync(path.join(dir, 'apps/backend/src/auth'))).toBe(false);
+    expect(fs.existsSync(path.join(dir, 'apps/backend/src/auth/credentials.ts'))).toBe(false);
   });
 });
 

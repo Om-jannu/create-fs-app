@@ -78,6 +78,9 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
+        with:
+          # registry-frozen.test.ts lists the v3.3.0 template folders with git ls-tree
+          fetch-tags: true
 
       - name: Setup pnpm (version from root package.json "packageManager")
         uses: pnpm/action-setup@v6
@@ -440,7 +443,8 @@ jobs:
       # registry.v4.json is generated from the parts: fails when it is stale
       - name: Check registry.v4.json is up to date
         run: node templates/scripts/build-registry.mjs --check
-      # registry.json (frozen v3 file) structurally, registry.v4.json against the parts
+      # registry.json (frozen v3 file) structurally, registry.v4.json against the parts.
+      # That registry.json still equals the frozen content, and old CLIs can use it: packages/cli/test/registry-frozen.test.ts
       - name: Validate registries
         run: node templates/scripts/validate-registry.mjs
       # README.md and AGENTS.md of every stack and variant (scaffolds with the built CLI, no installs)

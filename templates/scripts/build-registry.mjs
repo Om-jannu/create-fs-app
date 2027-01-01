@@ -188,7 +188,8 @@ export function buildRegistry() {
   return {
     version: 4,
     repoUrl: legacy.repoUrl,
-    branch: legacy.branch,
+    // registry.json is frozen on "branch": "v3.3.0" for old CLIs; the current CLI reads the parts from master
+    branch: 'master',
     path: legacy.path,
     official,
     contributed: existing?.contributed ?? {},

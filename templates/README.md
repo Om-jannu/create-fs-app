@@ -105,7 +105,7 @@ Adding one value to a slot (for example a fifth backend) creates stacks with eve
 6. `pnpm --filter create-fs-app run build` copies the registry into the CLI's bundled fallback (`packages/cli/src/core/registry.fallback.json`); commit that file.
 ---
 ## Contributed Template Structure
-Contributed templates are still complete project folders (`templates/templates/<key>/`, or the `subfolder` of their entry):
+Contributed templates are still complete project folders (`templates/templates/<key>/`, a folder you create in your pull request, or the `subfolder` of their entry):
 ```
 my-template/
 ├── apps/
@@ -141,7 +141,7 @@ node packages/cli/scripts/e2e-templates.mjs --template <key> [--auth] [--pm pnpm
 ## Registry Format
 
 The current CLI reads `templates/registry.v4.json` from `https://raw.githubusercontent.com/Om-jannu/create-fs-app/master/templates/registry.v4.json`. A copy is bundled with the CLI for offline use. `registry.v4.json` is generated from the parts by `scripts/build-registry.mjs`; the 48 official entries have `"source": "parts"`.
-`templates/registry.json` (version 3, 12 stacks) is frozen for CLIs before this one and is not edited anymore. It has the same entry format, with `version` 3 and no `source` field.
+`templates/registry.json` (version 3, 12 stacks) is frozen for CLIs 3.0 to 3.3 and is never edited. It is the v3.3.0 file with `"branch": "v3.3.0"`: those CLIs read it from `master` and download `templates/templates/<key>/` from that tag, where the folders still exist (they are not on `master` any more). It has `version` 3 and no `source` field. `packages/cli/test/registry-frozen.test.ts` fails when the file changes (sha256), parses it with the v3.3.0 schema and lists the folders at the tag with `git ls-tree`.
 
 ```json
 {

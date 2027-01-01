@@ -15,7 +15,7 @@
  *     other files directly in templates/parts/, registry.json / registry.v4.json: a pairwise
  *     set over all stacks (every pair of parts from two different slots, about 16 stacks;
  *     about 12 of them with Docker), not all 48.
- *   - docs, assets, CHANGELOG, templates/scripts, frozen templates/templates/**: no e2e. The
+ *   - docs, assets, CHANGELOG, templates/scripts, contributed template folders (templates/templates/**): no e2e. The
  *     cheap jobs (CLI unit tests, website, registry validation) still run when they read the changed files.
  * - The pnpm, yarn, Windows, Docker package-manager and Docker JWT jobs run when any stack runs.
  *   Their stacks are fixed in plan.mjs (SINGLE_STACKS) and come out as job outputs.

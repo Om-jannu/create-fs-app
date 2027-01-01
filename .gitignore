@@ -37,8 +37,6 @@ coverage/
 temp/
 *.log
 
-# Running a template in place (inside templates/templates/*)
-templates/templates/*/apps/backend/generated/
 *.db
 *.db-journal
 
@@ -51,8 +49,8 @@ apps/web/.impeccable/decision/*
 # Secrets
 *.pem
 .npmrc
-# Template projects ship their own .npmrc; keep them tracked despite the rule above
-!/templates/templates/*/.npmrc
+# Parts ship an .npmrc into generated projects; keep them tracked despite the rule above
+!/templates/parts/**/.npmrc
 
 # IDE and editor
 .vscode/

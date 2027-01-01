@@ -77,8 +77,8 @@ test('the pairwise sets cover every cross-slot pair of all stacks and of the Doc
   assert.deepEqual(uncoveredPairs(docker, partsOfKeys(outputs.docker_templates)), []);
 });
 
-test('docs, assets and frozen legacy folders run no e2e and no heavy job', () => {
-  for (const file of ['README.md', 'CHANGELOG.md', 'assets/banner.png', 'templates/templates/turborepo-react-express-sqlite-drizzle/package.json', 'templates/scripts/check-readmes.mjs']) {
+test('docs, assets and contributed template folders run no e2e and no heavy job', () => {
+  for (const file of ['README.md', 'CHANGELOG.md', 'assets/banner.png', 'templates/templates/turborepo-react-express-sqlite-drizzle-variant/package.json', 'templates/scripts/check-readmes.mjs']) {
     const { outputs } = pr(file);
     assert.deepEqual(outputs.templates, [], file);
     assert.deepEqual(outputs.docker_templates, [], file);

@@ -107,6 +107,13 @@ describe('registry.v4.json', () => {
         a.features = a.features.map(f => f.replace(`${dbName} ${from}`, `${dbName} ${to}`));
         a.layers!.database!.version = to;
       }
+      // the Drizzle and Mongoose parts keep their schema and ORM files in apps/backend/src/data (v3.3.0: src/models, src/db or drizzle/)
+      if (!key.endsWith('prisma')) {
+        expect(b.layers!.orm.path, key).toBe('apps/backend/src/data');
+        expect(b.welcome!.schema, key).toMatch(/^apps\/backend\/src\/data\//);
+        a.layers!.orm.path = b.layers!.orm.path;
+        a.welcome!.schema = b.welcome!.schema;
+      }
       if (corrected.has(key)) {
         if (key.endsWith('mongoose')) {
           expect(b.features.filter(f => !a.features.includes(f)), key).toEqual(['Mongoose 9 ODM + schema models']);
@@ -122,6 +129,13 @@ describe('registry.v4.json', () => {
         a.features = a.features.map(f => f.replace('Prisma 7', 'Prisma 8'));
         a.layers!.orm.version = '8';
       }
+      // v4 adds source and auth; the frozen v3.3.0 entries have neither (the schema defaults them)
+      expect(a.source, key).toBe('folder');
+      expect(a.auth, key).toEqual([]);
+      expect(b.source, key).toBe('parts');
+      expect(b.auth, key).toEqual(['jwt']);
+      a.source = b.source;
+      a.auth = b.auth;
       expect(b, key).toEqual(a);
     }
   });
