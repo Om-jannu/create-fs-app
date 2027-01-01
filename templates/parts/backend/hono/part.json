@@ -1,5 +1,45 @@
 {
   "name": "hono",
   "slot": "backend",
-  "description": "Backend API"
+  "description": "Backend API",
+  "registry": {
+    "order": 3,
+    "name": "Hono",
+    "package": "hono",
+    "notes": [
+      "Zod",
+      "rate limit"
+    ],
+    "docs": null,
+    "routesFile": "apps/backend/src/routes/users.ts",
+    "features": [
+      "Hono {version} on Node.js — small, fast, Web-standard API",
+      "Rate limiting per client IP (hono-rate-limiter)",
+      "Zod request validation"
+    ],
+    "health": "/health",
+    "probe": "/users",
+    "routes": [
+      [
+        "GET",
+        "/users"
+      ],
+      [
+        "GET",
+        "/users/:id"
+      ],
+      [
+        "POST",
+        "/users"
+      ],
+      [
+        "PATCH",
+        "/users/:id"
+      ],
+      [
+        "DELETE",
+        "/users/:id"
+      ]
+    ]
+  }
 }

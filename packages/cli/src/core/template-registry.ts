@@ -1,7 +1,9 @@
 /**
- * Template Registry (format v3)
+ * Template Registry (format v4; v3 files parse too)
  *
- * The registry lives in templates/registry.json of the create-fs-app repo.
+ * The registry lives in templates/registry.v4.json of the create-fs-app repo (generated from
+ * the parts by templates/scripts/build-registry.mjs). templates/registry.json is the frozen
+ * v3 file that CLI 3.0 to 3.3 read.
  * Every entry carries a `stack` object; the CLI matches on it (see stack.ts),
  * never by parsing template keys.
  *
@@ -105,7 +107,8 @@ export const ContributedEntrySchema = RegistryEntrySchema.extend({
 });
 
 export const RegistrySchema = z.object({
-  version:     z.literal(3),
+  // 4 is the current file (registry.v4.json); 3 is the frozen file old CLIs read.
+  version:     z.union([z.literal(3), z.literal(4)]),
   repoUrl:     z.string().url(),
   branch:      z.string().min(1),
   path:        z.string(),
@@ -120,7 +123,7 @@ export type TemplateLayer = z.infer<typeof LayerSchema>;
 export type TemplateLayers = z.infer<typeof LayersSchema>;
 export type TemplateWelcome = z.infer<typeof WelcomeSchema>;
 
-/** Registry bundled with the CLI (synced from templates/registry.json at build time). */
+/** Registry bundled with the CLI (v4, synced from templates/registry.v4.json at build time). */
 // Read as a file: a JSON module import prints an ExperimentalWarning on Node < 22.12.
 // tsconfig "include" lists src/**/*.json so tsc copies it to dist/core/.
 export const FALLBACK_REGISTRY: Registry = RegistrySchema.parse(

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Copies templates/registry.json (the source of truth) to
+ * Copies templates/registry.v4.json (the source of truth, generated from the parts) to
  * packages/cli/src/core/registry.fallback.json, the registry bundled with the
  * CLI for offline use. Runs as `prebuild`; test/registry.test.ts fails when the
  * two files drift apart.
@@ -10,7 +10,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const cliRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const source = path.resolve(cliRoot, '../../templates/registry.json');
+const source = path.resolve(cliRoot, '../../templates/registry.v4.json');
 const target = path.join(cliRoot, 'src/core/registry.fallback.json');
 
 let raw;
@@ -27,8 +27,8 @@ try {
 }
 
 const registry = JSON.parse(raw);
-if (registry.version !== 3) {
-  console.error(`sync-registry: expected registry version 3, got ${registry.version}`);
+if (registry.version !== 4) {
+  console.error(`sync-registry: expected registry version 4, got ${registry.version}`);
   process.exit(1);
 }
 

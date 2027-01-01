@@ -65,3 +65,10 @@ apps/web/.impeccable/decision/*
 # OS
 .DS_Store
 Thumbs.db
+
+# Local working notes, agent task files and test logs (never part of the repo)
+.agents/
+.worktrees/
+design/
+# Personal design brief for the welcome page (the shipped page lives in packages/cli/welcome/)
+apps/web/.impeccable/surfaces/design-welcome-index-html.md

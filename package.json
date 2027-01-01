@@ -7,6 +7,8 @@
     "build": "turbo run build",
     "dev": "turbo run dev",
     "lint": "turbo run lint",
+    "build:registry": "node templates/scripts/build-registry.mjs",
+    "check:registry": "node templates/scripts/build-registry.mjs --check",
     "validate:registry": "node templates/scripts/validate-registry.mjs",
     "test": "turbo run test",
     "typecheck": "turbo run typecheck"

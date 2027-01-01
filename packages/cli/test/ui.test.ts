@@ -76,7 +76,7 @@ function screens(theme: Theme): Record<string, string> {
     }, theme),
     'template list': renderTemplateList({ official: listOfficialTemplates(), contributed: [], totalAll: templates.length }, theme),
     'template info': renderTemplateInfo({ key: 'turborepo-nextjs-nestjs-postgresql-prisma', metadata: official('turborepo-nextjs-nestjs-postgresql-prisma') }, theme),
-    'error: unavailable stack value': renderError(caught(() => resolveStack({ frontend: 'vue', backend: 'hono' }, templates, false)), theme),
+    'error: unavailable stack value': renderError(caught(() => resolveStack({ frontend: 'vue', backend: 'hono', database: 'mongodb', orm: 'prisma' }, templates, false)), theme),
     'error: missing options': renderError(missingOptionsError(['backend', 'database', 'orm'], templates, { monorepo: 'turborepo', frontend: 'next.js' }), theme),
     'error: plain Error': renderError(new Error('Something unexpected happened'), theme),
     'root help': buildProgram({ theme }).helpInformation(),

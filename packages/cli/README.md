@@ -81,7 +81,7 @@ When you run the CLI in a terminal and a required value is missing (the project 
 | Auth | None or JWT (all four backends) |
 | Install dependencies | yes / no (default: no) |
 
-Every list only shows values that have an official template with your earlier answers. For example, Vue only offers Express, MongoDB only offers Mongoose, and SQLite only offers Drizzle. When only one value is left, the wizard picks it for you and says so.
+Every list only shows values that have an official template with your earlier answers. For example, MongoDB only offers Mongoose and SQLite only offers Drizzle. When only one value is left, the wizard picks it for you and says so.
 
 Each choice has a short hint next to it. Stack hints come from the template registry (for example `v16 · App Router` for Next.js, or `libSQL · no Docker` for SQLite); the package manager you ran the CLI with is marked `detected`.
 
@@ -133,11 +133,11 @@ npx create-fs-app@latest my-app \
 | `--database` | `postgresql`, `mongodb`, `sqlite` |
 | `--orm` | `prisma`, `mongoose`, `drizzle` |
 | `--package-manager` | `npm`, `pnpm`, `yarn` |
-| `--auth` | `none`, `jwt` (`jwt` only with `nest.js` or `express`) |
+| `--auth` | `none`, `jwt` (`jwt` works with `nest.js`, `express`, `hono` and `fastify`) |
 
 Values are case-insensitive. Aliases: `nextjs` → `next.js`, `nestjs` → `nest.js`, `fastify-ts` → `fastify`, `postgres` → `postgresql`, `mongo` → `mongodb`.
 
-You do not need to pass a field that has only one possible value: `--frontend vue --database postgresql` picks Express and Prisma, and `--monorepo` is always `turborepo`.
+You do not need to pass a field that has only one possible value: `--database mongodb` picks Mongoose, and `--monorepo` is always `turborepo`.
 
 ### Missing or invalid values
 
@@ -157,9 +157,9 @@ You do not need to pass a field that has only one possible value: `--frontend vu
 - **A value without a template** exits with code 1 and names the values that fit:
 
   ```text
-  ✗ No template for Vue + NestJS
-    Vue works with: express
-    Try: --backend express
+  ✗ No template for Vue + Express + MongoDB + Prisma
+    Vue + Express + MongoDB works with: mongoose
+    Try: --orm mongoose
   ```
 
 The CLI never prompts when stdin or stdout is not a terminal, or when the `CI` environment variable is set.
@@ -168,30 +168,24 @@ The CLI never prompts when stdin or stdout is not a terminal, or when the `CI` e
 
 ## Official Templates
 
-Official templates live in [`templates/`](https://github.com/Om-jannu/create-fs-app/tree/master/templates) of this repository and are built and tested in CI on Node 22 and 24. Every template is a Turborepo with `apps/frontend`, `apps/backend` and shared `packages/{eslint-config,typescript-config}`, written in strict TypeScript with Tailwind CSS v4.
+There are **48 official stacks**: every combination of 3 frontends, 4 backends and 4 database and ORM pairs. Each is composed from the parts in [`templates/parts/`](https://github.com/Om-jannu/create-fs-app/tree/master/templates/parts) and listed in the registry. CI composes all 48 on Node 22 and 24, and runs a full install, build and test on the 12 original stacks. Every stack is a Turborepo with `apps/frontend`, `apps/backend` and shared `packages/{eslint-config,typescript-config}`, written in strict TypeScript with Tailwind CSS v4.
 
-| Template | Stack |
-|----------|-------|
-| `turborepo-nextjs-nestjs-postgresql-prisma` | Next.js 16 + NestJS 12 + PostgreSQL 16 + Prisma 7 |
-| `turborepo-nextjs-nestjs-mongodb-mongoose` | Next.js 16 + NestJS 12 + MongoDB 7 + Mongoose 9 |
-| `turborepo-nextjs-express-postgresql-prisma` | Next.js 16 + Express 5 + PostgreSQL 16 + Prisma 7 |
-| `turborepo-nextjs-express-mongodb-mongoose` | Next.js 16 + Express 5 + MongoDB 7 + Mongoose 9 |
-| `turborepo-nextjs-express-sqlite-drizzle` | Next.js 16 + Express 5 + SQLite (libSQL) + Drizzle (no Docker or database setup) |
-| `turborepo-nextjs-hono-postgresql-drizzle` | Next.js 16 + Hono 5 + PostgreSQL 16 + Drizzle |
-| `turborepo-nextjs-fastify-postgresql-prisma` | Next.js 16 + Fastify 5 + PostgreSQL 16 + Prisma 7 |
-| `turborepo-react-nestjs-postgresql-prisma` | React 19 (Vite) + NestJS 12 + PostgreSQL 16 + Prisma 7 |
-| `turborepo-react-nestjs-mongodb-mongoose` | React 19 (Vite) + NestJS 12 + MongoDB 7 + Mongoose 9 |
-| `turborepo-react-express-postgresql-prisma` | React 19 (Vite) + Express 5 + PostgreSQL 16 + Prisma 7 |
-| `turborepo-react-express-mongodb-mongoose` | React 19 (Vite) + Express 5 + MongoDB 7 + Mongoose 9 |
-| `turborepo-vue-express-postgresql-prisma` | Vue 3 (Vite) + Express 5 + PostgreSQL 16 + Prisma 7 |
+| Frontend | Backend | Database and ORM |
+|----------|---------|------------------|
+| Next.js 16 (App Router) | NestJS 12 | PostgreSQL 16 + Prisma 7 |
+| React 19 (Vite) | Express 5 | PostgreSQL 16 + Drizzle |
+| Vue 3 (Vite) | Hono 5 | MongoDB 7 + Mongoose 9 |
+| | Fastify 5 | SQLite (libSQL) + Drizzle |
 
-PostgreSQL and MongoDB templates include a `docker-compose.yml` for the database and a Dockerfile for each app (`apps/frontend`, `apps/backend`) that builds from the project root after you install dependencies (the image installs from your npm, pnpm or yarn lockfile). The SQLite template stores data in `apps/backend/dev.db` and applies its migrations on startup, so `npm run dev` works right away.
+3 × 4 × 4 = 48. The key of a stack is `turborepo-<frontend>-<backend>-<database>-<orm>`, for example `turborepo-vue-hono-sqlite-drizzle` or `turborepo-nextjs-nestjs-postgresql-prisma` (`nextjs` for Next.js, `nestjs` for NestJS). JWT auth (`--auth jwt`) is available on all four backends.
+
+PostgreSQL and MongoDB stacks include a `docker-compose.yml` for the database and a Dockerfile for each app (`apps/frontend`, `apps/backend`) that builds from the project root after you install dependencies (the image installs from your npm, pnpm or yarn lockfile). The SQLite stacks store data in `apps/backend/dev.db` and apply its migrations on startup, so `npm run dev` works right away.
 
 Every generated project includes Vitest tests for the frontend and the backend that need no running database; run them with `npm run test` (Turborepo runs `test` in each app).
 
 ```bash
-npx create-fs-app@latest list          # all official templates
-npx create-fs-app@latest list prisma   # keyword search
+npx create-fs-app@latest list          # all 48 official stacks, grouped by frontend
+npx create-fs-app@latest list prisma   # keyword search (frontend, backend, database or ORM)
 npx create-fs-app@latest info nextjs-hono-postgresql-drizzle   # details and the exact flags
 ```
 
@@ -253,7 +247,7 @@ Template source
   -t, --template <uuid>       Use a contributed template by UUID
   --template-url <url>        Use a custom template from a GitHub URL
   --preset <name>             Use a configuration preset
-  --local-templates <dir>     Use templates from a local directory that contains registry.json
+  --local-templates <dir>     Use templates from a local directory that contains registry.v4.json
 
 Stack
   --monorepo <tool>           turborepo
@@ -416,7 +410,7 @@ create-fs-app my-app \
   --local-templates /path/to/create-fs-app/templates
 ```
 
-`--local-templates` takes the folder that contains `registry.json` (`templates/` in this repo). The CLI then reads that registry and copies the template from your checkout, without network access.
+`--local-templates` takes the folder that contains `registry.v4.json` (`templates/` in this repo). The CLI then reads that registry and composes the stack from the parts in your checkout, without network access.
 
 ---
 

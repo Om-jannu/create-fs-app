@@ -254,7 +254,7 @@ export function buildProgram(options: BuildProgramOptions = {}): Command {
     .addOption(opt('-y, --yes', 'Use defaults for missing options (no prompts)', 'Output'))
     .addOption(opt('-t, --template <uuid>', 'Use a contributed template by UUID', 'Templates'))
     .addOption(opt('--template-url <url>', 'Use a custom template from a GitHub URL', 'Templates'))
-    .addOption(opt('--local-templates <dir>', 'Use templates from a local directory that contains registry.json', 'Templates'))
+    .addOption(opt('--local-templates <dir>', 'Use templates from a local directory that contains registry.v4.json', 'Templates'))
     .addOption(opt('--no-cache', 'Skip the template cache', 'Templates'))
     // Removed in v3: accepted with a warning so old commands keep working
     .addOption(new Option('--styling <styling>').hideHelp())

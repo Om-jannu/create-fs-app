@@ -23,8 +23,8 @@ describe('availableOptions (real registry)', () => {
       .toEqual(['express', 'fastify', 'hono', 'nest.js']);
   });
 
-  it('vue offers only express', () => {
-    expect(availableOptions(templates, 'backend', { frontend: 'vue' })).toEqual(['express']);
+  it('vue offers all four backends', () => {
+    expect(availableOptions(templates, 'backend', { frontend: 'vue' }).sort()).toEqual(['express', 'fastify', 'hono', 'nest.js']);
   });
 
   it('mongodb offers only mongoose', () => {
@@ -42,7 +42,8 @@ describe('availableOptions (real registry)', () => {
   });
 
   it('returns nothing for an impossible combination', () => {
-    expect(availableOptions(templates, 'database', { frontend: 'vue', backend: 'nest.js' })).toEqual([]);
+    expect(availableOptions(templates, 'orm', { frontend: 'vue', backend: 'nest.js', database: 'mongodb' })).toEqual(['mongoose']);
+    expect(availableOptions(templates, 'orm', { frontend: 'vue', backend: 'nest.js', database: 'mysql' })).toEqual([]);
   });
 });
 
@@ -96,13 +97,13 @@ describe('findTemplate', () => {
   });
 
   it('returns null plus suggestions for an unavailable combination', () => {
-    const stack = { monorepo: 'turborepo', frontend: 'vue', backend: 'nest.js', database: 'postgresql', orm: 'prisma' };
+    const stack = { monorepo: 'turborepo', frontend: 'vue', backend: 'nest.js', database: 'mongodb', orm: 'prisma' };
     expect(findTemplate(templates, stack)).toBeNull();
     const suggestions = suggestTemplates(templates, stack);
     expect(suggestions).toHaveLength(3);
     // 4 of 5 fields shared
-    expect(suggestions.map(s => s.key)).toContain('turborepo-vue-express-postgresql-prisma');
-    expect(suggestions.map(s => s.key)).toContain('turborepo-nextjs-nestjs-postgresql-prisma');
+    expect(suggestions.map(s => s.key)).toContain('turborepo-vue-nestjs-mongodb-mongoose');
+    expect(suggestions.map(s => s.key)).toContain('turborepo-vue-nestjs-postgresql-prisma');
   });
 
   it('suggests nothing when no field matches', () => {

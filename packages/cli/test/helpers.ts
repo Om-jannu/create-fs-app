@@ -5,10 +5,18 @@ import { fileURLToPath } from 'url';
 
 export const REPO_ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 export const TEMPLATES_DIR = path.join(REPO_ROOT, 'templates');
-export const REGISTRY_FILE = path.join(TEMPLATES_DIR, 'registry.json');
+/** The current registry (v4, generated from the parts). */
+export const REGISTRY_V4_FILE = path.join(TEMPLATES_DIR, 'registry.v4.json');
+/** The frozen v3 registry that CLI 3.0 to 3.3 read. */
+export const REGISTRY_V3_FILE = path.join(TEMPLATES_DIR, 'registry.json');
+export const REGISTRY_FILE = REGISTRY_V4_FILE;
 
 export function readRealRegistry(): unknown {
-  return JSON.parse(fs.readFileSync(REGISTRY_FILE, 'utf-8'));
+  return JSON.parse(fs.readFileSync(REGISTRY_V4_FILE, 'utf-8'));
+}
+
+export function readLegacyRegistry(): unknown {
+  return JSON.parse(fs.readFileSync(REGISTRY_V3_FILE, 'utf-8'));
 }
 
 export function makeTempDir(prefix = 'cfa-test-'): string {

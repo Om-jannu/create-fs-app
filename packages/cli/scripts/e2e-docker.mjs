@@ -374,7 +374,7 @@ async function main() {
     console.error(`Error: Docker is not available (docker info failed).\n${tail(info.output, 10)}`);
     process.exit(1);
   }
-  const registry = JSON.parse(fs.readFileSync(path.join(templatesDir, 'registry.json'), 'utf-8'));
+  const registry = JSON.parse(fs.readFileSync(path.join(templatesDir, (fs.existsSync(path.join(templatesDir, 'registry.v4.json')) ? 'registry.v4.json' : 'registry.json')), 'utf-8'));
   const official = registry.official ?? {};
   const keys = args.all ? Object.keys(official) : args.templates;
   for (const key of keys) {

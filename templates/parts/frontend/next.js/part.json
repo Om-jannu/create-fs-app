@@ -1,5 +1,19 @@
 {
   "name": "next.js",
   "slot": "frontend",
-  "description": "Frontend app"
+  "description": "Frontend app",
+  "registry": {
+    "order": 1,
+    "name": "Next.js",
+    "package": "next",
+    "summary": "Next.js {version} App Router",
+    "notes": [
+      "App Router",
+      "Tailwind CSS 4"
+    ],
+    "turbopack": true,
+    "features": [
+      "Next.js {version} (App Router, Tailwind CSS v4)"
+    ]
+  }
 }

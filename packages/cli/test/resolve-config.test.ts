@@ -12,7 +12,7 @@ const NON_INTERACTIVE: ResolveContext = { interactive: false, gitGiven: false, i
 
 describe('resolveCreate with a preset and flags', () => {
   it('drops a later preset value that no longer fits the flags (ecommerce + --database postgresql)', async () => {
-    const resolved = await resolveCreate('app', { preset: 'ecommerce', database: 'postgresql', dryRun: true }, NON_INTERACTIVE);
+    const resolved = await resolveCreate('app', { preset: 'ecommerce', database: 'postgresql', yes: true, dryRun: true }, NON_INTERACTIVE);
     expect(resolved.config?.stack).toEqual({
       monorepo: 'turborepo', frontend: 'react', backend: 'express', database: 'postgresql', orm: 'prisma',
     });
@@ -20,10 +20,16 @@ describe('resolveCreate with a preset and flags', () => {
     expect(resolved.config?.packageManager).toBe('npm');
   });
 
-  it('re-picks later fields after an earlier override (saas-starter + --frontend vue)', async () => {
+  it('re-picks later fields after an earlier override (saas-starter + --database mongodb)', async () => {
+    const resolved = await resolveCreate('app', { preset: 'saas-starter', database: 'mongodb', dryRun: true }, NON_INTERACTIVE);
+    expect(resolved.config?.stack).toEqual({
+      monorepo: 'turborepo', frontend: 'next.js', backend: 'nest.js', database: 'mongodb', orm: 'mongoose',
+    });
+  });
+  it('keeps the whole preset stack when a new frontend still fits (saas-starter + --frontend vue)', async () => {
     const resolved = await resolveCreate('app', { preset: 'saas-starter', frontend: 'vue', dryRun: true }, NON_INTERACTIVE);
     expect(resolved.config?.stack).toEqual({
-      monorepo: 'turborepo', frontend: 'vue', backend: 'express', database: 'postgresql', orm: 'prisma',
+      monorepo: 'turborepo', frontend: 'vue', backend: 'nest.js', database: 'postgresql', orm: 'prisma',
     });
   });
 
@@ -35,11 +41,11 @@ describe('resolveCreate with a preset and flags', () => {
   });
 
   it('still rejects an explicit flag that does not fit', async () => {
-    await expect(resolveCreate('app', { preset: 'saas-starter', frontend: 'vue', backend: 'nest.js', dryRun: true }, NON_INTERACTIVE))
+    await expect(resolveCreate('app', { preset: 'saas-starter', database: 'mongodb', orm: 'prisma', dryRun: true }, NON_INTERACTIVE))
       .rejects.toMatchObject({
-        message: 'No template for Vue + NestJS',
-        reason: 'Vue works with: express',
-        fix: '--backend express',
+        message: 'No template for Next.js + NestJS + MongoDB + Prisma',
+        reason: 'Next.js (from the preset) + NestJS (from the preset) + MongoDB works with: mongoose',
+        fix: '--orm mongoose',
       });
   });
 
@@ -56,7 +62,7 @@ describe('resolveCreate with a preset and flags', () => {
     const resolved = await resolveCreate(undefined, { preset: 'ecommerce', database: 'postgresql', dryRun: true },
       { ...NON_INTERACTIVE, interactive: true });
     expect(resolved.wizard?.stack).toEqual({
-      monorepo: 'turborepo', frontend: 'react', backend: 'express', database: 'postgresql', orm: 'prisma',
+      monorepo: 'turborepo', frontend: 'react', backend: 'express', database: 'postgresql',
     });
   });
 });

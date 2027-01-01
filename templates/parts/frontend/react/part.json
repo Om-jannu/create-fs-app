@@ -1,5 +1,20 @@
 {
   "name": "react",
   "slot": "frontend",
-  "description": "Frontend app"
+  "description": "Frontend app",
+  "registry": {
+    "order": 2,
+    "name": "React",
+    "package": "react",
+    "summary": "React {version} (Vite) SPA",
+    "notes": [
+      "Vite",
+      "Tailwind CSS 4"
+    ],
+    "turbopack": false,
+    "features": [
+      "React {version} + Vite — fast HMR, SPA",
+      "Tailwind CSS v4 via Vite plugin"
+    ]
+  }
 }

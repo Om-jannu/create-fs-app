@@ -134,7 +134,8 @@ jobs:
   e2e:
     # Scaffold each official template with the built CLI, then install, build, test
     # and check the backend start entry (packages/cli/scripts/e2e-templates.mjs).
-    # The template list comes from templates/registry.json (.github/scripts/ci-plan.mjs).
+    # The template list is intentionally the 12 frozen keys of templates/registry.json
+    # (.github/scripts/ci-plan.mjs), not the 48 stacks of registry.v4.json.
     name: E2E ${{ matrix.template }} (Node ${{ matrix.node-version }})
     needs: changes
     if: needs.changes.outputs.templates != '[]'
@@ -428,5 +429,9 @@ jobs:
       - name: Build CLI
         run: pnpm --filter create-fs-app run build
 
-      - name: Validate registry.json
+      # registry.v4.json is generated from the parts: fails when it is stale
+      - name: Check registry.v4.json is up to date
+        run: node templates/scripts/build-registry.mjs --check
+      # registry.json (frozen v3 file) structurally, registry.v4.json against the parts
+      - name: Validate registries
         run: node templates/scripts/validate-registry.mjs

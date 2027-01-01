@@ -105,7 +105,10 @@ export function renderTemplateList(input: TemplateListInput, theme: Theme, width
   out.push(
     '',
     `${theme.dim('Details:')} ${theme.accent(`create-fs-app info ${shortKey(first)}`)}`,
-    theme.dim('Create a project:'),
+    ...(official.length > 0 && !search
+      ? [`${theme.dim('Filter:')}  ${theme.accent('create-fs-app list <frontend, backend, database or ORM>')}`]
+      : []),
+theme.dim('Create a project:'),
     ...CREATE_EXAMPLES.map(cmd => `  ${theme.accent(fitCommand(cmd, width - 2))}`),
     `  ${theme.accent('npx create-fs-app my-app --template <uuid>')}  ${theme.dim('(contributed)')}`,
   );

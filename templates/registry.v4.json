@@ -1,0 +1,5441 @@
+{
+  "version": 4,
+  "repoUrl": "https://github.com/Om-jannu/create-fs-app",
+  "branch": "master",
+  "path": "templates",
+  "official": {
+    "turborepo-nextjs-nestjs-postgresql-prisma": {
+      "id": "e5f7cc74-816b-4b24-819b-b7478a917ac1",
+      "source": "parts",
+      "auth": [
+        "jwt"
+      ],
+      "description": "Next.js 16 App Router + NestJS 12 REST API + PostgreSQL 16 + Prisma 7",
+      "features": [
+        "Turborepo monorepo",
+        "Next.js 16 (App Router, Tailwind CSS v4)",
+        "NestJS 12 — modular, decorators, DI",
+        "Rate limiting per client IP (@nestjs/throttler)",
+        "Swagger / OpenAPI docs at /api",
+        "Prisma 7 ORM + migrations",
+        "PostgreSQL 16 via Docker Compose",
+        "TypeScript strict — ESLint + Prettier"
+      ],
+      "stack": {
+        "monorepo": "turborepo",
+        "frontend": "next.js",
+        "backend": "nest.js",
+        "database": "postgresql",
+        "orm": "prisma"
+      },
+      "supports": {
+        "eslint": true,
+        "prettier": true,
+        "docker": true,
+        "turbopack": true
+      },
+      "node": "^22.12.0 || >=24.0.0",
+      "layers": {
+        "frontend": {
+          "path": "apps/frontend",
+          "name": "Next.js",
+          "package": "next",
+          "version": "16",
+          "port": 3000,
+          "notes": [
+            "App Router",
+            "Tailwind CSS 4"
+          ]
+        },
+        "packages": {
+          "path": "packages/*",
+          "notes": [
+            "eslint-config",
+            "typescript-config"
+          ]
+        },
+        "backend": {
+          "path": "apps/backend",
+          "name": "NestJS",
+          "package": "@nestjs/core",
+          "version": "12",
+          "port": 3001,
+          "notes": [
+            "Swagger",
+            "rate limit"
+          ]
+        },
+        "orm": {
+          "path": "apps/backend/prisma",
+          "name": "Prisma",
+          "package": "prisma",
+          "version": "7",
+          "notes": [
+            "schema",
+            "migrations"
+          ]
+        },
+        "database": {
+          "name": "PostgreSQL",
+          "version": "16",
+          "port": 5432
+        }
+      },
+      "welcome": {
+        "health": "/health",
+        "probe": "/users",
+        "docs": "/api",
+        "routesFile": "apps/backend/src/users/users.controller.ts",
+        "routes": [
+          [
+            "GET",
+            "/users"
+          ],
+          [
+            "GET",
+            "/users/:id"
+          ],
+          [
+            "POST",
+            "/users"
+          ],
+          [
+            "PATCH",
+            "/users/:id"
+          ],
+          [
+            "DELETE",
+            "/users/:id"
+          ]
+        ],
+        "schema": "apps/backend/prisma/schema.prisma",
+        "setup": "prisma:migrate",
+        "database": {
+          "service": "postgres",
+          "env": "DATABASE_URL"
+        }
+      }
+    },
+    "turborepo-nextjs-nestjs-postgresql-drizzle": {
+      "id": "045f0496-981c-4715-84e1-7abb2fe48396",
+      "source": "parts",
+      "auth": [
+        "jwt"
+      ],
+      "description": "Next.js 16 App Router + NestJS 12 REST API + PostgreSQL 16 + Drizzle ORM",
+      "features": [
+        "Turborepo monorepo",
+        "Next.js 16 (App Router, Tailwind CSS v4)",
+        "NestJS 12 — modular, decorators, DI",
+        "Rate limiting per client IP (@nestjs/throttler)",
+        "Swagger / OpenAPI docs at /api",
+        "Drizzle ORM + drizzle-kit migrations",
+        "PostgreSQL 16 via Docker Compose",
+        "TypeScript strict — ESLint + Prettier"
+      ],
+      "stack": {
+        "monorepo": "turborepo",
+        "frontend": "next.js",
+        "backend": "nest.js",
+        "database": "postgresql",
+        "orm": "drizzle"
+      },
+      "supports": {
+        "eslint": true,
+        "prettier": true,
+        "docker": true,
+        "turbopack": true
+      },
+      "node": "^22.12.0 || >=24.0.0",
+      "layers": {
+        "frontend": {
+          "path": "apps/frontend",
+          "name": "Next.js",
+          "package": "next",
+          "version": "16",
+          "port": 3000,
+          "notes": [
+            "App Router",
+            "Tailwind CSS 4"
+          ]
+        },
+        "packages": {
+          "path": "packages/*",
+          "notes": [
+            "eslint-config",
+            "typescript-config"
+          ]
+        },
+        "backend": {
+          "path": "apps/backend",
+          "name": "NestJS",
+          "package": "@nestjs/core",
+          "version": "12",
+          "port": 3001,
+          "notes": [
+            "Swagger",
+            "rate limit"
+          ]
+        },
+        "orm": {
+          "path": "apps/backend/src/data",
+          "name": "Drizzle",
+          "package": "drizzle-orm",
+          "version": "0.45",
+          "notes": [
+            "schema",
+            "migrations"
+          ]
+        },
+        "database": {
+          "name": "PostgreSQL",
+          "version": "16",
+          "port": 5432
+        }
+      },
+      "welcome": {
+        "health": "/health",
+        "probe": "/users",
+        "docs": "/api",
+        "routesFile": "apps/backend/src/users/users.controller.ts",
+        "routes": [
+          [
+            "GET",
+            "/users"
+          ],
+          [
+            "GET",
+            "/users/:id"
+          ],
+          [
+            "POST",
+            "/users"
+          ],
+          [
+            "PATCH",
+            "/users/:id"
+          ],
+          [
+            "DELETE",
+            "/users/:id"
+          ]
+        ],
+        "schema": "apps/backend/src/data/schema.ts",
+        "setup": "db:push",
+        "database": {
+          "service": "postgres",
+          "env": "DATABASE_URL"
+        }
+      }
+    },
+    "turborepo-nextjs-nestjs-mongodb-mongoose": {
+      "id": "5c739c25-6249-4415-808b-2dc305b8cc3a",
+      "source": "parts",
+      "auth": [
+        "jwt"
+      ],
+      "description": "Next.js 16 App Router + NestJS 12 REST API + MongoDB 7 + Mongoose 9",
+      "features": [
+        "Turborepo monorepo",
+        "Next.js 16 (App Router, Tailwind CSS v4)",
+        "NestJS 12 — modular, decorators, DI",
+        "Rate limiting per client IP (@nestjs/throttler)",
+        "Swagger / OpenAPI docs at /api",
+        "Mongoose 9 ODM + schema models",
+        "MongoDB 7 via Docker Compose",
+        "TypeScript strict — ESLint + Prettier"
+      ],
+      "stack": {
+        "monorepo": "turborepo",
+        "frontend": "next.js",
+        "backend": "nest.js",
+        "database": "mongodb",
+        "orm": "mongoose"
+      },
+      "supports": {
+        "eslint": true,
+        "prettier": true,
+        "docker": true,
+        "turbopack": true
+      },
+      "node": "^22.12.0 || >=24.0.0",
+      "layers": {
+        "frontend": {
+          "path": "apps/frontend",
+          "name": "Next.js",
+          "package": "next",
+          "version": "16",
+          "port": 3000,
+          "notes": [
+            "App Router",
+            "Tailwind CSS 4"
+          ]
+        },
+        "packages": {
+          "path": "packages/*",
+          "notes": [
+            "eslint-config",
+            "typescript-config"
+          ]
+        },
+        "backend": {
+          "path": "apps/backend",
+          "name": "NestJS",
+          "package": "@nestjs/core",
+          "version": "12",
+          "port": 3001,
+          "notes": [
+            "Swagger",
+            "rate limit"
+          ]
+        },
+        "orm": {
+          "path": "apps/backend/src/data",
+          "name": "Mongoose",
+          "package": "mongoose",
+          "version": "9",
+          "notes": [
+            "schemas",
+            "timestamps"
+          ]
+        },
+        "database": {
+          "name": "MongoDB",
+          "version": "7",
+          "port": 27017
+        }
+      },
+      "welcome": {
+        "health": "/health",
+        "probe": "/users",
+        "docs": "/api",
+        "routesFile": "apps/backend/src/users/users.controller.ts",
+        "routes": [
+          [
+            "GET",
+            "/users"
+          ],
+          [
+            "GET",
+            "/users/:id"
+          ],
+          [
+            "POST",
+            "/users"
+          ],
+          [
+            "PATCH",
+            "/users/:id"
+          ],
+          [
+            "DELETE",
+            "/users/:id"
+          ]
+        ],
+        "schema": "apps/backend/src/data/index.ts",
+        "setup": null,
+        "database": {
+          "service": "mongo",
+          "env": "MONGODB_URI"
+        }
+      }
+    },
+    "turborepo-nextjs-nestjs-sqlite-drizzle": {
+      "id": "d82218c7-0829-4db2-b7f0-8008d2170afa",
+      "source": "parts",
+      "auth": [
+        "jwt"
+      ],
+      "description": "Next.js 16 App Router + NestJS 12 REST API + SQLite (libSQL) + Drizzle ORM",
+      "features": [
+        "Turborepo monorepo",
+        "Next.js 16 (App Router, Tailwind CSS v4)",
+        "NestJS 12 — modular, decorators, DI",
+        "Rate limiting per client IP (@nestjs/throttler)",
+        "Swagger / OpenAPI docs at /api",
+        "Drizzle ORM with libSQL — migrations applied on startup",
+        "SQLite file database — no Docker or setup needed",
+        "TypeScript strict — ESLint + Prettier"
+      ],
+      "stack": {
+        "monorepo": "turborepo",
+        "frontend": "next.js",
+        "backend": "nest.js",
+        "database": "sqlite",
+        "orm": "drizzle"
+      },
+      "supports": {
+        "eslint": true,
+        "prettier": true,
+        "docker": false,
+        "turbopack": true
+      },
+      "node": "^22.12.0 || >=24.0.0",
+      "layers": {
+        "frontend": {
+          "path": "apps/frontend",
+          "name": "Next.js",
+          "package": "next",
+          "version": "16",
+          "port": 3000,
+          "notes": [
+            "App Router",
+            "Tailwind CSS 4"
+          ]
+        },
+        "packages": {
+          "path": "packages/*",
+          "notes": [
+            "eslint-config",
+            "typescript-config"
+          ]
+        },
+        "backend": {
+          "path": "apps/backend",
+          "name": "NestJS",
+          "package": "@nestjs/core",
+          "version": "12",
+          "port": 3001,
+          "notes": [
+            "Swagger",
+            "rate limit"
+          ]
+        },
+        "orm": {
+          "path": "apps/backend/src/data",
+          "name": "Drizzle",
+          "package": "drizzle-orm",
+          "version": "0.45",
+          "notes": [
+            "schema",
+            "migrations"
+          ]
+        },
+        "database": {
+          "name": "SQLite",
+          "notes": [
+            "libSQL",
+            "apps/backend/dev.db"
+          ]
+        }
+      },
+      "welcome": {
+        "health": "/health",
+        "probe": "/users",
+        "docs": "/api",
+        "routesFile": "apps/backend/src/users/users.controller.ts",
+        "routes": [
+          [
+            "GET",
+            "/users"
+          ],
+          [
+            "GET",
+            "/users/:id"
+          ],
+          [
+            "POST",
+            "/users"
+          ],
+          [
+            "PATCH",
+            "/users/:id"
+          ],
+          [
+            "DELETE",
+            "/users/:id"
+          ]
+        ],
+        "schema": "apps/backend/src/data/schema.ts",
+        "setup": null,
+        "database": {
+          "env": "DATABASE_URL",
+          "file": "apps/backend/dev.db"
+        }
+      }
+    },
+    "turborepo-nextjs-express-postgresql-prisma": {
+      "id": "76af68d4-de73-4859-bc6a-2023a0850f17",
+      "source": "parts",
+      "auth": [
+        "jwt"
+      ],
+      "description": "Next.js 16 App Router + Express 5 REST API + PostgreSQL 16 + Prisma 7",
+      "features": [
+        "Turborepo monorepo",
+        "Next.js 16 (App Router, Tailwind CSS v4)",
+        "Express 5 — lightweight, flexible",
+        "Rate limiting per client IP (express-rate-limit)",
+        "Zod request validation",
+        "Prisma 7 ORM + migrations",
+        "PostgreSQL 16 via Docker Compose",
+        "TypeScript strict — ESLint + Prettier"
+      ],
+      "stack": {
+        "monorepo": "turborepo",
+        "frontend": "next.js",
+        "backend": "express",
+        "database": "postgresql",
+        "orm": "prisma"
+      },
+      "supports": {
+        "eslint": true,
+        "prettier": true,
+        "docker": true,
+        "turbopack": true
+      },
+      "node": "^22.12.0 || >=24.0.0",
+      "layers": {
+        "frontend": {
+          "path": "apps/frontend",
+          "name": "Next.js",
+          "package": "next",
+          "version": "16",
+          "port": 3000,
+          "notes": [
+            "App Router",
+            "Tailwind CSS 4"
+          ]
+        },
+        "packages": {
+          "path": "packages/*",
+          "notes": [
+            "eslint-config",
+            "typescript-config"
+          ]
+        },
+        "backend": {
+          "path": "apps/backend",
+          "name": "Express",
+          "package": "express",
+          "version": "5",
+          "port": 3001,
+          "notes": [
+            "Zod",
+            "rate limit"
+          ]
+        },
+        "orm": {
+          "path": "apps/backend/prisma",
+          "name": "Prisma",
+          "package": "prisma",
+          "version": "7",
+          "notes": [
+            "schema",
+            "migrations"
+          ]
+        },
+        "database": {
+          "name": "PostgreSQL",
+          "version": "16",
+          "port": 5432
+        }
+      },
+      "welcome": {
+        "health": "/health",
+        "probe": "/users",
+        "docs": null,
+        "routesFile": "apps/backend/src/routes/users.ts",
+        "routes": [
+          [
+            "GET",
+            "/users"
+          ],
+          [
+            "GET",
+            "/users/:id"
+          ],
+          [
+            "POST",
+            "/users"
+          ],
+          [
+            "PATCH",
+            "/users/:id"
+          ],
+          [
+            "DELETE",
+            "/users/:id"
+          ]
+        ],
+        "schema": "apps/backend/prisma/schema.prisma",
+        "setup": "prisma:migrate",
+        "database": {
+          "service": "postgres",
+          "env": "DATABASE_URL"
+        }
+      }
+    },
+    "turborepo-nextjs-express-postgresql-drizzle": {
+      "id": "d1271031-83ac-46bb-8d86-4eb37ebbb92b",
+      "source": "parts",
+      "auth": [
+        "jwt"
+      ],
+      "description": "Next.js 16 App Router + Express 5 REST API + PostgreSQL 16 + Drizzle ORM",
+      "features": [
+        "Turborepo monorepo",
+        "Next.js 16 (App Router, Tailwind CSS v4)",
+        "Express 5 — lightweight, flexible",
+        "Rate limiting per client IP (express-rate-limit)",
+        "Zod request validation",
+        "Drizzle ORM + drizzle-kit migrations",
+        "PostgreSQL 16 via Docker Compose",
+        "TypeScript strict — ESLint + Prettier"
+      ],
+      "stack": {
+        "monorepo": "turborepo",
+        "frontend": "next.js",
+        "backend": "express",
+        "database": "postgresql",
+        "orm": "drizzle"
+      },
+      "supports": {
+        "eslint": true,
+        "prettier": true,
+        "docker": true,
+        "turbopack": true
+      },
+      "node": "^22.12.0 || >=24.0.0",
+      "layers": {
+        "frontend": {
+          "path": "apps/frontend",
+          "name": "Next.js",
+          "package": "next",
+          "version": "16",
+          "port": 3000,
+          "notes": [
+            "App Router",
+            "Tailwind CSS 4"
+          ]
+        },
+        "packages": {
+          "path": "packages/*",
+          "notes": [
+            "eslint-config",
+            "typescript-config"
+          ]
+        },
+        "backend": {
+          "path": "apps/backend",
+          "name": "Express",
+          "package": "express",
+          "version": "5",
+          "port": 3001,
+          "notes": [
+            "Zod",
+            "rate limit"
+          ]
+        },
+        "orm": {
+          "path": "apps/backend/src/data",
+          "name": "Drizzle",
+          "package": "drizzle-orm",
+          "version": "0.45",
+          "notes": [
+            "schema",
+            "migrations"
+          ]
+        },
+        "database": {
+          "name": "PostgreSQL",
+          "version": "16",
+          "port": 5432
+        }
+      },
+      "welcome": {
+        "health": "/health",
+        "probe": "/users",
+        "docs": null,
+        "routesFile": "apps/backend/src/routes/users.ts",
+        "routes": [
+          [
+            "GET",
+            "/users"
+          ],
+          [
+            "GET",
+            "/users/:id"
+          ],
+          [
+            "POST",
+            "/users"
+          ],
+          [
+            "PATCH",
+            "/users/:id"
+          ],
+          [
+            "DELETE",
+            "/users/:id"
+          ]
+        ],
+        "schema": "apps/backend/src/data/schema.ts",
+        "setup": "db:push",
+        "database": {
+          "service": "postgres",
+          "env": "DATABASE_URL"
+        }
+      }
+    },
+    "turborepo-nextjs-express-mongodb-mongoose": {
+      "id": "869feb63-68b9-491f-9811-c9f2294549e9",
+      "source": "parts",
+      "auth": [
+        "jwt"
+      ],
+      "description": "Next.js 16 App Router + Express 5 REST API + MongoDB 7 + Mongoose 9",
+      "features": [
+        "Turborepo monorepo",
+        "Next.js 16 (App Router, Tailwind CSS v4)",
+        "Express 5 — lightweight, flexible",
+        "Rate limiting per client IP (express-rate-limit)",
+        "Zod request validation",
+        "Mongoose 9 ODM + schema models",
+        "MongoDB 7 via Docker Compose",
+        "TypeScript strict — ESLint + Prettier"
+      ],
+      "stack": {
+        "monorepo": "turborepo",
+        "frontend": "next.js",
+        "backend": "express",
+        "database": "mongodb",
+        "orm": "mongoose"
+      },
+      "supports": {
+        "eslint": true,
+        "prettier": true,
+        "docker": true,
+        "turbopack": true
+      },
+      "node": "^22.12.0 || >=24.0.0",
+      "layers": {
+        "frontend": {
+          "path": "apps/frontend",
+          "name": "Next.js",
+          "package": "next",
+          "version": "16",
+          "port": 3000,
+          "notes": [
+            "App Router",
+            "Tailwind CSS 4"
+          ]
+        },
+        "packages": {
+          "path": "packages/*",
+          "notes": [
+            "eslint-config",
+            "typescript-config"
+          ]
+        },
+        "backend": {
+          "path": "apps/backend",
+          "name": "Express",
+          "package": "express",
+          "version": "5",
+          "port": 3001,
+          "notes": [
+            "Zod",
+            "rate limit"
+          ]
+        },
+        "orm": {
+          "path": "apps/backend/src/data",
+          "name": "Mongoose",
+          "package": "mongoose",
+          "version": "9",
+          "notes": [
+            "schemas",
+            "timestamps"
+          ]
+        },
+        "database": {
+          "name": "MongoDB",
+          "version": "7",
+          "port": 27017
+        }
+      },
+      "welcome": {
+        "health": "/health",
+        "probe": "/users",
+        "docs": null,
+        "routesFile": "apps/backend/src/routes/users.ts",
+        "routes": [
+          [
+            "GET",
+            "/users"
+          ],
+          [
+            "GET",
+            "/users/:id"
+          ],
+          [
+            "POST",
+            "/users"
+          ],
+          [
+            "PATCH",
+            "/users/:id"
+          ],
+          [
+            "DELETE",
+            "/users/:id"
+          ]
+        ],
+        "schema": "apps/backend/src/data/index.ts",
+        "setup": null,
+        "database": {
+          "service": "mongo",
+          "env": "MONGODB_URI"
+        }
+      }
+    },
+    "turborepo-nextjs-express-sqlite-drizzle": {
+      "id": "11576280-d4ff-487a-93a3-56ab3d8695df",
+      "source": "parts",
+      "auth": [
+        "jwt"
+      ],
+      "description": "Next.js 16 App Router + Express 5 REST API + SQLite (libSQL) + Drizzle ORM",
+      "features": [
+        "Turborepo monorepo",
+        "Next.js 16 (App Router, Tailwind CSS v4)",
+        "Express 5 — lightweight, flexible",
+        "Rate limiting per client IP (express-rate-limit)",
+        "Zod request validation",
+        "Drizzle ORM with libSQL — migrations applied on startup",
+        "SQLite file database — no Docker or setup needed",
+        "TypeScript strict — ESLint + Prettier"
+      ],
+      "stack": {
+        "monorepo": "turborepo",
+        "frontend": "next.js",
+        "backend": "express",
+        "database": "sqlite",
+        "orm": "drizzle"
+      },
+      "supports": {
+        "eslint": true,
+        "prettier": true,
+        "docker": false,
+        "turbopack": true
+      },
+      "node": "^22.12.0 || >=24.0.0",
+      "layers": {
+        "frontend": {
+          "path": "apps/frontend",
+          "name": "Next.js",
+          "package": "next",
+          "version": "16",
+          "port": 3000,
+          "notes": [
+            "App Router",
+            "Tailwind CSS 4"
+          ]
+        },
+        "packages": {
+          "path": "packages/*",
+          "notes": [
+            "eslint-config",
+            "typescript-config"
+          ]
+        },
+        "backend": {
+          "path": "apps/backend",
+          "name": "Express",
+          "package": "express",
+          "version": "5",
+          "port": 3001,
+          "notes": [
+            "Zod",
+            "rate limit"
+          ]
+        },
+        "orm": {
+          "path": "apps/backend/src/data",
+          "name": "Drizzle",
+          "package": "drizzle-orm",
+          "version": "0.45",
+          "notes": [
+            "schema",
+            "migrations"
+          ]
+        },
+        "database": {
+          "name": "SQLite",
+          "notes": [
+            "libSQL",
+            "apps/backend/dev.db"
+          ]
+        }
+      },
+      "welcome": {
+        "health": "/health",
+        "probe": "/users",
+        "docs": null,
+        "routesFile": "apps/backend/src/routes/users.ts",
+        "routes": [
+          [
+            "GET",
+            "/users"
+          ],
+          [
+            "GET",
+            "/users/:id"
+          ],
+          [
+            "POST",
+            "/users"
+          ],
+          [
+            "PATCH",
+            "/users/:id"
+          ],
+          [
+            "DELETE",
+            "/users/:id"
+          ]
+        ],
+        "schema": "apps/backend/src/data/schema.ts",
+        "setup": null,
+        "database": {
+          "env": "DATABASE_URL",
+          "file": "apps/backend/dev.db"
+        }
+      }
+    },
+    "turborepo-nextjs-hono-postgresql-prisma": {
+      "id": "ad61b757-c999-4530-a023-bd5fc55f1274",
+      "source": "parts",
+      "auth": [
+        "jwt"
+      ],
+      "description": "Next.js 16 App Router + Hono 5 REST API + PostgreSQL 16 + Prisma 7",
+      "features": [
+        "Turborepo monorepo",
+        "Next.js 16 (App Router, Tailwind CSS v4)",
+        "Hono 5 on Node.js — small, fast, Web-standard API",
+        "Rate limiting per client IP (hono-rate-limiter)",
+        "Zod request validation",
+        "Prisma 7 ORM + migrations",
+        "PostgreSQL 16 via Docker Compose",
+        "TypeScript strict — ESLint + Prettier"
+      ],
+      "stack": {
+        "monorepo": "turborepo",
+        "frontend": "next.js",
+        "backend": "hono",
+        "database": "postgresql",
+        "orm": "prisma"
+      },
+      "supports": {
+        "eslint": true,
+        "prettier": true,
+        "docker": true,
+        "turbopack": true
+      },
+      "node": "^22.12.0 || >=24.0.0",
+      "layers": {
+        "frontend": {
+          "path": "apps/frontend",
+          "name": "Next.js",
+          "package": "next",
+          "version": "16",
+          "port": 3000,
+          "notes": [
+            "App Router",
+            "Tailwind CSS 4"
+          ]
+        },
+        "packages": {
+          "path": "packages/*",
+          "notes": [
+            "eslint-config",
+            "typescript-config"
+          ]
+        },
+        "backend": {
+          "path": "apps/backend",
+          "name": "Hono",
+          "package": "hono",
+          "version": "5",
+          "port": 3001,
+          "notes": [
+            "Zod",
+            "rate limit"
+          ]
+        },
+        "orm": {
+          "path": "apps/backend/prisma",
+          "name": "Prisma",
+          "package": "prisma",
+          "version": "7",
+          "notes": [
+            "schema",
+            "migrations"
+          ]
+        },
+        "database": {
+          "name": "PostgreSQL",
+          "version": "16",
+          "port": 5432
+        }
+      },
+      "welcome": {
+        "health": "/health",
+        "probe": "/users",
+        "docs": null,
+        "routesFile": "apps/backend/src/routes/users.ts",
+        "routes": [
+          [
+            "GET",
+            "/users"
+          ],
+          [
+            "GET",
+            "/users/:id"
+          ],
+          [
+            "POST",
+            "/users"
+          ],
+          [
+            "PATCH",
+            "/users/:id"
+          ],
+          [
+            "DELETE",
+            "/users/:id"
+          ]
+        ],
+        "schema": "apps/backend/prisma/schema.prisma",
+        "setup": "prisma:migrate",
+        "database": {
+          "service": "postgres",
+          "env": "DATABASE_URL"
+        }
+      }
+    },
+    "turborepo-nextjs-hono-postgresql-drizzle": {
+      "id": "1347fc22-6720-4e3a-a3b4-212e07fa6ae1",
+      "source": "parts",
+      "auth": [
+        "jwt"
+      ],
+      "description": "Next.js 16 App Router + Hono 5 REST API + PostgreSQL 16 + Drizzle ORM",
+      "features": [
+        "Turborepo monorepo",
+        "Next.js 16 (App Router, Tailwind CSS v4)",
+        "Hono 5 on Node.js — small, fast, Web-standard API",
+        "Rate limiting per client IP (hono-rate-limiter)",
+        "Zod request validation",
+        "Drizzle ORM + drizzle-kit migrations",
+        "PostgreSQL 16 via Docker Compose",
+        "TypeScript strict — ESLint + Prettier"
+      ],
+      "stack": {
+        "monorepo": "turborepo",
+        "frontend": "next.js",
+        "backend": "hono",
+        "database": "postgresql",
+        "orm": "drizzle"
+      },
+      "supports": {
+        "eslint": true,
+        "prettier": true,
+        "docker": true,
+        "turbopack": true
+      },
+      "node": "^22.12.0 || >=24.0.0",
+      "layers": {
+        "frontend": {
+          "path": "apps/frontend",
+          "name": "Next.js",
+          "package": "next",
+          "version": "16",
+          "port": 3000,
+          "notes": [
+            "App Router",
+            "Tailwind CSS 4"
+          ]
+        },
+        "packages": {
+          "path": "packages/*",
+          "notes": [
+            "eslint-config",
+            "typescript-config"
+          ]
+        },
+        "backend": {
+          "path": "apps/backend",
+          "name": "Hono",
+          "package": "hono",
+          "version": "5",
+          "port": 3001,
+          "notes": [
+            "Zod",
+            "rate limit"
+          ]
+        },
+        "orm": {
+          "path": "apps/backend/src/data",
+          "name": "Drizzle",
+          "package": "drizzle-orm",
+          "version": "0.45",
+          "notes": [
+            "schema",
+            "migrations"
+          ]
+        },
+        "database": {
+          "name": "PostgreSQL",
+          "version": "16",
+          "port": 5432
+        }
+      },
+      "welcome": {
+        "health": "/health",
+        "probe": "/users",
+        "docs": null,
+        "routesFile": "apps/backend/src/routes/users.ts",
+        "routes": [
+          [
+            "GET",
+            "/users"
+          ],
+          [
+            "GET",
+            "/users/:id"
+          ],
+          [
+            "POST",
+            "/users"
+          ],
+          [
+            "PATCH",
+            "/users/:id"
+          ],
+          [
+            "DELETE",
+            "/users/:id"
+          ]
+        ],
+        "schema": "apps/backend/src/data/schema.ts",
+        "setup": "db:push",
+        "database": {
+          "service": "postgres",
+          "env": "DATABASE_URL"
+        }
+      }
+    },
+    "turborepo-nextjs-hono-mongodb-mongoose": {
+      "id": "05f14c1e-8927-4a5d-a20d-8502d0059fa9",
+      "source": "parts",
+      "auth": [
+        "jwt"
+      ],
+      "description": "Next.js 16 App Router + Hono 5 REST API + MongoDB 7 + Mongoose 9",
+      "features": [
+        "Turborepo monorepo",
+        "Next.js 16 (App Router, Tailwind CSS v4)",
+        "Hono 5 on Node.js — small, fast, Web-standard API",
+        "Rate limiting per client IP (hono-rate-limiter)",
+        "Zod request validation",
+        "Mongoose 9 ODM + schema models",
+        "MongoDB 7 via Docker Compose",
+        "TypeScript strict — ESLint + Prettier"
+      ],
+      "stack": {
+        "monorepo": "turborepo",
+        "frontend": "next.js",
+        "backend": "hono",
+        "database": "mongodb",
+        "orm": "mongoose"
+      },
+      "supports": {
+        "eslint": true,
+        "prettier": true,
+        "docker": true,
+        "turbopack": true
+      },
+      "node": "^22.12.0 || >=24.0.0",
+      "layers": {
+        "frontend": {
+          "path": "apps/frontend",
+          "name": "Next.js",
+          "package": "next",
+          "version": "16",
+          "port": 3000,
+          "notes": [
+            "App Router",
+            "Tailwind CSS 4"
+          ]
+        },
+        "packages": {
+          "path": "packages/*",
+          "notes": [
+            "eslint-config",
+            "typescript-config"
+          ]
+        },
+        "backend": {
+          "path": "apps/backend",
+          "name": "Hono",
+          "package": "hono",
+          "version": "5",
+          "port": 3001,
+          "notes": [
+            "Zod",
+            "rate limit"
+          ]
+        },
+        "orm": {
+          "path": "apps/backend/src/data",
+          "name": "Mongoose",
+          "package": "mongoose",
+          "version": "9",
+          "notes": [
+            "schemas",
+            "timestamps"
+          ]
+        },
+        "database": {
+          "name": "MongoDB",
+          "version": "7",
+          "port": 27017
+        }
+      },
+      "welcome": {
+        "health": "/health",
+        "probe": "/users",
+        "docs": null,
+        "routesFile": "apps/backend/src/routes/users.ts",
+        "routes": [
+          [
+            "GET",
+            "/users"
+          ],
+          [
+            "GET",
+            "/users/:id"
+          ],
+          [
+            "POST",
+            "/users"
+          ],
+          [
+            "PATCH",
+            "/users/:id"
+          ],
+          [
+            "DELETE",
+            "/users/:id"
+          ]
+        ],
+        "schema": "apps/backend/src/data/index.ts",
+        "setup": null,
+        "database": {
+          "service": "mongo",
+          "env": "MONGODB_URI"
+        }
+      }
+    },
+    "turborepo-nextjs-hono-sqlite-drizzle": {
+      "id": "a8b9a960-ee89-4776-9790-08f62ef959ce",
+      "source": "parts",
+      "auth": [
+        "jwt"
+      ],
+      "description": "Next.js 16 App Router + Hono 5 REST API + SQLite (libSQL) + Drizzle ORM",
+      "features": [
+        "Turborepo monorepo",
+        "Next.js 16 (App Router, Tailwind CSS v4)",
+        "Hono 5 on Node.js — small, fast, Web-standard API",
+        "Rate limiting per client IP (hono-rate-limiter)",
+        "Zod request validation",
+        "Drizzle ORM with libSQL — migrations applied on startup",
+        "SQLite file database — no Docker or setup needed",
+        "TypeScript strict — ESLint + Prettier"
+      ],
+      "stack": {
+        "monorepo": "turborepo",
+        "frontend": "next.js",
+        "backend": "hono",
+        "database": "sqlite",
+        "orm": "drizzle"
+      },
+      "supports": {
+        "eslint": true,
+        "prettier": true,
+        "docker": false,
+        "turbopack": true
+      },
+      "node": "^22.12.0 || >=24.0.0",
+      "layers": {
+        "frontend": {
+          "path": "apps/frontend",
+          "name": "Next.js",
+          "package": "next",
+          "version": "16",
+          "port": 3000,
+          "notes": [
+            "App Router",
+            "Tailwind CSS 4"
+          ]
+        },
+        "packages": {
+          "path": "packages/*",
+          "notes": [
+            "eslint-config",
+            "typescript-config"
+          ]
+        },
+        "backend": {
+          "path": "apps/backend",
+          "name": "Hono",
+          "package": "hono",
+          "version": "5",
+          "port": 3001,
+          "notes": [
+            "Zod",
+            "rate limit"
+          ]
+        },
+        "orm": {
+          "path": "apps/backend/src/data",
+          "name": "Drizzle",
+          "package": "drizzle-orm",
+          "version": "0.45",
+          "notes": [
+            "schema",
+            "migrations"
+          ]
+        },
+        "database": {
+          "name": "SQLite",
+          "notes": [
+            "libSQL",
+            "apps/backend/dev.db"
+          ]
+        }
+      },
+      "welcome": {
+        "health": "/health",
+        "probe": "/users",
+        "docs": null,
+        "routesFile": "apps/backend/src/routes/users.ts",
+        "routes": [
+          [
+            "GET",
+            "/users"
+          ],
+          [
+            "GET",
+            "/users/:id"
+          ],
+          [
+            "POST",
+            "/users"
+          ],
+          [
+            "PATCH",
+            "/users/:id"
+          ],
+          [
+            "DELETE",
+            "/users/:id"
+          ]
+        ],
+        "schema": "apps/backend/src/data/schema.ts",
+        "setup": null,
+        "database": {
+          "env": "DATABASE_URL",
+          "file": "apps/backend/dev.db"
+        }
+      }
+    },
+    "turborepo-nextjs-fastify-postgresql-prisma": {
+      "id": "25d4ee3e-503e-4c9d-9623-faf164572094",
+      "source": "parts",
+      "auth": [
+        "jwt"
+      ],
+      "description": "Next.js 16 App Router + Fastify 5 REST API + PostgreSQL 16 + Prisma 7",
+      "features": [
+        "Turborepo monorepo",
+        "Next.js 16 (App Router, Tailwind CSS v4)",
+        "Fastify 5 — fast, low overhead",
+        "Rate limiting per client IP (@fastify/rate-limit)",
+        "Zod request validation",
+        "Prisma 7 ORM + migrations",
+        "PostgreSQL 16 via Docker Compose",
+        "TypeScript strict — ESLint + Prettier"
+      ],
+      "stack": {
+        "monorepo": "turborepo",
+        "frontend": "next.js",
+        "backend": "fastify",
+        "database": "postgresql",
+        "orm": "prisma"
+      },
+      "supports": {
+        "eslint": true,
+        "prettier": true,
+        "docker": true,
+        "turbopack": true
+      },
+      "node": "^22.12.0 || >=24.0.0",
+      "layers": {
+        "frontend": {
+          "path": "apps/frontend",
+          "name": "Next.js",
+          "package": "next",
+          "version": "16",
+          "port": 3000,
+          "notes": [
+            "App Router",
+            "Tailwind CSS 4"
+          ]
+        },
+        "packages": {
+          "path": "packages/*",
+          "notes": [
+            "eslint-config",
+            "typescript-config"
+          ]
+        },
+        "backend": {
+          "path": "apps/backend",
+          "name": "Fastify",
+          "package": "fastify",
+          "version": "5",
+          "port": 3001,
+          "notes": [
+            "Zod",
+            "rate limit"
+          ]
+        },
+        "orm": {
+          "path": "apps/backend/prisma",
+          "name": "Prisma",
+          "package": "prisma",
+          "version": "7",
+          "notes": [
+            "schema",
+            "migrations"
+          ]
+        },
+        "database": {
+          "name": "PostgreSQL",
+          "version": "16",
+          "port": 5432
+        }
+      },
+      "welcome": {
+        "health": "/health",
+        "probe": "/users",
+        "docs": null,
+        "routesFile": "apps/backend/src/routes/users.ts",
+        "routes": [
+          [
+            "GET",
+            "/users"
+          ],
+          [
+            "GET",
+            "/users/:id"
+          ],
+          [
+            "POST",
+            "/users"
+          ],
+          [
+            "PATCH",
+            "/users/:id"
+          ],
+          [
+            "DELETE",
+            "/users/:id"
+          ]
+        ],
+        "schema": "apps/backend/prisma/schema.prisma",
+        "setup": "prisma:migrate",
+        "database": {
+          "service": "postgres",
+          "env": "DATABASE_URL"
+        }
+      }
+    },
+    "turborepo-nextjs-fastify-postgresql-drizzle": {
+      "id": "e4576bc8-de06-42b7-b73f-cb194e851303",
+      "source": "parts",
+      "auth": [
+        "jwt"
+      ],
+      "description": "Next.js 16 App Router + Fastify 5 REST API + PostgreSQL 16 + Drizzle ORM",
+      "features": [
+        "Turborepo monorepo",
+        "Next.js 16 (App Router, Tailwind CSS v4)",
+        "Fastify 5 — fast, low overhead",
+        "Rate limiting per client IP (@fastify/rate-limit)",
+        "Zod request validation",
+        "Drizzle ORM + drizzle-kit migrations",
+        "PostgreSQL 16 via Docker Compose",
+        "TypeScript strict — ESLint + Prettier"
+      ],
+      "stack": {
+        "monorepo": "turborepo",
+        "frontend": "next.js",
+        "backend": "fastify",
+        "database": "postgresql",
+        "orm": "drizzle"
+      },
+      "supports": {
+        "eslint": true,
+        "prettier": true,
+        "docker": true,
+        "turbopack": true
+      },
+      "node": "^22.12.0 || >=24.0.0",
+      "layers": {
+        "frontend": {
+          "path": "apps/frontend",
+          "name": "Next.js",
+          "package": "next",
+          "version": "16",
+          "port": 3000,
+          "notes": [
+            "App Router",
+            "Tailwind CSS 4"
+          ]
+        },
+        "packages": {
+          "path": "packages/*",
+          "notes": [
+            "eslint-config",
+            "typescript-config"
+          ]
+        },
+        "backend": {
+          "path": "apps/backend",
+          "name": "Fastify",
+          "package": "fastify",
+          "version": "5",
+          "port": 3001,
+          "notes": [
+            "Zod",
+            "rate limit"
+          ]
+        },
+        "orm": {
+          "path": "apps/backend/src/data",
+          "name": "Drizzle",
+          "package": "drizzle-orm",
+          "version": "0.45",
+          "notes": [
+            "schema",
+            "migrations"
+          ]
+        },
+        "database": {
+          "name": "PostgreSQL",
+          "version": "16",
+          "port": 5432
+        }
+      },
+      "welcome": {
+        "health": "/health",
+        "probe": "/users",
+        "docs": null,
+        "routesFile": "apps/backend/src/routes/users.ts",
+        "routes": [
+          [
+            "GET",
+            "/users"
+          ],
+          [
+            "GET",
+            "/users/:id"
+          ],
+          [
+            "POST",
+            "/users"
+          ],
+          [
+            "PATCH",
+            "/users/:id"
+          ],
+          [
+            "DELETE",
+            "/users/:id"
+          ]
+        ],
+        "schema": "apps/backend/src/data/schema.ts",
+        "setup": "db:push",
+        "database": {
+          "service": "postgres",
+          "env": "DATABASE_URL"
+        }
+      }
+    },
+    "turborepo-nextjs-fastify-mongodb-mongoose": {
+      "id": "bff0dbd9-66d6-4cf6-9bca-d279594e7cad",
+      "source": "parts",
+      "auth": [
+        "jwt"
+      ],
+      "description": "Next.js 16 App Router + Fastify 5 REST API + MongoDB 7 + Mongoose 9",
+      "features": [
+        "Turborepo monorepo",
+        "Next.js 16 (App Router, Tailwind CSS v4)",
+        "Fastify 5 — fast, low overhead",
+        "Rate limiting per client IP (@fastify/rate-limit)",
+        "Zod request validation",
+        "Mongoose 9 ODM + schema models",
+        "MongoDB 7 via Docker Compose",
+        "TypeScript strict — ESLint + Prettier"
+      ],
+      "stack": {
+        "monorepo": "turborepo",
+        "frontend": "next.js",
+        "backend": "fastify",
+        "database": "mongodb",
+        "orm": "mongoose"
+      },
+      "supports": {
+        "eslint": true,
+        "prettier": true,
+        "docker": true,
+        "turbopack": true
+      },
+      "node": "^22.12.0 || >=24.0.0",
+      "layers": {
+        "frontend": {
+          "path": "apps/frontend",
+          "name": "Next.js",
+          "package": "next",
+          "version": "16",
+          "port": 3000,
+          "notes": [
+            "App Router",
+            "Tailwind CSS 4"
+          ]
+        },
+        "packages": {
+          "path": "packages/*",
+          "notes": [
+            "eslint-config",
+            "typescript-config"
+          ]
+        },
+        "backend": {
+          "path": "apps/backend",
+          "name": "Fastify",
+          "package": "fastify",
+          "version": "5",
+          "port": 3001,
+          "notes": [
+            "Zod",
+            "rate limit"
+          ]
+        },
+        "orm": {
+          "path": "apps/backend/src/data",
+          "name": "Mongoose",
+          "package": "mongoose",
+          "version": "9",
+          "notes": [
+            "schemas",
+            "timestamps"
+          ]
+        },
+        "database": {
+          "name": "MongoDB",
+          "version": "7",
+          "port": 27017
+        }
+      },
+      "welcome": {
+        "health": "/health",
+        "probe": "/users",
+        "docs": null,
+        "routesFile": "apps/backend/src/routes/users.ts",
+        "routes": [
+          [
+            "GET",
+            "/users"
+          ],
+          [
+            "GET",
+            "/users/:id"
+          ],
+          [
+            "POST",
+            "/users"
+          ],
+          [
+            "PATCH",
+            "/users/:id"
+          ],
+          [
+            "DELETE",
+            "/users/:id"
+          ]
+        ],
+        "schema": "apps/backend/src/data/index.ts",
+        "setup": null,
+        "database": {
+          "service": "mongo",
+          "env": "MONGODB_URI"
+        }
+      }
+    },
+    "turborepo-nextjs-fastify-sqlite-drizzle": {
+      "id": "d3c60b53-d515-4d00-8dec-248c1f9b10ab",
+      "source": "parts",
+      "auth": [
+        "jwt"
+      ],
+      "description": "Next.js 16 App Router + Fastify 5 REST API + SQLite (libSQL) + Drizzle ORM",
+      "features": [
+        "Turborepo monorepo",
+        "Next.js 16 (App Router, Tailwind CSS v4)",
+        "Fastify 5 — fast, low overhead",
+        "Rate limiting per client IP (@fastify/rate-limit)",
+        "Zod request validation",
+        "Drizzle ORM with libSQL — migrations applied on startup",
+        "SQLite file database — no Docker or setup needed",
+        "TypeScript strict — ESLint + Prettier"
+      ],
+      "stack": {
+        "monorepo": "turborepo",
+        "frontend": "next.js",
+        "backend": "fastify",
+        "database": "sqlite",
+        "orm": "drizzle"
+      },
+      "supports": {
+        "eslint": true,
+        "prettier": true,
+        "docker": false,
+        "turbopack": true
+      },
+      "node": "^22.12.0 || >=24.0.0",
+      "layers": {
+        "frontend": {
+          "path": "apps/frontend",
+          "name": "Next.js",
+          "package": "next",
+          "version": "16",
+          "port": 3000,
+          "notes": [
+            "App Router",
+            "Tailwind CSS 4"
+          ]
+        },
+        "packages": {
+          "path": "packages/*",
+          "notes": [
+            "eslint-config",
+            "typescript-config"
+          ]
+        },
+        "backend": {
+          "path": "apps/backend",
+          "name": "Fastify",
+          "package": "fastify",
+          "version": "5",
+          "port": 3001,
+          "notes": [
+            "Zod",
+            "rate limit"
+          ]
+        },
+        "orm": {
+          "path": "apps/backend/src/data",
+          "name": "Drizzle",
+          "package": "drizzle-orm",
+          "version": "0.45",
+          "notes": [
+            "schema",
+            "migrations"
+          ]
+        },
+        "database": {
+          "name": "SQLite",
+          "notes": [
+            "libSQL",
+            "apps/backend/dev.db"
+          ]
+        }
+      },
+      "welcome": {
+        "health": "/health",
+        "probe": "/users",
+        "docs": null,
+        "routesFile": "apps/backend/src/routes/users.ts",
+        "routes": [
+          [
+            "GET",
+            "/users"
+          ],
+          [
+            "GET",
+            "/users/:id"
+          ],
+          [
+            "POST",
+            "/users"
+          ],
+          [
+            "PATCH",
+            "/users/:id"
+          ],
+          [
+            "DELETE",
+            "/users/:id"
+          ]
+        ],
+        "schema": "apps/backend/src/data/schema.ts",
+        "setup": null,
+        "database": {
+          "env": "DATABASE_URL",
+          "file": "apps/backend/dev.db"
+        }
+      }
+    },
+    "turborepo-react-nestjs-postgresql-prisma": {
+      "id": "8cba60d4-463a-45ef-9bb0-acb0676e04a2",
+      "source": "parts",
+      "auth": [
+        "jwt"
+      ],
+      "description": "React 19 (Vite) SPA + NestJS 12 REST API + PostgreSQL 16 + Prisma 7",
+      "features": [
+        "Turborepo monorepo",
+        "React 19 + Vite — fast HMR, SPA",
+        "Tailwind CSS v4 via Vite plugin",
+        "NestJS 12 — modular, decorators, DI",
+        "Rate limiting per client IP (@nestjs/throttler)",
+        "Swagger / OpenAPI docs at /api",
+        "Prisma 7 ORM + migrations",
+        "PostgreSQL 16 via Docker Compose",
+        "TypeScript strict — ESLint + Prettier"
+      ],
+      "stack": {
+        "monorepo": "turborepo",
+        "frontend": "react",
+        "backend": "nest.js",
+        "database": "postgresql",
+        "orm": "prisma"
+      },
+      "supports": {
+        "eslint": true,
+        "prettier": true,
+        "docker": true,
+        "turbopack": false
+      },
+      "node": "^22.12.0 || >=24.0.0",
+      "layers": {
+        "frontend": {
+          "path": "apps/frontend",
+          "name": "React",
+          "package": "react",
+          "version": "19",
+          "port": 3000,
+          "notes": [
+            "Vite",
+            "Tailwind CSS 4"
+          ]
+        },
+        "packages": {
+          "path": "packages/*",
+          "notes": [
+            "eslint-config",
+            "typescript-config"
+          ]
+        },
+        "backend": {
+          "path": "apps/backend",
+          "name": "NestJS",
+          "package": "@nestjs/core",
+          "version": "12",
+          "port": 3001,
+          "notes": [
+            "Swagger",
+            "rate limit"
+          ]
+        },
+        "orm": {
+          "path": "apps/backend/prisma",
+          "name": "Prisma",
+          "package": "prisma",
+          "version": "7",
+          "notes": [
+            "schema",
+            "migrations"
+          ]
+        },
+        "database": {
+          "name": "PostgreSQL",
+          "version": "16",
+          "port": 5432
+        }
+      },
+      "welcome": {
+        "health": "/health",
+        "probe": "/users",
+        "docs": "/api",
+        "routesFile": "apps/backend/src/users/users.controller.ts",
+        "routes": [
+          [
+            "GET",
+            "/users"
+          ],
+          [
+            "GET",
+            "/users/:id"
+          ],
+          [
+            "POST",
+            "/users"
+          ],
+          [
+            "PATCH",
+            "/users/:id"
+          ],
+          [
+            "DELETE",
+            "/users/:id"
+          ]
+        ],
+        "schema": "apps/backend/prisma/schema.prisma",
+        "setup": "prisma:migrate",
+        "database": {
+          "service": "postgres",
+          "env": "DATABASE_URL"
+        }
+      }
+    },
+    "turborepo-react-nestjs-postgresql-drizzle": {
+      "id": "a04a69b4-f4f9-4f3c-a21e-63ada7ada42f",
+      "source": "parts",
+      "auth": [
+        "jwt"
+      ],
+      "description": "React 19 (Vite) SPA + NestJS 12 REST API + PostgreSQL 16 + Drizzle ORM",
+      "features": [
+        "Turborepo monorepo",
+        "React 19 + Vite — fast HMR, SPA",
+        "Tailwind CSS v4 via Vite plugin",
+        "NestJS 12 — modular, decorators, DI",
+        "Rate limiting per client IP (@nestjs/throttler)",
+        "Swagger / OpenAPI docs at /api",
+        "Drizzle ORM + drizzle-kit migrations",
+        "PostgreSQL 16 via Docker Compose",
+        "TypeScript strict — ESLint + Prettier"
+      ],
+      "stack": {
+        "monorepo": "turborepo",
+        "frontend": "react",
+        "backend": "nest.js",
+        "database": "postgresql",
+        "orm": "drizzle"
+      },
+      "supports": {
+        "eslint": true,
+        "prettier": true,
+        "docker": true,
+        "turbopack": false
+      },
+      "node": "^22.12.0 || >=24.0.0",
+      "layers": {
+        "frontend": {
+          "path": "apps/frontend",
+          "name": "React",
+          "package": "react",
+          "version": "19",
+          "port": 3000,
+          "notes": [
+            "Vite",
+            "Tailwind CSS 4"
+          ]
+        },
+        "packages": {
+          "path": "packages/*",
+          "notes": [
+            "eslint-config",
+            "typescript-config"
+          ]
+        },
+        "backend": {
+          "path": "apps/backend",
+          "name": "NestJS",
+          "package": "@nestjs/core",
+          "version": "12",
+          "port": 3001,
+          "notes": [
+            "Swagger",
+            "rate limit"
+          ]
+        },
+        "orm": {
+          "path": "apps/backend/src/data",
+          "name": "Drizzle",
+          "package": "drizzle-orm",
+          "version": "0.45",
+          "notes": [
+            "schema",
+            "migrations"
+          ]
+        },
+        "database": {
+          "name": "PostgreSQL",
+          "version": "16",
+          "port": 5432
+        }
+      },
+      "welcome": {
+        "health": "/health",
+        "probe": "/users",
+        "docs": "/api",
+        "routesFile": "apps/backend/src/users/users.controller.ts",
+        "routes": [
+          [
+            "GET",
+            "/users"
+          ],
+          [
+            "GET",
+            "/users/:id"
+          ],
+          [
+            "POST",
+            "/users"
+          ],
+          [
+            "PATCH",
+            "/users/:id"
+          ],
+          [
+            "DELETE",
+            "/users/:id"
+          ]
+        ],
+        "schema": "apps/backend/src/data/schema.ts",
+        "setup": "db:push",
+        "database": {
+          "service": "postgres",
+          "env": "DATABASE_URL"
+        }
+      }
+    },
+    "turborepo-react-nestjs-mongodb-mongoose": {
+      "id": "70ea0b03-bfec-45cf-a99b-a284368d9660",
+      "source": "parts",
+      "auth": [
+        "jwt"
+      ],
+      "description": "React 19 (Vite) SPA + NestJS 12 REST API + MongoDB 7 + Mongoose 9",
+      "features": [
+        "Turborepo monorepo",
+        "React 19 + Vite — fast HMR, SPA",
+        "Tailwind CSS v4 via Vite plugin",
+        "NestJS 12 — modular, decorators, DI",
+        "Rate limiting per client IP (@nestjs/throttler)",
+        "Swagger / OpenAPI docs at /api",
+        "Mongoose 9 ODM + schema models",
+        "MongoDB 7 via Docker Compose",
+        "TypeScript strict — ESLint + Prettier"
+      ],
+      "stack": {
+        "monorepo": "turborepo",
+        "frontend": "react",
+        "backend": "nest.js",
+        "database": "mongodb",
+        "orm": "mongoose"
+      },
+      "supports": {
+        "eslint": true,
+        "prettier": true,
+        "docker": true,
+        "turbopack": false
+      },
+      "node": "^22.12.0 || >=24.0.0",
+      "layers": {
+        "frontend": {
+          "path": "apps/frontend",
+          "name": "React",
+          "package": "react",
+          "version": "19",
+          "port": 3000,
+          "notes": [
+            "Vite",
+            "Tailwind CSS 4"
+          ]
+        },
+        "packages": {
+          "path": "packages/*",
+          "notes": [
+            "eslint-config",
+            "typescript-config"
+          ]
+        },
+        "backend": {
+          "path": "apps/backend",
+          "name": "NestJS",
+          "package": "@nestjs/core",
+          "version": "12",
+          "port": 3001,
+          "notes": [
+            "Swagger",
+            "rate limit"
+          ]
+        },
+        "orm": {
+          "path": "apps/backend/src/data",
+          "name": "Mongoose",
+          "package": "mongoose",
+          "version": "9",
+          "notes": [
+            "schemas",
+            "timestamps"
+          ]
+        },
+        "database": {
+          "name": "MongoDB",
+          "version": "7",
+          "port": 27017
+        }
+      },
+      "welcome": {
+        "health": "/health",
+        "probe": "/users",
+        "docs": "/api",
+        "routesFile": "apps/backend/src/users/users.controller.ts",
+        "routes": [
+          [
+            "GET",
+            "/users"
+          ],
+          [
+            "GET",
+            "/users/:id"
+          ],
+          [
+            "POST",
+            "/users"
+          ],
+          [
+            "PATCH",
+            "/users/:id"
+          ],
+          [
+            "DELETE",
+            "/users/:id"
+          ]
+        ],
+        "schema": "apps/backend/src/data/index.ts",
+        "setup": null,
+        "database": {
+          "service": "mongo",
+          "env": "MONGODB_URI"
+        }
+      }
+    },
+    "turborepo-react-nestjs-sqlite-drizzle": {
+      "id": "d3be1a7b-8934-4458-a16d-7e510c32efff",
+      "source": "parts",
+      "auth": [
+        "jwt"
+      ],
+      "description": "React 19 (Vite) SPA + NestJS 12 REST API + SQLite (libSQL) + Drizzle ORM",
+      "features": [
+        "Turborepo monorepo",
+        "React 19 + Vite — fast HMR, SPA",
+        "Tailwind CSS v4 via Vite plugin",
+        "NestJS 12 — modular, decorators, DI",
+        "Rate limiting per client IP (@nestjs/throttler)",
+        "Swagger / OpenAPI docs at /api",
+        "Drizzle ORM with libSQL — migrations applied on startup",
+        "SQLite file database — no Docker or setup needed",
+        "TypeScript strict — ESLint + Prettier"
+      ],
+      "stack": {
+        "monorepo": "turborepo",
+        "frontend": "react",
+        "backend": "nest.js",
+        "database": "sqlite",
+        "orm": "drizzle"
+      },
+      "supports": {
+        "eslint": true,
+        "prettier": true,
+        "docker": false,
+        "turbopack": false
+      },
+      "node": "^22.12.0 || >=24.0.0",
+      "layers": {
+        "frontend": {
+          "path": "apps/frontend",
+          "name": "React",
+          "package": "react",
+          "version": "19",
+          "port": 3000,
+          "notes": [
+            "Vite",
+            "Tailwind CSS 4"
+          ]
+        },
+        "packages": {
+          "path": "packages/*",
+          "notes": [
+            "eslint-config",
+            "typescript-config"
+          ]
+        },
+        "backend": {
+          "path": "apps/backend",
+          "name": "NestJS",
+          "package": "@nestjs/core",
+          "version": "12",
+          "port": 3001,
+          "notes": [
+            "Swagger",
+            "rate limit"
+          ]
+        },
+        "orm": {
+          "path": "apps/backend/src/data",
+          "name": "Drizzle",
+          "package": "drizzle-orm",
+          "version": "0.45",
+          "notes": [
+            "schema",
+            "migrations"
+          ]
+        },
+        "database": {
+          "name": "SQLite",
+          "notes": [
+            "libSQL",
+            "apps/backend/dev.db"
+          ]
+        }
+      },
+      "welcome": {
+        "health": "/health",
+        "probe": "/users",
+        "docs": "/api",
+        "routesFile": "apps/backend/src/users/users.controller.ts",
+        "routes": [
+          [
+            "GET",
+            "/users"
+          ],
+          [
+            "GET",
+            "/users/:id"
+          ],
+          [
+            "POST",
+            "/users"
+          ],
+          [
+            "PATCH",
+            "/users/:id"
+          ],
+          [
+            "DELETE",
+            "/users/:id"
+          ]
+        ],
+        "schema": "apps/backend/src/data/schema.ts",
+        "setup": null,
+        "database": {
+          "env": "DATABASE_URL",
+          "file": "apps/backend/dev.db"
+        }
+      }
+    },
+    "turborepo-react-express-postgresql-prisma": {
+      "id": "8aab7d8e-b969-4c88-87ee-48fd343d0af3",
+      "source": "parts",
+      "auth": [
+        "jwt"
+      ],
+      "description": "React 19 (Vite) SPA + Express 5 REST API + PostgreSQL 16 + Prisma 7",
+      "features": [
+        "Turborepo monorepo",
+        "React 19 + Vite — fast HMR, SPA",
+        "Tailwind CSS v4 via Vite plugin",
+        "Express 5 — lightweight, flexible",
+        "Rate limiting per client IP (express-rate-limit)",
+        "Zod request validation",
+        "Prisma 7 ORM + migrations",
+        "PostgreSQL 16 via Docker Compose",
+        "TypeScript strict — ESLint + Prettier"
+      ],
+      "stack": {
+        "monorepo": "turborepo",
+        "frontend": "react",
+        "backend": "express",
+        "database": "postgresql",
+        "orm": "prisma"
+      },
+      "supports": {
+        "eslint": true,
+        "prettier": true,
+        "docker": true,
+        "turbopack": false
+      },
+      "node": "^22.12.0 || >=24.0.0",
+      "layers": {
+        "frontend": {
+          "path": "apps/frontend",
+          "name": "React",
+          "package": "react",
+          "version": "19",
+          "port": 3000,
+          "notes": [
+            "Vite",
+            "Tailwind CSS 4"
+          ]
+        },
+        "packages": {
+          "path": "packages/*",
+          "notes": [
+            "eslint-config",
+            "typescript-config"
+          ]
+        },
+        "backend": {
+          "path": "apps/backend",
+          "name": "Express",
+          "package": "express",
+          "version": "5",
+          "port": 3001,
+          "notes": [
+            "Zod",
+            "rate limit"
+          ]
+        },
+        "orm": {
+          "path": "apps/backend/prisma",
+          "name": "Prisma",
+          "package": "prisma",
+          "version": "7",
+          "notes": [
+            "schema",
+            "migrations"
+          ]
+        },
+        "database": {
+          "name": "PostgreSQL",
+          "version": "16",
+          "port": 5432
+        }
+      },
+      "welcome": {
+        "health": "/health",
+        "probe": "/users",
+        "docs": null,
+        "routesFile": "apps/backend/src/routes/users.ts",
+        "routes": [
+          [
+            "GET",
+            "/users"
+          ],
+          [
+            "GET",
+            "/users/:id"
+          ],
+          [
+            "POST",
+            "/users"
+          ],
+          [
+            "PATCH",
+            "/users/:id"
+          ],
+          [
+            "DELETE",
+            "/users/:id"
+          ]
+        ],
+        "schema": "apps/backend/prisma/schema.prisma",
+        "setup": "prisma:migrate",
+        "database": {
+          "service": "postgres",
+          "env": "DATABASE_URL"
+        }
+      }
+    },
+    "turborepo-react-express-postgresql-drizzle": {
+      "id": "b2fb3520-ff70-469c-b9b7-9a6424a0e3b9",
+      "source": "parts",
+      "auth": [
+        "jwt"
+      ],
+      "description": "React 19 (Vite) SPA + Express 5 REST API + PostgreSQL 16 + Drizzle ORM",
+      "features": [
+        "Turborepo monorepo",
+        "React 19 + Vite — fast HMR, SPA",
+        "Tailwind CSS v4 via Vite plugin",
+        "Express 5 — lightweight, flexible",
+        "Rate limiting per client IP (express-rate-limit)",
+        "Zod request validation",
+        "Drizzle ORM + drizzle-kit migrations",
+        "PostgreSQL 16 via Docker Compose",
+        "TypeScript strict — ESLint + Prettier"
+      ],
+      "stack": {
+        "monorepo": "turborepo",
+        "frontend": "react",
+        "backend": "express",
+        "database": "postgresql",
+        "orm": "drizzle"
+      },
+      "supports": {
+        "eslint": true,
+        "prettier": true,
+        "docker": true,
+        "turbopack": false
+      },
+      "node": "^22.12.0 || >=24.0.0",
+      "layers": {
+        "frontend": {
+          "path": "apps/frontend",
+          "name": "React",
+          "package": "react",
+          "version": "19",
+          "port": 3000,
+          "notes": [
+            "Vite",
+            "Tailwind CSS 4"
+          ]
+        },
+        "packages": {
+          "path": "packages/*",
+          "notes": [
+            "eslint-config",
+            "typescript-config"
+          ]
+        },
+        "backend": {
+          "path": "apps/backend",
+          "name": "Express",
+          "package": "express",
+          "version": "5",
+          "port": 3001,
+          "notes": [
+            "Zod",
+            "rate limit"
+          ]
+        },
+        "orm": {
+          "path": "apps/backend/src/data",
+          "name": "Drizzle",
+          "package": "drizzle-orm",
+          "version": "0.45",
+          "notes": [
+            "schema",
+            "migrations"
+          ]
+        },
+        "database": {
+          "name": "PostgreSQL",
+          "version": "16",
+          "port": 5432
+        }
+      },
+      "welcome": {
+        "health": "/health",
+        "probe": "/users",
+        "docs": null,
+        "routesFile": "apps/backend/src/routes/users.ts",
+        "routes": [
+          [
+            "GET",
+            "/users"
+          ],
+          [
+            "GET",
+            "/users/:id"
+          ],
+          [
+            "POST",
+            "/users"
+          ],
+          [
+            "PATCH",
+            "/users/:id"
+          ],
+          [
+            "DELETE",
+            "/users/:id"
+          ]
+        ],
+        "schema": "apps/backend/src/data/schema.ts",
+        "setup": "db:push",
+        "database": {
+          "service": "postgres",
+          "env": "DATABASE_URL"
+        }
+      }
+    },
+    "turborepo-react-express-mongodb-mongoose": {
+      "id": "42df82b4-6bba-45ee-85c4-92786438cc12",
+      "source": "parts",
+      "auth": [
+        "jwt"
+      ],
+      "description": "React 19 (Vite) SPA + Express 5 REST API + MongoDB 7 + Mongoose 9",
+      "features": [
+        "Turborepo monorepo",
+        "React 19 + Vite — fast HMR, SPA",
+        "Tailwind CSS v4 via Vite plugin",
+        "Express 5 — lightweight, flexible",
+        "Rate limiting per client IP (express-rate-limit)",
+        "Zod request validation",
+        "Mongoose 9 ODM + schema models",
+        "MongoDB 7 via Docker Compose",
+        "TypeScript strict — ESLint + Prettier"
+      ],
+      "stack": {
+        "monorepo": "turborepo",
+        "frontend": "react",
+        "backend": "express",
+        "database": "mongodb",
+        "orm": "mongoose"
+      },
+      "supports": {
+        "eslint": true,
+        "prettier": true,
+        "docker": true,
+        "turbopack": false
+      },
+      "node": "^22.12.0 || >=24.0.0",
+      "layers": {
+        "frontend": {
+          "path": "apps/frontend",
+          "name": "React",
+          "package": "react",
+          "version": "19",
+          "port": 3000,
+          "notes": [
+            "Vite",
+            "Tailwind CSS 4"
+          ]
+        },
+        "packages": {
+          "path": "packages/*",
+          "notes": [
+            "eslint-config",
+            "typescript-config"
+          ]
+        },
+        "backend": {
+          "path": "apps/backend",
+          "name": "Express",
+          "package": "express",
+          "version": "5",
+          "port": 3001,
+          "notes": [
+            "Zod",
+            "rate limit"
+          ]
+        },
+        "orm": {
+          "path": "apps/backend/src/data",
+          "name": "Mongoose",
+          "package": "mongoose",
+          "version": "9",
+          "notes": [
+            "schemas",
+            "timestamps"
+          ]
+        },
+        "database": {
+          "name": "MongoDB",
+          "version": "7",
+          "port": 27017
+        }
+      },
+      "welcome": {
+        "health": "/health",
+        "probe": "/users",
+        "docs": null,
+        "routesFile": "apps/backend/src/routes/users.ts",
+        "routes": [
+          [
+            "GET",
+            "/users"
+          ],
+          [
+            "GET",
+            "/users/:id"
+          ],
+          [
+            "POST",
+            "/users"
+          ],
+          [
+            "PATCH",
+            "/users/:id"
+          ],
+          [
+            "DELETE",
+            "/users/:id"
+          ]
+        ],
+        "schema": "apps/backend/src/data/index.ts",
+        "setup": null,
+        "database": {
+          "service": "mongo",
+          "env": "MONGODB_URI"
+        }
+      }
+    },
+    "turborepo-react-express-sqlite-drizzle": {
+      "id": "3d7e0508-9470-47fd-848d-9f06bafbba60",
+      "source": "parts",
+      "auth": [
+        "jwt"
+      ],
+      "description": "React 19 (Vite) SPA + Express 5 REST API + SQLite (libSQL) + Drizzle ORM",
+      "features": [
+        "Turborepo monorepo",
+        "React 19 + Vite — fast HMR, SPA",
+        "Tailwind CSS v4 via Vite plugin",
+        "Express 5 — lightweight, flexible",
+        "Rate limiting per client IP (express-rate-limit)",
+        "Zod request validation",
+        "Drizzle ORM with libSQL — migrations applied on startup",
+        "SQLite file database — no Docker or setup needed",
+        "TypeScript strict — ESLint + Prettier"
+      ],
+      "stack": {
+        "monorepo": "turborepo",
+        "frontend": "react",
+        "backend": "express",
+        "database": "sqlite",
+        "orm": "drizzle"
+      },
+      "supports": {
+        "eslint": true,
+        "prettier": true,
+        "docker": false,
+        "turbopack": false
+      },
+      "node": "^22.12.0 || >=24.0.0",
+      "layers": {
+        "frontend": {
+          "path": "apps/frontend",
+          "name": "React",
+          "package": "react",
+          "version": "19",
+          "port": 3000,
+          "notes": [
+            "Vite",
+            "Tailwind CSS 4"
+          ]
+        },
+        "packages": {
+          "path": "packages/*",
+          "notes": [
+            "eslint-config",
+            "typescript-config"
+          ]
+        },
+        "backend": {
+          "path": "apps/backend",
+          "name": "Express",
+          "package": "express",
+          "version": "5",
+          "port": 3001,
+          "notes": [
+            "Zod",
+            "rate limit"
+          ]
+        },
+        "orm": {
+          "path": "apps/backend/src/data",
+          "name": "Drizzle",
+          "package": "drizzle-orm",
+          "version": "0.45",
+          "notes": [
+            "schema",
+            "migrations"
+          ]
+        },
+        "database": {
+          "name": "SQLite",
+          "notes": [
+            "libSQL",
+            "apps/backend/dev.db"
+          ]
+        }
+      },
+      "welcome": {
+        "health": "/health",
+        "probe": "/users",
+        "docs": null,
+        "routesFile": "apps/backend/src/routes/users.ts",
+        "routes": [
+          [
+            "GET",
+            "/users"
+          ],
+          [
+            "GET",
+            "/users/:id"
+          ],
+          [
+            "POST",
+            "/users"
+          ],
+          [
+            "PATCH",
+            "/users/:id"
+          ],
+          [
+            "DELETE",
+            "/users/:id"
+          ]
+        ],
+        "schema": "apps/backend/src/data/schema.ts",
+        "setup": null,
+        "database": {
+          "env": "DATABASE_URL",
+          "file": "apps/backend/dev.db"
+        }
+      }
+    },
+    "turborepo-react-hono-postgresql-prisma": {
+      "id": "15b6051c-223b-415b-8db7-a5564d96cd7b",
+      "source": "parts",
+      "auth": [
+        "jwt"
+      ],
+      "description": "React 19 (Vite) SPA + Hono 5 REST API + PostgreSQL 16 + Prisma 7",
+      "features": [
+        "Turborepo monorepo",
+        "React 19 + Vite — fast HMR, SPA",
+        "Tailwind CSS v4 via Vite plugin",
+        "Hono 5 on Node.js — small, fast, Web-standard API",
+        "Rate limiting per client IP (hono-rate-limiter)",
+        "Zod request validation",
+        "Prisma 7 ORM + migrations",
+        "PostgreSQL 16 via Docker Compose",
+        "TypeScript strict — ESLint + Prettier"
+      ],
+      "stack": {
+        "monorepo": "turborepo",
+        "frontend": "react",
+        "backend": "hono",
+        "database": "postgresql",
+        "orm": "prisma"
+      },
+      "supports": {
+        "eslint": true,
+        "prettier": true,
+        "docker": true,
+        "turbopack": false
+      },
+      "node": "^22.12.0 || >=24.0.0",
+      "layers": {
+        "frontend": {
+          "path": "apps/frontend",
+          "name": "React",
+          "package": "react",
+          "version": "19",
+          "port": 3000,
+          "notes": [
+            "Vite",
+            "Tailwind CSS 4"
+          ]
+        },
+        "packages": {
+          "path": "packages/*",
+          "notes": [
+            "eslint-config",
+            "typescript-config"
+          ]
+        },
+        "backend": {
+          "path": "apps/backend",
+          "name": "Hono",
+          "package": "hono",
+          "version": "5",
+          "port": 3001,
+          "notes": [
+            "Zod",
+            "rate limit"
+          ]
+        },
+        "orm": {
+          "path": "apps/backend/prisma",
+          "name": "Prisma",
+          "package": "prisma",
+          "version": "7",
+          "notes": [
+            "schema",
+            "migrations"
+          ]
+        },
+        "database": {
+          "name": "PostgreSQL",
+          "version": "16",
+          "port": 5432
+        }
+      },
+      "welcome": {
+        "health": "/health",
+        "probe": "/users",
+        "docs": null,
+        "routesFile": "apps/backend/src/routes/users.ts",
+        "routes": [
+          [
+            "GET",
+            "/users"
+          ],
+          [
+            "GET",
+            "/users/:id"
+          ],
+          [
+            "POST",
+            "/users"
+          ],
+          [
+            "PATCH",
+            "/users/:id"
+          ],
+          [
+            "DELETE",
+            "/users/:id"
+          ]
+        ],
+        "schema": "apps/backend/prisma/schema.prisma",
+        "setup": "prisma:migrate",
+        "database": {
+          "service": "postgres",
+          "env": "DATABASE_URL"
+        }
+      }
+    },
+    "turborepo-react-hono-postgresql-drizzle": {
+      "id": "4d50a7d2-4077-4ed7-a895-1a67143fefa0",
+      "source": "parts",
+      "auth": [
+        "jwt"
+      ],
+      "description": "React 19 (Vite) SPA + Hono 5 REST API + PostgreSQL 16 + Drizzle ORM",
+      "features": [
+        "Turborepo monorepo",
+        "React 19 + Vite — fast HMR, SPA",
+        "Tailwind CSS v4 via Vite plugin",
+        "Hono 5 on Node.js — small, fast, Web-standard API",
+        "Rate limiting per client IP (hono-rate-limiter)",
+        "Zod request validation",
+        "Drizzle ORM + drizzle-kit migrations",
+        "PostgreSQL 16 via Docker Compose",
+        "TypeScript strict — ESLint + Prettier"
+      ],
+      "stack": {
+        "monorepo": "turborepo",
+        "frontend": "react",
+        "backend": "hono",
+        "database": "postgresql",
+        "orm": "drizzle"
+      },
+      "supports": {
+        "eslint": true,
+        "prettier": true,
+        "docker": true,
+        "turbopack": false
+      },
+      "node": "^22.12.0 || >=24.0.0",
+      "layers": {
+        "frontend": {
+          "path": "apps/frontend",
+          "name": "React",
+          "package": "react",
+          "version": "19",
+          "port": 3000,
+          "notes": [
+            "Vite",
+            "Tailwind CSS 4"
+          ]
+        },
+        "packages": {
+          "path": "packages/*",
+          "notes": [
+            "eslint-config",
+            "typescript-config"
+          ]
+        },
+        "backend": {
+          "path": "apps/backend",
+          "name": "Hono",
+          "package": "hono",
+          "version": "5",
+          "port": 3001,
+          "notes": [
+            "Zod",
+            "rate limit"
+          ]
+        },
+        "orm": {
+          "path": "apps/backend/src/data",
+          "name": "Drizzle",
+          "package": "drizzle-orm",
+          "version": "0.45",
+          "notes": [
+            "schema",
+            "migrations"
+          ]
+        },
+        "database": {
+          "name": "PostgreSQL",
+          "version": "16",
+          "port": 5432
+        }
+      },
+      "welcome": {
+        "health": "/health",
+        "probe": "/users",
+        "docs": null,
+        "routesFile": "apps/backend/src/routes/users.ts",
+        "routes": [
+          [
+            "GET",
+            "/users"
+          ],
+          [
+            "GET",
+            "/users/:id"
+          ],
+          [
+            "POST",
+            "/users"
+          ],
+          [
+            "PATCH",
+            "/users/:id"
+          ],
+          [
+            "DELETE",
+            "/users/:id"
+          ]
+        ],
+        "schema": "apps/backend/src/data/schema.ts",
+        "setup": "db:push",
+        "database": {
+          "service": "postgres",
+          "env": "DATABASE_URL"
+        }
+      }
+    },
+    "turborepo-react-hono-mongodb-mongoose": {
+      "id": "6812acb0-1950-4591-9ad8-6e594c367afa",
+      "source": "parts",
+      "auth": [
+        "jwt"
+      ],
+      "description": "React 19 (Vite) SPA + Hono 5 REST API + MongoDB 7 + Mongoose 9",
+      "features": [
+        "Turborepo monorepo",
+        "React 19 + Vite — fast HMR, SPA",
+        "Tailwind CSS v4 via Vite plugin",
+        "Hono 5 on Node.js — small, fast, Web-standard API",
+        "Rate limiting per client IP (hono-rate-limiter)",
+        "Zod request validation",
+        "Mongoose 9 ODM + schema models",
+        "MongoDB 7 via Docker Compose",
+        "TypeScript strict — ESLint + Prettier"
+      ],
+      "stack": {
+        "monorepo": "turborepo",
+        "frontend": "react",
+        "backend": "hono",
+        "database": "mongodb",
+        "orm": "mongoose"
+      },
+      "supports": {
+        "eslint": true,
+        "prettier": true,
+        "docker": true,
+        "turbopack": false
+      },
+      "node": "^22.12.0 || >=24.0.0",
+      "layers": {
+        "frontend": {
+          "path": "apps/frontend",
+          "name": "React",
+          "package": "react",
+          "version": "19",
+          "port": 3000,
+          "notes": [
+            "Vite",
+            "Tailwind CSS 4"
+          ]
+        },
+        "packages": {
+          "path": "packages/*",
+          "notes": [
+            "eslint-config",
+            "typescript-config"
+          ]
+        },
+        "backend": {
+          "path": "apps/backend",
+          "name": "Hono",
+          "package": "hono",
+          "version": "5",
+          "port": 3001,
+          "notes": [
+            "Zod",
+            "rate limit"
+          ]
+        },
+        "orm": {
+          "path": "apps/backend/src/data",
+          "name": "Mongoose",
+          "package": "mongoose",
+          "version": "9",
+          "notes": [
+            "schemas",
+            "timestamps"
+          ]
+        },
+        "database": {
+          "name": "MongoDB",
+          "version": "7",
+          "port": 27017
+        }
+      },
+      "welcome": {
+        "health": "/health",
+        "probe": "/users",
+        "docs": null,
+        "routesFile": "apps/backend/src/routes/users.ts",
+        "routes": [
+          [
+            "GET",
+            "/users"
+          ],
+          [
+            "GET",
+            "/users/:id"
+          ],
+          [
+            "POST",
+            "/users"
+          ],
+          [
+            "PATCH",
+            "/users/:id"
+          ],
+          [
+            "DELETE",
+            "/users/:id"
+          ]
+        ],
+        "schema": "apps/backend/src/data/index.ts",
+        "setup": null,
+        "database": {
+          "service": "mongo",
+          "env": "MONGODB_URI"
+        }
+      }
+    },
+    "turborepo-react-hono-sqlite-drizzle": {
+      "id": "262f2e0c-d90c-40cf-adf0-ea74254f161f",
+      "source": "parts",
+      "auth": [
+        "jwt"
+      ],
+      "description": "React 19 (Vite) SPA + Hono 5 REST API + SQLite (libSQL) + Drizzle ORM",
+      "features": [
+        "Turborepo monorepo",
+        "React 19 + Vite — fast HMR, SPA",
+        "Tailwind CSS v4 via Vite plugin",
+        "Hono 5 on Node.js — small, fast, Web-standard API",
+        "Rate limiting per client IP (hono-rate-limiter)",
+        "Zod request validation",
+        "Drizzle ORM with libSQL — migrations applied on startup",
+        "SQLite file database — no Docker or setup needed",
+        "TypeScript strict — ESLint + Prettier"
+      ],
+      "stack": {
+        "monorepo": "turborepo",
+        "frontend": "react",
+        "backend": "hono",
+        "database": "sqlite",
+        "orm": "drizzle"
+      },
+      "supports": {
+        "eslint": true,
+        "prettier": true,
+        "docker": false,
+        "turbopack": false
+      },
+      "node": "^22.12.0 || >=24.0.0",
+      "layers": {
+        "frontend": {
+          "path": "apps/frontend",
+          "name": "React",
+          "package": "react",
+          "version": "19",
+          "port": 3000,
+          "notes": [
+            "Vite",
+            "Tailwind CSS 4"
+          ]
+        },
+        "packages": {
+          "path": "packages/*",
+          "notes": [
+            "eslint-config",
+            "typescript-config"
+          ]
+        },
+        "backend": {
+          "path": "apps/backend",
+          "name": "Hono",
+          "package": "hono",
+          "version": "5",
+          "port": 3001,
+          "notes": [
+            "Zod",
+            "rate limit"
+          ]
+        },
+        "orm": {
+          "path": "apps/backend/src/data",
+          "name": "Drizzle",
+          "package": "drizzle-orm",
+          "version": "0.45",
+          "notes": [
+            "schema",
+            "migrations"
+          ]
+        },
+        "database": {
+          "name": "SQLite",
+          "notes": [
+            "libSQL",
+            "apps/backend/dev.db"
+          ]
+        }
+      },
+      "welcome": {
+        "health": "/health",
+        "probe": "/users",
+        "docs": null,
+        "routesFile": "apps/backend/src/routes/users.ts",
+        "routes": [
+          [
+            "GET",
+            "/users"
+          ],
+          [
+            "GET",
+            "/users/:id"
+          ],
+          [
+            "POST",
+            "/users"
+          ],
+          [
+            "PATCH",
+            "/users/:id"
+          ],
+          [
+            "DELETE",
+            "/users/:id"
+          ]
+        ],
+        "schema": "apps/backend/src/data/schema.ts",
+        "setup": null,
+        "database": {
+          "env": "DATABASE_URL",
+          "file": "apps/backend/dev.db"
+        }
+      }
+    },
+    "turborepo-react-fastify-postgresql-prisma": {
+      "id": "714c7f8c-e6eb-454b-80d9-22cebdcb4b8d",
+      "source": "parts",
+      "auth": [
+        "jwt"
+      ],
+      "description": "React 19 (Vite) SPA + Fastify 5 REST API + PostgreSQL 16 + Prisma 7",
+      "features": [
+        "Turborepo monorepo",
+        "React 19 + Vite — fast HMR, SPA",
+        "Tailwind CSS v4 via Vite plugin",
+        "Fastify 5 — fast, low overhead",
+        "Rate limiting per client IP (@fastify/rate-limit)",
+        "Zod request validation",
+        "Prisma 7 ORM + migrations",
+        "PostgreSQL 16 via Docker Compose",
+        "TypeScript strict — ESLint + Prettier"
+      ],
+      "stack": {
+        "monorepo": "turborepo",
+        "frontend": "react",
+        "backend": "fastify",
+        "database": "postgresql",
+        "orm": "prisma"
+      },
+      "supports": {
+        "eslint": true,
+        "prettier": true,
+        "docker": true,
+        "turbopack": false
+      },
+      "node": "^22.12.0 || >=24.0.0",
+      "layers": {
+        "frontend": {
+          "path": "apps/frontend",
+          "name": "React",
+          "package": "react",
+          "version": "19",
+          "port": 3000,
+          "notes": [
+            "Vite",
+            "Tailwind CSS 4"
+          ]
+        },
+        "packages": {
+          "path": "packages/*",
+          "notes": [
+            "eslint-config",
+            "typescript-config"
+          ]
+        },
+        "backend": {
+          "path": "apps/backend",
+          "name": "Fastify",
+          "package": "fastify",
+          "version": "5",
+          "port": 3001,
+          "notes": [
+            "Zod",
+            "rate limit"
+          ]
+        },
+        "orm": {
+          "path": "apps/backend/prisma",
+          "name": "Prisma",
+          "package": "prisma",
+          "version": "7",
+          "notes": [
+            "schema",
+            "migrations"
+          ]
+        },
+        "database": {
+          "name": "PostgreSQL",
+          "version": "16",
+          "port": 5432
+        }
+      },
+      "welcome": {
+        "health": "/health",
+        "probe": "/users",
+        "docs": null,
+        "routesFile": "apps/backend/src/routes/users.ts",
+        "routes": [
+          [
+            "GET",
+            "/users"
+          ],
+          [
+            "GET",
+            "/users/:id"
+          ],
+          [
+            "POST",
+            "/users"
+          ],
+          [
+            "PATCH",
+            "/users/:id"
+          ],
+          [
+            "DELETE",
+            "/users/:id"
+          ]
+        ],
+        "schema": "apps/backend/prisma/schema.prisma",
+        "setup": "prisma:migrate",
+        "database": {
+          "service": "postgres",
+          "env": "DATABASE_URL"
+        }
+      }
+    },
+    "turborepo-react-fastify-postgresql-drizzle": {
+      "id": "ddd491dd-8d2d-42d4-b675-df8e3d83bcd1",
+      "source": "parts",
+      "auth": [
+        "jwt"
+      ],
+      "description": "React 19 (Vite) SPA + Fastify 5 REST API + PostgreSQL 16 + Drizzle ORM",
+      "features": [
+        "Turborepo monorepo",
+        "React 19 + Vite — fast HMR, SPA",
+        "Tailwind CSS v4 via Vite plugin",
+        "Fastify 5 — fast, low overhead",
+        "Rate limiting per client IP (@fastify/rate-limit)",
+        "Zod request validation",
+        "Drizzle ORM + drizzle-kit migrations",
+        "PostgreSQL 16 via Docker Compose",
+        "TypeScript strict — ESLint + Prettier"
+      ],
+      "stack": {
+        "monorepo": "turborepo",
+        "frontend": "react",
+        "backend": "fastify",
+        "database": "postgresql",
+        "orm": "drizzle"
+      },
+      "supports": {
+        "eslint": true,
+        "prettier": true,
+        "docker": true,
+        "turbopack": false
+      },
+      "node": "^22.12.0 || >=24.0.0",
+      "layers": {
+        "frontend": {
+          "path": "apps/frontend",
+          "name": "React",
+          "package": "react",
+          "version": "19",
+          "port": 3000,
+          "notes": [
+            "Vite",
+            "Tailwind CSS 4"
+          ]
+        },
+        "packages": {
+          "path": "packages/*",
+          "notes": [
+            "eslint-config",
+            "typescript-config"
+          ]
+        },
+        "backend": {
+          "path": "apps/backend",
+          "name": "Fastify",
+          "package": "fastify",
+          "version": "5",
+          "port": 3001,
+          "notes": [
+            "Zod",
+            "rate limit"
+          ]
+        },
+        "orm": {
+          "path": "apps/backend/src/data",
+          "name": "Drizzle",
+          "package": "drizzle-orm",
+          "version": "0.45",
+          "notes": [
+            "schema",
+            "migrations"
+          ]
+        },
+        "database": {
+          "name": "PostgreSQL",
+          "version": "16",
+          "port": 5432
+        }
+      },
+      "welcome": {
+        "health": "/health",
+        "probe": "/users",
+        "docs": null,
+        "routesFile": "apps/backend/src/routes/users.ts",
+        "routes": [
+          [
+            "GET",
+            "/users"
+          ],
+          [
+            "GET",
+            "/users/:id"
+          ],
+          [
+            "POST",
+            "/users"
+          ],
+          [
+            "PATCH",
+            "/users/:id"
+          ],
+          [
+            "DELETE",
+            "/users/:id"
+          ]
+        ],
+        "schema": "apps/backend/src/data/schema.ts",
+        "setup": "db:push",
+        "database": {
+          "service": "postgres",
+          "env": "DATABASE_URL"
+        }
+      }
+    },
+    "turborepo-react-fastify-mongodb-mongoose": {
+      "id": "bd39e950-14c6-46cf-84b3-46660137349c",
+      "source": "parts",
+      "auth": [
+        "jwt"
+      ],
+      "description": "React 19 (Vite) SPA + Fastify 5 REST API + MongoDB 7 + Mongoose 9",
+      "features": [
+        "Turborepo monorepo",
+        "React 19 + Vite — fast HMR, SPA",
+        "Tailwind CSS v4 via Vite plugin",
+        "Fastify 5 — fast, low overhead",
+        "Rate limiting per client IP (@fastify/rate-limit)",
+        "Zod request validation",
+        "Mongoose 9 ODM + schema models",
+        "MongoDB 7 via Docker Compose",
+        "TypeScript strict — ESLint + Prettier"
+      ],
+      "stack": {
+        "monorepo": "turborepo",
+        "frontend": "react",
+        "backend": "fastify",
+        "database": "mongodb",
+        "orm": "mongoose"
+      },
+      "supports": {
+        "eslint": true,
+        "prettier": true,
+        "docker": true,
+        "turbopack": false
+      },
+      "node": "^22.12.0 || >=24.0.0",
+      "layers": {
+        "frontend": {
+          "path": "apps/frontend",
+          "name": "React",
+          "package": "react",
+          "version": "19",
+          "port": 3000,
+          "notes": [
+            "Vite",
+            "Tailwind CSS 4"
+          ]
+        },
+        "packages": {
+          "path": "packages/*",
+          "notes": [
+            "eslint-config",
+            "typescript-config"
+          ]
+        },
+        "backend": {
+          "path": "apps/backend",
+          "name": "Fastify",
+          "package": "fastify",
+          "version": "5",
+          "port": 3001,
+          "notes": [
+            "Zod",
+            "rate limit"
+          ]
+        },
+        "orm": {
+          "path": "apps/backend/src/data",
+          "name": "Mongoose",
+          "package": "mongoose",
+          "version": "9",
+          "notes": [
+            "schemas",
+            "timestamps"
+          ]
+        },
+        "database": {
+          "name": "MongoDB",
+          "version": "7",
+          "port": 27017
+        }
+      },
+      "welcome": {
+        "health": "/health",
+        "probe": "/users",
+        "docs": null,
+        "routesFile": "apps/backend/src/routes/users.ts",
+        "routes": [
+          [
+            "GET",
+            "/users"
+          ],
+          [
+            "GET",
+            "/users/:id"
+          ],
+          [
+            "POST",
+            "/users"
+          ],
+          [
+            "PATCH",
+            "/users/:id"
+          ],
+          [
+            "DELETE",
+            "/users/:id"
+          ]
+        ],
+        "schema": "apps/backend/src/data/index.ts",
+        "setup": null,
+        "database": {
+          "service": "mongo",
+          "env": "MONGODB_URI"
+        }
+      }
+    },
+    "turborepo-react-fastify-sqlite-drizzle": {
+      "id": "4723355d-88b9-4390-b293-b56392b641fb",
+      "source": "parts",
+      "auth": [
+        "jwt"
+      ],
+      "description": "React 19 (Vite) SPA + Fastify 5 REST API + SQLite (libSQL) + Drizzle ORM",
+      "features": [
+        "Turborepo monorepo",
+        "React 19 + Vite — fast HMR, SPA",
+        "Tailwind CSS v4 via Vite plugin",
+        "Fastify 5 — fast, low overhead",
+        "Rate limiting per client IP (@fastify/rate-limit)",
+        "Zod request validation",
+        "Drizzle ORM with libSQL — migrations applied on startup",
+        "SQLite file database — no Docker or setup needed",
+        "TypeScript strict — ESLint + Prettier"
+      ],
+      "stack": {
+        "monorepo": "turborepo",
+        "frontend": "react",
+        "backend": "fastify",
+        "database": "sqlite",
+        "orm": "drizzle"
+      },
+      "supports": {
+        "eslint": true,
+        "prettier": true,
+        "docker": false,
+        "turbopack": false
+      },
+      "node": "^22.12.0 || >=24.0.0",
+      "layers": {
+        "frontend": {
+          "path": "apps/frontend",
+          "name": "React",
+          "package": "react",
+          "version": "19",
+          "port": 3000,
+          "notes": [
+            "Vite",
+            "Tailwind CSS 4"
+          ]
+        },
+        "packages": {
+          "path": "packages/*",
+          "notes": [
+            "eslint-config",
+            "typescript-config"
+          ]
+        },
+        "backend": {
+          "path": "apps/backend",
+          "name": "Fastify",
+          "package": "fastify",
+          "version": "5",
+          "port": 3001,
+          "notes": [
+            "Zod",
+            "rate limit"
+          ]
+        },
+        "orm": {
+          "path": "apps/backend/src/data",
+          "name": "Drizzle",
+          "package": "drizzle-orm",
+          "version": "0.45",
+          "notes": [
+            "schema",
+            "migrations"
+          ]
+        },
+        "database": {
+          "name": "SQLite",
+          "notes": [
+            "libSQL",
+            "apps/backend/dev.db"
+          ]
+        }
+      },
+      "welcome": {
+        "health": "/health",
+        "probe": "/users",
+        "docs": null,
+        "routesFile": "apps/backend/src/routes/users.ts",
+        "routes": [
+          [
+            "GET",
+            "/users"
+          ],
+          [
+            "GET",
+            "/users/:id"
+          ],
+          [
+            "POST",
+            "/users"
+          ],
+          [
+            "PATCH",
+            "/users/:id"
+          ],
+          [
+            "DELETE",
+            "/users/:id"
+          ]
+        ],
+        "schema": "apps/backend/src/data/schema.ts",
+        "setup": null,
+        "database": {
+          "env": "DATABASE_URL",
+          "file": "apps/backend/dev.db"
+        }
+      }
+    },
+    "turborepo-vue-nestjs-postgresql-prisma": {
+      "id": "6441e349-8499-4c99-833f-eb5628444f3f",
+      "source": "parts",
+      "auth": [
+        "jwt"
+      ],
+      "description": "Vue 3 (Vite) SPA + NestJS 12 REST API + PostgreSQL 16 + Prisma 7",
+      "features": [
+        "Turborepo monorepo",
+        "Vue 3 + Vite — fast HMR, SPA",
+        "Tailwind CSS v4 via Vite plugin",
+        "NestJS 12 — modular, decorators, DI",
+        "Rate limiting per client IP (@nestjs/throttler)",
+        "Swagger / OpenAPI docs at /api",
+        "Prisma 7 ORM + migrations",
+        "PostgreSQL 16 via Docker Compose",
+        "TypeScript strict — ESLint + Prettier"
+      ],
+      "stack": {
+        "monorepo": "turborepo",
+        "frontend": "vue",
+        "backend": "nest.js",
+        "database": "postgresql",
+        "orm": "prisma"
+      },
+      "supports": {
+        "eslint": true,
+        "prettier": true,
+        "docker": true,
+        "turbopack": false
+      },
+      "node": "^22.12.0 || >=24.0.0",
+      "layers": {
+        "frontend": {
+          "path": "apps/frontend",
+          "name": "Vue",
+          "package": "vue",
+          "version": "3",
+          "port": 3000,
+          "notes": [
+            "Vite",
+            "Tailwind CSS 4"
+          ]
+        },
+        "packages": {
+          "path": "packages/*",
+          "notes": [
+            "eslint-config",
+            "typescript-config"
+          ]
+        },
+        "backend": {
+          "path": "apps/backend",
+          "name": "NestJS",
+          "package": "@nestjs/core",
+          "version": "12",
+          "port": 3001,
+          "notes": [
+            "Swagger",
+            "rate limit"
+          ]
+        },
+        "orm": {
+          "path": "apps/backend/prisma",
+          "name": "Prisma",
+          "package": "prisma",
+          "version": "7",
+          "notes": [
+            "schema",
+            "migrations"
+          ]
+        },
+        "database": {
+          "name": "PostgreSQL",
+          "version": "16",
+          "port": 5432
+        }
+      },
+      "welcome": {
+        "health": "/health",
+        "probe": "/users",
+        "docs": "/api",
+        "routesFile": "apps/backend/src/users/users.controller.ts",
+        "routes": [
+          [
+            "GET",
+            "/users"
+          ],
+          [
+            "GET",
+            "/users/:id"
+          ],
+          [
+            "POST",
+            "/users"
+          ],
+          [
+            "PATCH",
+            "/users/:id"
+          ],
+          [
+            "DELETE",
+            "/users/:id"
+          ]
+        ],
+        "schema": "apps/backend/prisma/schema.prisma",
+        "setup": "prisma:migrate",
+        "database": {
+          "service": "postgres",
+          "env": "DATABASE_URL"
+        }
+      }
+    },
+    "turborepo-vue-nestjs-postgresql-drizzle": {
+      "id": "edf5d565-6fb4-4a1c-87bc-cade63a119f2",
+      "source": "parts",
+      "auth": [
+        "jwt"
+      ],
+      "description": "Vue 3 (Vite) SPA + NestJS 12 REST API + PostgreSQL 16 + Drizzle ORM",
+      "features": [
+        "Turborepo monorepo",
+        "Vue 3 + Vite — fast HMR, SPA",
+        "Tailwind CSS v4 via Vite plugin",
+        "NestJS 12 — modular, decorators, DI",
+        "Rate limiting per client IP (@nestjs/throttler)",
+        "Swagger / OpenAPI docs at /api",
+        "Drizzle ORM + drizzle-kit migrations",
+        "PostgreSQL 16 via Docker Compose",
+        "TypeScript strict — ESLint + Prettier"
+      ],
+      "stack": {
+        "monorepo": "turborepo",
+        "frontend": "vue",
+        "backend": "nest.js",
+        "database": "postgresql",
+        "orm": "drizzle"
+      },
+      "supports": {
+        "eslint": true,
+        "prettier": true,
+        "docker": true,
+        "turbopack": false
+      },
+      "node": "^22.12.0 || >=24.0.0",
+      "layers": {
+        "frontend": {
+          "path": "apps/frontend",
+          "name": "Vue",
+          "package": "vue",
+          "version": "3",
+          "port": 3000,
+          "notes": [
+            "Vite",
+            "Tailwind CSS 4"
+          ]
+        },
+        "packages": {
+          "path": "packages/*",
+          "notes": [
+            "eslint-config",
+            "typescript-config"
+          ]
+        },
+        "backend": {
+          "path": "apps/backend",
+          "name": "NestJS",
+          "package": "@nestjs/core",
+          "version": "12",
+          "port": 3001,
+          "notes": [
+            "Swagger",
+            "rate limit"
+          ]
+        },
+        "orm": {
+          "path": "apps/backend/src/data",
+          "name": "Drizzle",
+          "package": "drizzle-orm",
+          "version": "0.45",
+          "notes": [
+            "schema",
+            "migrations"
+          ]
+        },
+        "database": {
+          "name": "PostgreSQL",
+          "version": "16",
+          "port": 5432
+        }
+      },
+      "welcome": {
+        "health": "/health",
+        "probe": "/users",
+        "docs": "/api",
+        "routesFile": "apps/backend/src/users/users.controller.ts",
+        "routes": [
+          [
+            "GET",
+            "/users"
+          ],
+          [
+            "GET",
+            "/users/:id"
+          ],
+          [
+            "POST",
+            "/users"
+          ],
+          [
+            "PATCH",
+            "/users/:id"
+          ],
+          [
+            "DELETE",
+            "/users/:id"
+          ]
+        ],
+        "schema": "apps/backend/src/data/schema.ts",
+        "setup": "db:push",
+        "database": {
+          "service": "postgres",
+          "env": "DATABASE_URL"
+        }
+      }
+    },
+    "turborepo-vue-nestjs-mongodb-mongoose": {
+      "id": "4dd917f6-030f-420f-8461-c8761830c199",
+      "source": "parts",
+      "auth": [
+        "jwt"
+      ],
+      "description": "Vue 3 (Vite) SPA + NestJS 12 REST API + MongoDB 7 + Mongoose 9",
+      "features": [
+        "Turborepo monorepo",
+        "Vue 3 + Vite — fast HMR, SPA",
+        "Tailwind CSS v4 via Vite plugin",
+        "NestJS 12 — modular, decorators, DI",
+        "Rate limiting per client IP (@nestjs/throttler)",
+        "Swagger / OpenAPI docs at /api",
+        "Mongoose 9 ODM + schema models",
+        "MongoDB 7 via Docker Compose",
+        "TypeScript strict — ESLint + Prettier"
+      ],
+      "stack": {
+        "monorepo": "turborepo",
+        "frontend": "vue",
+        "backend": "nest.js",
+        "database": "mongodb",
+        "orm": "mongoose"
+      },
+      "supports": {
+        "eslint": true,
+        "prettier": true,
+        "docker": true,
+        "turbopack": false
+      },
+      "node": "^22.12.0 || >=24.0.0",
+      "layers": {
+        "frontend": {
+          "path": "apps/frontend",
+          "name": "Vue",
+          "package": "vue",
+          "version": "3",
+          "port": 3000,
+          "notes": [
+            "Vite",
+            "Tailwind CSS 4"
+          ]
+        },
+        "packages": {
+          "path": "packages/*",
+          "notes": [
+            "eslint-config",
+            "typescript-config"
+          ]
+        },
+        "backend": {
+          "path": "apps/backend",
+          "name": "NestJS",
+          "package": "@nestjs/core",
+          "version": "12",
+          "port": 3001,
+          "notes": [
+            "Swagger",
+            "rate limit"
+          ]
+        },
+        "orm": {
+          "path": "apps/backend/src/data",
+          "name": "Mongoose",
+          "package": "mongoose",
+          "version": "9",
+          "notes": [
+            "schemas",
+            "timestamps"
+          ]
+        },
+        "database": {
+          "name": "MongoDB",
+          "version": "7",
+          "port": 27017
+        }
+      },
+      "welcome": {
+        "health": "/health",
+        "probe": "/users",
+        "docs": "/api",
+        "routesFile": "apps/backend/src/users/users.controller.ts",
+        "routes": [
+          [
+            "GET",
+            "/users"
+          ],
+          [
+            "GET",
+            "/users/:id"
+          ],
+          [
+            "POST",
+            "/users"
+          ],
+          [
+            "PATCH",
+            "/users/:id"
+          ],
+          [
+            "DELETE",
+            "/users/:id"
+          ]
+        ],
+        "schema": "apps/backend/src/data/index.ts",
+        "setup": null,
+        "database": {
+          "service": "mongo",
+          "env": "MONGODB_URI"
+        }
+      }
+    },
+    "turborepo-vue-nestjs-sqlite-drizzle": {
+      "id": "4c5fce15-59de-4afe-98a1-f0a105820973",
+      "source": "parts",
+      "auth": [
+        "jwt"
+      ],
+      "description": "Vue 3 (Vite) SPA + NestJS 12 REST API + SQLite (libSQL) + Drizzle ORM",
+      "features": [
+        "Turborepo monorepo",
+        "Vue 3 + Vite — fast HMR, SPA",
+        "Tailwind CSS v4 via Vite plugin",
+        "NestJS 12 — modular, decorators, DI",
+        "Rate limiting per client IP (@nestjs/throttler)",
+        "Swagger / OpenAPI docs at /api",
+        "Drizzle ORM with libSQL — migrations applied on startup",
+        "SQLite file database — no Docker or setup needed",
+        "TypeScript strict — ESLint + Prettier"
+      ],
+      "stack": {
+        "monorepo": "turborepo",
+        "frontend": "vue",
+        "backend": "nest.js",
+        "database": "sqlite",
+        "orm": "drizzle"
+      },
+      "supports": {
+        "eslint": true,
+        "prettier": true,
+        "docker": false,
+        "turbopack": false
+      },
+      "node": "^22.12.0 || >=24.0.0",
+      "layers": {
+        "frontend": {
+          "path": "apps/frontend",
+          "name": "Vue",
+          "package": "vue",
+          "version": "3",
+          "port": 3000,
+          "notes": [
+            "Vite",
+            "Tailwind CSS 4"
+          ]
+        },
+        "packages": {
+          "path": "packages/*",
+          "notes": [
+            "eslint-config",
+            "typescript-config"
+          ]
+        },
+        "backend": {
+          "path": "apps/backend",
+          "name": "NestJS",
+          "package": "@nestjs/core",
+          "version": "12",
+          "port": 3001,
+          "notes": [
+            "Swagger",
+            "rate limit"
+          ]
+        },
+        "orm": {
+          "path": "apps/backend/src/data",
+          "name": "Drizzle",
+          "package": "drizzle-orm",
+          "version": "0.45",
+          "notes": [
+            "schema",
+            "migrations"
+          ]
+        },
+        "database": {
+          "name": "SQLite",
+          "notes": [
+            "libSQL",
+            "apps/backend/dev.db"
+          ]
+        }
+      },
+      "welcome": {
+        "health": "/health",
+        "probe": "/users",
+        "docs": "/api",
+        "routesFile": "apps/backend/src/users/users.controller.ts",
+        "routes": [
+          [
+            "GET",
+            "/users"
+          ],
+          [
+            "GET",
+            "/users/:id"
+          ],
+          [
+            "POST",
+            "/users"
+          ],
+          [
+            "PATCH",
+            "/users/:id"
+          ],
+          [
+            "DELETE",
+            "/users/:id"
+          ]
+        ],
+        "schema": "apps/backend/src/data/schema.ts",
+        "setup": null,
+        "database": {
+          "env": "DATABASE_URL",
+          "file": "apps/backend/dev.db"
+        }
+      }
+    },
+    "turborepo-vue-express-postgresql-prisma": {
+      "id": "93df5f16-f00a-466b-8eef-1cf2982f4ba3",
+      "source": "parts",
+      "auth": [
+        "jwt"
+      ],
+      "description": "Vue 3 (Vite) SPA + Express 5 REST API + PostgreSQL 16 + Prisma 7",
+      "features": [
+        "Turborepo monorepo",
+        "Vue 3 + Vite — fast HMR, SPA",
+        "Tailwind CSS v4 via Vite plugin",
+        "Express 5 — lightweight, flexible",
+        "Rate limiting per client IP (express-rate-limit)",
+        "Zod request validation",
+        "Prisma 7 ORM + migrations",
+        "PostgreSQL 16 via Docker Compose",
+        "TypeScript strict — ESLint + Prettier"
+      ],
+      "stack": {
+        "monorepo": "turborepo",
+        "frontend": "vue",
+        "backend": "express",
+        "database": "postgresql",
+        "orm": "prisma"
+      },
+      "supports": {
+        "eslint": true,
+        "prettier": true,
+        "docker": true,
+        "turbopack": false
+      },
+      "node": "^22.12.0 || >=24.0.0",
+      "layers": {
+        "frontend": {
+          "path": "apps/frontend",
+          "name": "Vue",
+          "package": "vue",
+          "version": "3",
+          "port": 3000,
+          "notes": [
+            "Vite",
+            "Tailwind CSS 4"
+          ]
+        },
+        "packages": {
+          "path": "packages/*",
+          "notes": [
+            "eslint-config",
+            "typescript-config"
+          ]
+        },
+        "backend": {
+          "path": "apps/backend",
+          "name": "Express",
+          "package": "express",
+          "version": "5",
+          "port": 3001,
+          "notes": [
+            "Zod",
+            "rate limit"
+          ]
+        },
+        "orm": {
+          "path": "apps/backend/prisma",
+          "name": "Prisma",
+          "package": "prisma",
+          "version": "7",
+          "notes": [
+            "schema",
+            "migrations"
+          ]
+        },
+        "database": {
+          "name": "PostgreSQL",
+          "version": "16",
+          "port": 5432
+        }
+      },
+      "welcome": {
+        "health": "/health",
+        "probe": "/users",
+        "docs": null,
+        "routesFile": "apps/backend/src/routes/users.ts",
+        "routes": [
+          [
+            "GET",
+            "/users"
+          ],
+          [
+            "GET",
+            "/users/:id"
+          ],
+          [
+            "POST",
+            "/users"
+          ],
+          [
+            "PATCH",
+            "/users/:id"
+          ],
+          [
+            "DELETE",
+            "/users/:id"
+          ]
+        ],
+        "schema": "apps/backend/prisma/schema.prisma",
+        "setup": "prisma:migrate",
+        "database": {
+          "service": "postgres",
+          "env": "DATABASE_URL"
+        }
+      }
+    },
+    "turborepo-vue-express-postgresql-drizzle": {
+      "id": "d35821c8-d235-4020-8ec3-05642904c210",
+      "source": "parts",
+      "auth": [
+        "jwt"
+      ],
+      "description": "Vue 3 (Vite) SPA + Express 5 REST API + PostgreSQL 16 + Drizzle ORM",
+      "features": [
+        "Turborepo monorepo",
+        "Vue 3 + Vite — fast HMR, SPA",
+        "Tailwind CSS v4 via Vite plugin",
+        "Express 5 — lightweight, flexible",
+        "Rate limiting per client IP (express-rate-limit)",
+        "Zod request validation",
+        "Drizzle ORM + drizzle-kit migrations",
+        "PostgreSQL 16 via Docker Compose",
+        "TypeScript strict — ESLint + Prettier"
+      ],
+      "stack": {
+        "monorepo": "turborepo",
+        "frontend": "vue",
+        "backend": "express",
+        "database": "postgresql",
+        "orm": "drizzle"
+      },
+      "supports": {
+        "eslint": true,
+        "prettier": true,
+        "docker": true,
+        "turbopack": false
+      },
+      "node": "^22.12.0 || >=24.0.0",
+      "layers": {
+        "frontend": {
+          "path": "apps/frontend",
+          "name": "Vue",
+          "package": "vue",
+          "version": "3",
+          "port": 3000,
+          "notes": [
+            "Vite",
+            "Tailwind CSS 4"
+          ]
+        },
+        "packages": {
+          "path": "packages/*",
+          "notes": [
+            "eslint-config",
+            "typescript-config"
+          ]
+        },
+        "backend": {
+          "path": "apps/backend",
+          "name": "Express",
+          "package": "express",
+          "version": "5",
+          "port": 3001,
+          "notes": [
+            "Zod",
+            "rate limit"
+          ]
+        },
+        "orm": {
+          "path": "apps/backend/src/data",
+          "name": "Drizzle",
+          "package": "drizzle-orm",
+          "version": "0.45",
+          "notes": [
+            "schema",
+            "migrations"
+          ]
+        },
+        "database": {
+          "name": "PostgreSQL",
+          "version": "16",
+          "port": 5432
+        }
+      },
+      "welcome": {
+        "health": "/health",
+        "probe": "/users",
+        "docs": null,
+        "routesFile": "apps/backend/src/routes/users.ts",
+        "routes": [
+          [
+            "GET",
+            "/users"
+          ],
+          [
+            "GET",
+            "/users/:id"
+          ],
+          [
+            "POST",
+            "/users"
+          ],
+          [
+            "PATCH",
+            "/users/:id"
+          ],
+          [
+            "DELETE",
+            "/users/:id"
+          ]
+        ],
+        "schema": "apps/backend/src/data/schema.ts",
+        "setup": "db:push",
+        "database": {
+          "service": "postgres",
+          "env": "DATABASE_URL"
+        }
+      }
+    },
+    "turborepo-vue-express-mongodb-mongoose": {
+      "id": "1d78fb53-14ac-4b0f-81f9-dd4a082c608f",
+      "source": "parts",
+      "auth": [
+        "jwt"
+      ],
+      "description": "Vue 3 (Vite) SPA + Express 5 REST API + MongoDB 7 + Mongoose 9",
+      "features": [
+        "Turborepo monorepo",
+        "Vue 3 + Vite — fast HMR, SPA",
+        "Tailwind CSS v4 via Vite plugin",
+        "Express 5 — lightweight, flexible",
+        "Rate limiting per client IP (express-rate-limit)",
+        "Zod request validation",
+        "Mongoose 9 ODM + schema models",
+        "MongoDB 7 via Docker Compose",
+        "TypeScript strict — ESLint + Prettier"
+      ],
+      "stack": {
+        "monorepo": "turborepo",
+        "frontend": "vue",
+        "backend": "express",
+        "database": "mongodb",
+        "orm": "mongoose"
+      },
+      "supports": {
+        "eslint": true,
+        "prettier": true,
+        "docker": true,
+        "turbopack": false
+      },
+      "node": "^22.12.0 || >=24.0.0",
+      "layers": {
+        "frontend": {
+          "path": "apps/frontend",
+          "name": "Vue",
+          "package": "vue",
+          "version": "3",
+          "port": 3000,
+          "notes": [
+            "Vite",
+            "Tailwind CSS 4"
+          ]
+        },
+        "packages": {
+          "path": "packages/*",
+          "notes": [
+            "eslint-config",
+            "typescript-config"
+          ]
+        },
+        "backend": {
+          "path": "apps/backend",
+          "name": "Express",
+          "package": "express",
+          "version": "5",
+          "port": 3001,
+          "notes": [
+            "Zod",
+            "rate limit"
+          ]
+        },
+        "orm": {
+          "path": "apps/backend/src/data",
+          "name": "Mongoose",
+          "package": "mongoose",
+          "version": "9",
+          "notes": [
+            "schemas",
+            "timestamps"
+          ]
+        },
+        "database": {
+          "name": "MongoDB",
+          "version": "7",
+          "port": 27017
+        }
+      },
+      "welcome": {
+        "health": "/health",
+        "probe": "/users",
+        "docs": null,
+        "routesFile": "apps/backend/src/routes/users.ts",
+        "routes": [
+          [
+            "GET",
+            "/users"
+          ],
+          [
+            "GET",
+            "/users/:id"
+          ],
+          [
+            "POST",
+            "/users"
+          ],
+          [
+            "PATCH",
+            "/users/:id"
+          ],
+          [
+            "DELETE",
+            "/users/:id"
+          ]
+        ],
+        "schema": "apps/backend/src/data/index.ts",
+        "setup": null,
+        "database": {
+          "service": "mongo",
+          "env": "MONGODB_URI"
+        }
+      }
+    },
+    "turborepo-vue-express-sqlite-drizzle": {
+      "id": "cb114e98-9231-4046-9f5b-4909cec386ac",
+      "source": "parts",
+      "auth": [
+        "jwt"
+      ],
+      "description": "Vue 3 (Vite) SPA + Express 5 REST API + SQLite (libSQL) + Drizzle ORM",
+      "features": [
+        "Turborepo monorepo",
+        "Vue 3 + Vite — fast HMR, SPA",
+        "Tailwind CSS v4 via Vite plugin",
+        "Express 5 — lightweight, flexible",
+        "Rate limiting per client IP (express-rate-limit)",
+        "Zod request validation",
+        "Drizzle ORM with libSQL — migrations applied on startup",
+        "SQLite file database — no Docker or setup needed",
+        "TypeScript strict — ESLint + Prettier"
+      ],
+      "stack": {
+        "monorepo": "turborepo",
+        "frontend": "vue",
+        "backend": "express",
+        "database": "sqlite",
+        "orm": "drizzle"
+      },
+      "supports": {
+        "eslint": true,
+        "prettier": true,
+        "docker": false,
+        "turbopack": false
+      },
+      "node": "^22.12.0 || >=24.0.0",
+      "layers": {
+        "frontend": {
+          "path": "apps/frontend",
+          "name": "Vue",
+          "package": "vue",
+          "version": "3",
+          "port": 3000,
+          "notes": [
+            "Vite",
+            "Tailwind CSS 4"
+          ]
+        },
+        "packages": {
+          "path": "packages/*",
+          "notes": [
+            "eslint-config",
+            "typescript-config"
+          ]
+        },
+        "backend": {
+          "path": "apps/backend",
+          "name": "Express",
+          "package": "express",
+          "version": "5",
+          "port": 3001,
+          "notes": [
+            "Zod",
+            "rate limit"
+          ]
+        },
+        "orm": {
+          "path": "apps/backend/src/data",
+          "name": "Drizzle",
+          "package": "drizzle-orm",
+          "version": "0.45",
+          "notes": [
+            "schema",
+            "migrations"
+          ]
+        },
+        "database": {
+          "name": "SQLite",
+          "notes": [
+            "libSQL",
+            "apps/backend/dev.db"
+          ]
+        }
+      },
+      "welcome": {
+        "health": "/health",
+        "probe": "/users",
+        "docs": null,
+        "routesFile": "apps/backend/src/routes/users.ts",
+        "routes": [
+          [
+            "GET",
+            "/users"
+          ],
+          [
+            "GET",
+            "/users/:id"
+          ],
+          [
+            "POST",
+            "/users"
+          ],
+          [
+            "PATCH",
+            "/users/:id"
+          ],
+          [
+            "DELETE",
+            "/users/:id"
+          ]
+        ],
+        "schema": "apps/backend/src/data/schema.ts",
+        "setup": null,
+        "database": {
+          "env": "DATABASE_URL",
+          "file": "apps/backend/dev.db"
+        }
+      }
+    },
+    "turborepo-vue-hono-postgresql-prisma": {
+      "id": "0bfd0384-39a4-4b83-adfe-92e8009e5e0d",
+      "source": "parts",
+      "auth": [
+        "jwt"
+      ],
+      "description": "Vue 3 (Vite) SPA + Hono 5 REST API + PostgreSQL 16 + Prisma 7",
+      "features": [
+        "Turborepo monorepo",
+        "Vue 3 + Vite — fast HMR, SPA",
+        "Tailwind CSS v4 via Vite plugin",
+        "Hono 5 on Node.js — small, fast, Web-standard API",
+        "Rate limiting per client IP (hono-rate-limiter)",
+        "Zod request validation",
+        "Prisma 7 ORM + migrations",
+        "PostgreSQL 16 via Docker Compose",
+        "TypeScript strict — ESLint + Prettier"
+      ],
+      "stack": {
+        "monorepo": "turborepo",
+        "frontend": "vue",
+        "backend": "hono",
+        "database": "postgresql",
+        "orm": "prisma"
+      },
+      "supports": {
+        "eslint": true,
+        "prettier": true,
+        "docker": true,
+        "turbopack": false
+      },
+      "node": "^22.12.0 || >=24.0.0",
+      "layers": {
+        "frontend": {
+          "path": "apps/frontend",
+          "name": "Vue",
+          "package": "vue",
+          "version": "3",
+          "port": 3000,
+          "notes": [
+            "Vite",
+            "Tailwind CSS 4"
+          ]
+        },
+        "packages": {
+          "path": "packages/*",
+          "notes": [
+            "eslint-config",
+            "typescript-config"
+          ]
+        },
+        "backend": {
+          "path": "apps/backend",
+          "name": "Hono",
+          "package": "hono",
+          "version": "5",
+          "port": 3001,
+          "notes": [
+            "Zod",
+            "rate limit"
+          ]
+        },
+        "orm": {
+          "path": "apps/backend/prisma",
+          "name": "Prisma",
+          "package": "prisma",
+          "version": "7",
+          "notes": [
+            "schema",
+            "migrations"
+          ]
+        },
+        "database": {
+          "name": "PostgreSQL",
+          "version": "16",
+          "port": 5432
+        }
+      },
+      "welcome": {
+        "health": "/health",
+        "probe": "/users",
+        "docs": null,
+        "routesFile": "apps/backend/src/routes/users.ts",
+        "routes": [
+          [
+            "GET",
+            "/users"
+          ],
+          [
+            "GET",
+            "/users/:id"
+          ],
+          [
+            "POST",
+            "/users"
+          ],
+          [
+            "PATCH",
+            "/users/:id"
+          ],
+          [
+            "DELETE",
+            "/users/:id"
+          ]
+        ],
+        "schema": "apps/backend/prisma/schema.prisma",
+        "setup": "prisma:migrate",
+        "database": {
+          "service": "postgres",
+          "env": "DATABASE_URL"
+        }
+      }
+    },
+    "turborepo-vue-hono-postgresql-drizzle": {
+      "id": "64d03f20-3441-42b8-8295-cd2be21fc367",
+      "source": "parts",
+      "auth": [
+        "jwt"
+      ],
+      "description": "Vue 3 (Vite) SPA + Hono 5 REST API + PostgreSQL 16 + Drizzle ORM",
+      "features": [
+        "Turborepo monorepo",
+        "Vue 3 + Vite — fast HMR, SPA",
+        "Tailwind CSS v4 via Vite plugin",
+        "Hono 5 on Node.js — small, fast, Web-standard API",
+        "Rate limiting per client IP (hono-rate-limiter)",
+        "Zod request validation",
+        "Drizzle ORM + drizzle-kit migrations",
+        "PostgreSQL 16 via Docker Compose",
+        "TypeScript strict — ESLint + Prettier"
+      ],
+      "stack": {
+        "monorepo": "turborepo",
+        "frontend": "vue",
+        "backend": "hono",
+        "database": "postgresql",
+        "orm": "drizzle"
+      },
+      "supports": {
+        "eslint": true,
+        "prettier": true,
+        "docker": true,
+        "turbopack": false
+      },
+      "node": "^22.12.0 || >=24.0.0",
+      "layers": {
+        "frontend": {
+          "path": "apps/frontend",
+          "name": "Vue",
+          "package": "vue",
+          "version": "3",
+          "port": 3000,
+          "notes": [
+            "Vite",
+            "Tailwind CSS 4"
+          ]
+        },
+        "packages": {
+          "path": "packages/*",
+          "notes": [
+            "eslint-config",
+            "typescript-config"
+          ]
+        },
+        "backend": {
+          "path": "apps/backend",
+          "name": "Hono",
+          "package": "hono",
+          "version": "5",
+          "port": 3001,
+          "notes": [
+            "Zod",
+            "rate limit"
+          ]
+        },
+        "orm": {
+          "path": "apps/backend/src/data",
+          "name": "Drizzle",
+          "package": "drizzle-orm",
+          "version": "0.45",
+          "notes": [
+            "schema",
+            "migrations"
+          ]
+        },
+        "database": {
+          "name": "PostgreSQL",
+          "version": "16",
+          "port": 5432
+        }
+      },
+      "welcome": {
+        "health": "/health",
+        "probe": "/users",
+        "docs": null,
+        "routesFile": "apps/backend/src/routes/users.ts",
+        "routes": [
+          [
+            "GET",
+            "/users"
+          ],
+          [
+            "GET",
+            "/users/:id"
+          ],
+          [
+            "POST",
+            "/users"
+          ],
+          [
+            "PATCH",
+            "/users/:id"
+          ],
+          [
+            "DELETE",
+            "/users/:id"
+          ]
+        ],
+        "schema": "apps/backend/src/data/schema.ts",
+        "setup": "db:push",
+        "database": {
+          "service": "postgres",
+          "env": "DATABASE_URL"
+        }
+      }
+    },
+    "turborepo-vue-hono-mongodb-mongoose": {
+      "id": "eee922d6-3df0-43cb-9f71-d71f2bd204b8",
+      "source": "parts",
+      "auth": [
+        "jwt"
+      ],
+      "description": "Vue 3 (Vite) SPA + Hono 5 REST API + MongoDB 7 + Mongoose 9",
+      "features": [
+        "Turborepo monorepo",
+        "Vue 3 + Vite — fast HMR, SPA",
+        "Tailwind CSS v4 via Vite plugin",
+        "Hono 5 on Node.js — small, fast, Web-standard API",
+        "Rate limiting per client IP (hono-rate-limiter)",
+        "Zod request validation",
+        "Mongoose 9 ODM + schema models",
+        "MongoDB 7 via Docker Compose",
+        "TypeScript strict — ESLint + Prettier"
+      ],
+      "stack": {
+        "monorepo": "turborepo",
+        "frontend": "vue",
+        "backend": "hono",
+        "database": "mongodb",
+        "orm": "mongoose"
+      },
+      "supports": {
+        "eslint": true,
+        "prettier": true,
+        "docker": true,
+        "turbopack": false
+      },
+      "node": "^22.12.0 || >=24.0.0",
+      "layers": {
+        "frontend": {
+          "path": "apps/frontend",
+          "name": "Vue",
+          "package": "vue",
+          "version": "3",
+          "port": 3000,
+          "notes": [
+            "Vite",
+            "Tailwind CSS 4"
+          ]
+        },
+        "packages": {
+          "path": "packages/*",
+          "notes": [
+            "eslint-config",
+            "typescript-config"
+          ]
+        },
+        "backend": {
+          "path": "apps/backend",
+          "name": "Hono",
+          "package": "hono",
+          "version": "5",
+          "port": 3001,
+          "notes": [
+            "Zod",
+            "rate limit"
+          ]
+        },
+        "orm": {
+          "path": "apps/backend/src/data",
+          "name": "Mongoose",
+          "package": "mongoose",
+          "version": "9",
+          "notes": [
+            "schemas",
+            "timestamps"
+          ]
+        },
+        "database": {
+          "name": "MongoDB",
+          "version": "7",
+          "port": 27017
+        }
+      },
+      "welcome": {
+        "health": "/health",
+        "probe": "/users",
+        "docs": null,
+        "routesFile": "apps/backend/src/routes/users.ts",
+        "routes": [
+          [
+            "GET",
+            "/users"
+          ],
+          [
+            "GET",
+            "/users/:id"
+          ],
+          [
+            "POST",
+            "/users"
+          ],
+          [
+            "PATCH",
+            "/users/:id"
+          ],
+          [
+            "DELETE",
+            "/users/:id"
+          ]
+        ],
+        "schema": "apps/backend/src/data/index.ts",
+        "setup": null,
+        "database": {
+          "service": "mongo",
+          "env": "MONGODB_URI"
+        }
+      }
+    },
+    "turborepo-vue-hono-sqlite-drizzle": {
+      "id": "dbd3f445-be75-4f76-88b5-da67aaee4a53",
+      "source": "parts",
+      "auth": [
+        "jwt"
+      ],
+      "description": "Vue 3 (Vite) SPA + Hono 5 REST API + SQLite (libSQL) + Drizzle ORM",
+      "features": [
+        "Turborepo monorepo",
+        "Vue 3 + Vite — fast HMR, SPA",
+        "Tailwind CSS v4 via Vite plugin",
+        "Hono 5 on Node.js — small, fast, Web-standard API",
+        "Rate limiting per client IP (hono-rate-limiter)",
+        "Zod request validation",
+        "Drizzle ORM with libSQL — migrations applied on startup",
+        "SQLite file database — no Docker or setup needed",
+        "TypeScript strict — ESLint + Prettier"
+      ],
+      "stack": {
+        "monorepo": "turborepo",
+        "frontend": "vue",
+        "backend": "hono",
+        "database": "sqlite",
+        "orm": "drizzle"
+      },
+      "supports": {
+        "eslint": true,
+        "prettier": true,
+        "docker": false,
+        "turbopack": false
+      },
+      "node": "^22.12.0 || >=24.0.0",
+      "layers": {
+        "frontend": {
+          "path": "apps/frontend",
+          "name": "Vue",
+          "package": "vue",
+          "version": "3",
+          "port": 3000,
+          "notes": [
+            "Vite",
+            "Tailwind CSS 4"
+          ]
+        },
+        "packages": {
+          "path": "packages/*",
+          "notes": [
+            "eslint-config",
+            "typescript-config"
+          ]
+        },
+        "backend": {
+          "path": "apps/backend",
+          "name": "Hono",
+          "package": "hono",
+          "version": "5",
+          "port": 3001,
+          "notes": [
+            "Zod",
+            "rate limit"
+          ]
+        },
+        "orm": {
+          "path": "apps/backend/src/data",
+          "name": "Drizzle",
+          "package": "drizzle-orm",
+          "version": "0.45",
+          "notes": [
+            "schema",
+            "migrations"
+          ]
+        },
+        "database": {
+          "name": "SQLite",
+          "notes": [
+            "libSQL",
+            "apps/backend/dev.db"
+          ]
+        }
+      },
+      "welcome": {
+        "health": "/health",
+        "probe": "/users",
+        "docs": null,
+        "routesFile": "apps/backend/src/routes/users.ts",
+        "routes": [
+          [
+            "GET",
+            "/users"
+          ],
+          [
+            "GET",
+            "/users/:id"
+          ],
+          [
+            "POST",
+            "/users"
+          ],
+          [
+            "PATCH",
+            "/users/:id"
+          ],
+          [
+            "DELETE",
+            "/users/:id"
+          ]
+        ],
+        "schema": "apps/backend/src/data/schema.ts",
+        "setup": null,
+        "database": {
+          "env": "DATABASE_URL",
+          "file": "apps/backend/dev.db"
+        }
+      }
+    },
+    "turborepo-vue-fastify-postgresql-prisma": {
+      "id": "2c36ee30-c212-4ac7-9ca3-45dab4139d75",
+      "source": "parts",
+      "auth": [
+        "jwt"
+      ],
+      "description": "Vue 3 (Vite) SPA + Fastify 5 REST API + PostgreSQL 16 + Prisma 7",
+      "features": [
+        "Turborepo monorepo",
+        "Vue 3 + Vite — fast HMR, SPA",
+        "Tailwind CSS v4 via Vite plugin",
+        "Fastify 5 — fast, low overhead",
+        "Rate limiting per client IP (@fastify/rate-limit)",
+        "Zod request validation",
+        "Prisma 7 ORM + migrations",
+        "PostgreSQL 16 via Docker Compose",
+        "TypeScript strict — ESLint + Prettier"
+      ],
+      "stack": {
+        "monorepo": "turborepo",
+        "frontend": "vue",
+        "backend": "fastify",
+        "database": "postgresql",
+        "orm": "prisma"
+      },
+      "supports": {
+        "eslint": true,
+        "prettier": true,
+        "docker": true,
+        "turbopack": false
+      },
+      "node": "^22.12.0 || >=24.0.0",
+      "layers": {
+        "frontend": {
+          "path": "apps/frontend",
+          "name": "Vue",
+          "package": "vue",
+          "version": "3",
+          "port": 3000,
+          "notes": [
+            "Vite",
+            "Tailwind CSS 4"
+          ]
+        },
+        "packages": {
+          "path": "packages/*",
+          "notes": [
+            "eslint-config",
+            "typescript-config"
+          ]
+        },
+        "backend": {
+          "path": "apps/backend",
+          "name": "Fastify",
+          "package": "fastify",
+          "version": "5",
+          "port": 3001,
+          "notes": [
+            "Zod",
+            "rate limit"
+          ]
+        },
+        "orm": {
+          "path": "apps/backend/prisma",
+          "name": "Prisma",
+          "package": "prisma",
+          "version": "7",
+          "notes": [
+            "schema",
+            "migrations"
+          ]
+        },
+        "database": {
+          "name": "PostgreSQL",
+          "version": "16",
+          "port": 5432
+        }
+      },
+      "welcome": {
+        "health": "/health",
+        "probe": "/users",
+        "docs": null,
+        "routesFile": "apps/backend/src/routes/users.ts",
+        "routes": [
+          [
+            "GET",
+            "/users"
+          ],
+          [
+            "GET",
+            "/users/:id"
+          ],
+          [
+            "POST",
+            "/users"
+          ],
+          [
+            "PATCH",
+            "/users/:id"
+          ],
+          [
+            "DELETE",
+            "/users/:id"
+          ]
+        ],
+        "schema": "apps/backend/prisma/schema.prisma",
+        "setup": "prisma:migrate",
+        "database": {
+          "service": "postgres",
+          "env": "DATABASE_URL"
+        }
+      }
+    },
+    "turborepo-vue-fastify-postgresql-drizzle": {
+      "id": "2760b2c2-62eb-40fd-9650-2fa502b175ae",
+      "source": "parts",
+      "auth": [
+        "jwt"
+      ],
+      "description": "Vue 3 (Vite) SPA + Fastify 5 REST API + PostgreSQL 16 + Drizzle ORM",
+      "features": [
+        "Turborepo monorepo",
+        "Vue 3 + Vite — fast HMR, SPA",
+        "Tailwind CSS v4 via Vite plugin",
+        "Fastify 5 — fast, low overhead",
+        "Rate limiting per client IP (@fastify/rate-limit)",
+        "Zod request validation",
+        "Drizzle ORM + drizzle-kit migrations",
+        "PostgreSQL 16 via Docker Compose",
+        "TypeScript strict — ESLint + Prettier"
+      ],
+      "stack": {
+        "monorepo": "turborepo",
+        "frontend": "vue",
+        "backend": "fastify",
+        "database": "postgresql",
+        "orm": "drizzle"
+      },
+      "supports": {
+        "eslint": true,
+        "prettier": true,
+        "docker": true,
+        "turbopack": false
+      },
+      "node": "^22.12.0 || >=24.0.0",
+      "layers": {
+        "frontend": {
+          "path": "apps/frontend",
+          "name": "Vue",
+          "package": "vue",
+          "version": "3",
+          "port": 3000,
+          "notes": [
+            "Vite",
+            "Tailwind CSS 4"
+          ]
+        },
+        "packages": {
+          "path": "packages/*",
+          "notes": [
+            "eslint-config",
+            "typescript-config"
+          ]
+        },
+        "backend": {
+          "path": "apps/backend",
+          "name": "Fastify",
+          "package": "fastify",
+          "version": "5",
+          "port": 3001,
+          "notes": [
+            "Zod",
+            "rate limit"
+          ]
+        },
+        "orm": {
+          "path": "apps/backend/src/data",
+          "name": "Drizzle",
+          "package": "drizzle-orm",
+          "version": "0.45",
+          "notes": [
+            "schema",
+            "migrations"
+          ]
+        },
+        "database": {
+          "name": "PostgreSQL",
+          "version": "16",
+          "port": 5432
+        }
+      },
+      "welcome": {
+        "health": "/health",
+        "probe": "/users",
+        "docs": null,
+        "routesFile": "apps/backend/src/routes/users.ts",
+        "routes": [
+          [
+            "GET",
+            "/users"
+          ],
+          [
+            "GET",
+            "/users/:id"
+          ],
+          [
+            "POST",
+            "/users"
+          ],
+          [
+            "PATCH",
+            "/users/:id"
+          ],
+          [
+            "DELETE",
+            "/users/:id"
+          ]
+        ],
+        "schema": "apps/backend/src/data/schema.ts",
+        "setup": "db:push",
+        "database": {
+          "service": "postgres",
+          "env": "DATABASE_URL"
+        }
+      }
+    },
+    "turborepo-vue-fastify-mongodb-mongoose": {
+      "id": "cfe1225f-917e-40b0-b235-11e8f428c530",
+      "source": "parts",
+      "auth": [
+        "jwt"
+      ],
+      "description": "Vue 3 (Vite) SPA + Fastify 5 REST API + MongoDB 7 + Mongoose 9",
+      "features": [
+        "Turborepo monorepo",
+        "Vue 3 + Vite — fast HMR, SPA",
+        "Tailwind CSS v4 via Vite plugin",
+        "Fastify 5 — fast, low overhead",
+        "Rate limiting per client IP (@fastify/rate-limit)",
+        "Zod request validation",
+        "Mongoose 9 ODM + schema models",
+        "MongoDB 7 via Docker Compose",
+        "TypeScript strict — ESLint + Prettier"
+      ],
+      "stack": {
+        "monorepo": "turborepo",
+        "frontend": "vue",
+        "backend": "fastify",
+        "database": "mongodb",
+        "orm": "mongoose"
+      },
+      "supports": {
+        "eslint": true,
+        "prettier": true,
+        "docker": true,
+        "turbopack": false
+      },
+      "node": "^22.12.0 || >=24.0.0",
+      "layers": {
+        "frontend": {
+          "path": "apps/frontend",
+          "name": "Vue",
+          "package": "vue",
+          "version": "3",
+          "port": 3000,
+          "notes": [
+            "Vite",
+            "Tailwind CSS 4"
+          ]
+        },
+        "packages": {
+          "path": "packages/*",
+          "notes": [
+            "eslint-config",
+            "typescript-config"
+          ]
+        },
+        "backend": {
+          "path": "apps/backend",
+          "name": "Fastify",
+          "package": "fastify",
+          "version": "5",
+          "port": 3001,
+          "notes": [
+            "Zod",
+            "rate limit"
+          ]
+        },
+        "orm": {
+          "path": "apps/backend/src/data",
+          "name": "Mongoose",
+          "package": "mongoose",
+          "version": "9",
+          "notes": [
+            "schemas",
+            "timestamps"
+          ]
+        },
+        "database": {
+          "name": "MongoDB",
+          "version": "7",
+          "port": 27017
+        }
+      },
+      "welcome": {
+        "health": "/health",
+        "probe": "/users",
+        "docs": null,
+        "routesFile": "apps/backend/src/routes/users.ts",
+        "routes": [
+          [
+            "GET",
+            "/users"
+          ],
+          [
+            "GET",
+            "/users/:id"
+          ],
+          [
+            "POST",
+            "/users"
+          ],
+          [
+            "PATCH",
+            "/users/:id"
+          ],
+          [
+            "DELETE",
+            "/users/:id"
+          ]
+        ],
+        "schema": "apps/backend/src/data/index.ts",
+        "setup": null,
+        "database": {
+          "service": "mongo",
+          "env": "MONGODB_URI"
+        }
+      }
+    },
+    "turborepo-vue-fastify-sqlite-drizzle": {
+      "id": "77d88318-531d-446a-901d-0380829a514a",
+      "source": "parts",
+      "auth": [
+        "jwt"
+      ],
+      "description": "Vue 3 (Vite) SPA + Fastify 5 REST API + SQLite (libSQL) + Drizzle ORM",
+      "features": [
+        "Turborepo monorepo",
+        "Vue 3 + Vite — fast HMR, SPA",
+        "Tailwind CSS v4 via Vite plugin",
+        "Fastify 5 — fast, low overhead",
+        "Rate limiting per client IP (@fastify/rate-limit)",
+        "Zod request validation",
+        "Drizzle ORM with libSQL — migrations applied on startup",
+        "SQLite file database — no Docker or setup needed",
+        "TypeScript strict — ESLint + Prettier"
+      ],
+      "stack": {
+        "monorepo": "turborepo",
+        "frontend": "vue",
+        "backend": "fastify",
+        "database": "sqlite",
+        "orm": "drizzle"
+      },
+      "supports": {
+        "eslint": true,
+        "prettier": true,
+        "docker": false,
+        "turbopack": false
+      },
+      "node": "^22.12.0 || >=24.0.0",
+      "layers": {
+        "frontend": {
+          "path": "apps/frontend",
+          "name": "Vue",
+          "package": "vue",
+          "version": "3",
+          "port": 3000,
+          "notes": [
+            "Vite",
+            "Tailwind CSS 4"
+          ]
+        },
+        "packages": {
+          "path": "packages/*",
+          "notes": [
+            "eslint-config",
+            "typescript-config"
+          ]
+        },
+        "backend": {
+          "path": "apps/backend",
+          "name": "Fastify",
+          "package": "fastify",
+          "version": "5",
+          "port": 3001,
+          "notes": [
+            "Zod",
+            "rate limit"
+          ]
+        },
+        "orm": {
+          "path": "apps/backend/src/data",
+          "name": "Drizzle",
+          "package": "drizzle-orm",
+          "version": "0.45",
+          "notes": [
+            "schema",
+            "migrations"
+          ]
+        },
+        "database": {
+          "name": "SQLite",
+          "notes": [
+            "libSQL",
+            "apps/backend/dev.db"
+          ]
+        }
+      },
+      "welcome": {
+        "health": "/health",
+        "probe": "/users",
+        "docs": null,
+        "routesFile": "apps/backend/src/routes/users.ts",
+        "routes": [
+          [
+            "GET",
+            "/users"
+          ],
+          [
+            "GET",
+            "/users/:id"
+          ],
+          [
+            "POST",
+            "/users"
+          ],
+          [
+            "PATCH",
+            "/users/:id"
+          ],
+          [
+            "DELETE",
+            "/users/:id"
+          ]
+        ],
+        "schema": "apps/backend/src/data/schema.ts",
+        "setup": null,
+        "database": {
+          "env": "DATABASE_URL",
+          "file": "apps/backend/dev.db"
+        }
+      }
+    }
+  },
+  "contributed": {}
+}

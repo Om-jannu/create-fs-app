@@ -1,8 +1,8 @@
 /**
- * Registry loading (format v3).
+ * Registry loading (format v4; v3 files still parse).
  *
- * With --local-templates <dir>: read <dir>/registry.json (or
- * <dir>/templates/registry.json); no network.
+ * With --local-templates <dir>: read registry.v4.json, else registry.json (v3), from <dir>
+ * or <dir>/templates; no network.
  *
  * Otherwise, in order:
  *   1. Fresh cache (< 1 h)         → use it
@@ -10,7 +10,7 @@
  *   3. Network fails + stale cache  → use the stale cache (offline)
  *   4. Nothing available            → bundled fallback (registry.fallback.json)
  *
- * Cache: ~/.create-fs-app/registry-v3.json (v2 CLIs use registry.json).
+ * Cache: ~/.create-fs-app/registry-v4.json (older CLIs use registry-v3.json and registry.json).
  * Every source is validated with RegistrySchema.
  */
 
@@ -38,12 +38,12 @@ export function registryRef(): string {
 }
 
 export function registryUrl(ref: string = registryRef()): string {
-  return `https://raw.githubusercontent.com/${REGISTRY_REPO}/${ref}/templates/registry.json`;
+  return `https://raw.githubusercontent.com/${REGISTRY_REPO}/${ref}/templates/registry.v4.json`;
 }
 
 /** Resolved lazily so HOME can change (tests). */
 export function registryCacheFile(): string {
-  return path.join(os.homedir(), '.create-fs-app', 'registry-v3.json');
+  return path.join(os.homedir(), '.create-fs-app', 'registry-v4.json');
 }
 
 export type RegistrySource = 'local' | 'cache' | 'network' | 'stale-cache' | 'fallback';
@@ -107,7 +107,7 @@ async function fetchRegistry(ref: string): Promise<Registry | null> {
     }
     const parsed = RegistrySchema.safeParse(await res.json());
     if (!parsed.success) {
-      Logger.debug(`Remote registry is not a valid v3 registry: ${parsed.error.message}`);
+      Logger.debug(`Remote registry is not a valid registry: ${parsed.error.message}`);
       return null;
     }
     return parsed.data;
@@ -126,13 +126,21 @@ async function fileExists(file: string): Promise<boolean> {
   }
 }
 
-/** Load registry.json from a --local-templates directory. Throws with a clear message. */
+async function firstExisting(files: string[]): Promise<string | undefined> {
+  for (const file of files) if (await fileExists(file)) return file;
+  return undefined;
+}
+
+/** Files a --local-templates directory may hold, newest format first. */
+const LOCAL_REGISTRY_FILES = ['registry.v4.json', 'registry.json'];
+
+/** Load the registry from a --local-templates directory. Throws with a clear message. */
 export async function loadLocalRegistry(dir: string): Promise<LoadedRegistry> {
   const root = path.resolve(dir);
   const candidates = [root, path.join(root, 'templates')];
   for (const candidate of candidates) {
-    const file = path.join(candidate, 'registry.json');
-    if (!(await fileExists(file))) continue;
+    const file = await firstExisting(LOCAL_REGISTRY_FILES.map((name) => path.join(candidate, name)));
+    if (!file) continue;
     let data: unknown;
     try {
       data = JSON.parse(await fs.readFile(file, 'utf-8'));
@@ -141,13 +149,13 @@ export async function loadLocalRegistry(dir: string): Promise<LoadedRegistry> {
     }
     const parsed = RegistrySchema.safeParse(data);
     if (!parsed.success) {
-      throw new Error(`${file} is not a valid v3 registry:\n${parsed.error.message}`);
+      throw new Error(`${file} is not a valid registry:\n${parsed.error.message}`);
     }
     return { registry: parsed.data, source: 'local', localDir: candidate };
   }
-  throw new CliError(`No registry.json in ${root}`, {
+  throw new CliError(`No registry.v4.json or registry.json in ${root}`, {
     reason: `Looked in ${root} and ${path.join(root, 'templates')}.`,
-    fix: '--local-templates <dir that contains registry.json>',
+    fix: '--local-templates <dir that contains registry.v4.json>',
   });
 }
 

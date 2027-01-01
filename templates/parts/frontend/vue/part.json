@@ -1,5 +1,20 @@
 {
   "name": "vue",
   "slot": "frontend",
-  "description": "Frontend app"
+  "description": "Frontend app",
+  "registry": {
+    "order": 3,
+    "name": "Vue",
+    "package": "vue",
+    "summary": "Vue {version} (Vite) SPA",
+    "notes": [
+      "Vite",
+      "Tailwind CSS 4"
+    ],
+    "turbopack": false,
+    "features": [
+      "Vue {version} + Vite — fast HMR, SPA",
+      "Tailwind CSS v4 via Vite plugin"
+    ]
+  }
 }

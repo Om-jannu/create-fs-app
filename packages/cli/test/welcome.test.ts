@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { afterEach, describe, expect, it } from 'vitest';
+import { composeProject } from '../src/core/compose.js';
 import { customizeTemplate, describeCustomizations, plannedFileChanges } from '../src/core/template-clone.js';
 import { FALLBACK_REGISTRY, createCustomTemplate, toTemplates, type RegisteredTemplate } from '../src/core/template-registry.js';
 import { buildWelcomeStack, supportsWelcome, welcomeEntry } from '../src/core/welcome.js';
@@ -27,10 +28,7 @@ async function scaffold(template: RegisteredTemplate, overrides: Partial<Project
   const root = makeTempDir('cfa-welcome-');
   dirs.push(root);
   const dir = path.join(root, 'demo');
-  fs.cpSync(path.join(TEMPLATES_DIR, 'templates', template.key), dir, {
-    recursive: true,
-    filter: src => !src.includes(`${path.sep}node_modules`),
-  });
+  await composeProject(path.join(TEMPLATES_DIR, 'parts'), template.parts!, dir);
   await customizeTemplate(dir, config(template, overrides), { kind: 'official', template });
   return dir;
 }

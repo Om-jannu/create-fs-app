@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * add-template.mjs — Register a new CONTRIBUTED template in registry.json
+ * add-template.mjs — Register a new CONTRIBUTED template in registry.v4.json
  *
  * This script is for community contributors only. It always writes to the
- * `contributed` section of registry.json. Official templates are managed
+ * `contributed` section of registry.v4.json. Official templates are managed
  * directly by the repo maintainer.
  *
  * Usage (interactive):
@@ -35,7 +35,7 @@ import { fileURLToPath }   from 'url';
 
 const __dirname     = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT     = path.resolve(__dirname, '..');
-const REGISTRY_FILE = path.join(REPO_ROOT, 'registry.json');
+const REGISTRY_FILE = path.join(REPO_ROOT, 'registry.v4.json');
 const TEMPLATES_DIR = path.join(REPO_ROOT, 'templates');
 
 // Stack values are the CLI values; key segments use these spellings instead.
@@ -83,7 +83,7 @@ function parseArgs(argv) {
 
 function printHelp() {
   console.log(`
-${col(c.bold + c.cyan, 'add-template.mjs')} — Add a contributed template to registry.json
+${col(c.bold + c.cyan, 'add-template.mjs')} — Add a contributed template to registry.v4.json
 
 ${col(c.bold, 'Usage')}
   ${col(c.cyan, 'node scripts/add-template.mjs')}           # interactive
@@ -276,12 +276,12 @@ async function main() {
   try {
     registry = JSON.parse(await fs.readFile(REGISTRY_FILE, 'utf-8'));
   } catch (e) {
-    console.error(col(c.red, `\n  ✗ Cannot read registry.json: ${e.message}`));
+    console.error(col(c.red, `\n  ✗ Cannot read registry.v4.json: ${e.message}`));
     process.exit(1);
   }
 
-  if (registry.version !== 3) {
-    console.error(col(c.red, `\n  ✗ registry.json must be version 3, got: ${registry.version}\n`));
+  if (registry.version !== 4) {
+    console.error(col(c.red, `\n  ✗ registry.v4.json must be version 4, got: ${registry.version}\n`));
     process.exit(1);
   }
 
@@ -328,7 +328,7 @@ async function main() {
   console.log(col(c.cyan, '  By:          ') + `@${args.github}  ${githubUrl}`);
   console.log(col(c.cyan, '  Repo:        ') + args.repoUrl);
   console.log(col(c.cyan, '  Stack:       ') + STACK_FIELDS.map((f) => `${f}=${stack[f]}`).join(', '));
-  console.log(col(c.gray, '               (derived from the key; edit registry.json if a value is wrong)'));
+  console.log(col(c.gray, '               (derived from the key; edit registry.v4.json if a value is wrong)'));
   console.log(col(c.cyan, '  Description: ') + args.description);
   console.log(col(c.cyan, '  Features:    ') + args.features.join(', '));
   const flags = Object.entries(args.supports).filter(([,v]) => v).map(([k]) => k);
@@ -350,7 +350,7 @@ async function main() {
   registry.contributed = registry.contributed ?? {};
   registry.contributed[args.key] = newEntry;
   await fs.writeFile(REGISTRY_FILE, JSON.stringify(registry, null, 2) + '\n');
-  console.log(col(c.green, '\n  ✓ registry.json updated'));
+  console.log(col(c.green, '\n  ✓ registry.v4.json updated'));
 
   await scaffoldDir(args.key, args.description, args.github, args.repoUrl, false);
 

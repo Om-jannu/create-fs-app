@@ -50,6 +50,11 @@ export const PartManifestSchema = z.object({
   capabilities: z.array(z.string()).default([]),
   /** Slots whose chosen part must be one of these names. */
   requires: z.record(z.string(), z.array(z.string())).default({}),
+  /**
+   * Facts for the registry entries (names, notes, feature lines, welcome data). Read by
+   * templates/scripts/build-registry.mjs; composing ignores it.
+   */
+  registry: z.record(z.string(), z.unknown()).optional(),
 });
 export type PartManifest = z.infer<typeof PartManifestSchema>;
 

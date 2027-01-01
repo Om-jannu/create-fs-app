@@ -4,8 +4,8 @@
  *
  *   node templates/scripts/check-readmes.mjs [--templates <dir>] [--only <key-substring>] [--jobs <n>] [--keep]
  *
- * <dir> holds registry.json and parts/ (default: $CFA_E2E_TEMPLATES_DIR, else /tmp/dev-templates
- * when it exists, else this repo's templates/). Build the CLI first: `pnpm --filter create-fs-app build`.
+ * <dir> holds registry.v4.json (or registry.json) and parts/ (default: $CFA_E2E_TEMPLATES_DIR,
+ * else this repo's templates/). Build the CLI first: `pnpm --filter create-fs-app build`.
  *
  * Matrix: every stack x npm/pnpm/yarn x default and --no-docker, plus --auth jwt for every entry whose
  * registry `auth` lists jwt (all four backends), plus --no-eslint --no-prettier (pnpm only). Each README must:
@@ -46,7 +46,7 @@ function parseArgs(argv) {
   }
   if (!args.templates) {
     const fromEnv = process.env.CFA_E2E_TEMPLATES_DIR;
-    args.templates = fromEnv ? path.resolve(fromEnv) : fs.existsSync('/tmp/dev-templates/registry.json') ? '/tmp/dev-templates' : path.join(repoRoot, 'templates');
+    args.templates = fromEnv ? path.resolve(fromEnv) : path.join(repoRoot, 'templates');
   }
   return args;
 }
@@ -232,7 +232,7 @@ function checkProject({ dir, key, entry, pm, variant, flags }) {
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (!fs.existsSync(cliEntry)) throw new Error(`Build the CLI first (missing ${cliEntry})`);
-  const registry = readJson(path.join(args.templates, 'registry.json'));
+  const registry = readJson(path.join(args.templates, (fs.existsSync(path.join(args.templates, 'registry.v4.json')) ? 'registry.v4.json' : 'registry.json')));
   const keys = Object.keys(registry.official).filter(k => !args.only || k.includes(args.only));
   const jobs = [];
   for (const key of keys) {

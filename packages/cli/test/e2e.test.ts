@@ -59,10 +59,10 @@ function filesWithPlaceholders(dir: string): string[] {
 
 describe('create (built CLI, --local-templates)', () => {
   const cases = [
-    { backend: 'nest.js',  args: ['--frontend', 'next.js', '--backend', 'nest.js', '--database', 'postgresql'], files: ['src/main.ts', 'src/users/users.tokens.ts', 'nest-cli.json', 'prisma/schema.prisma'] },
+    { backend: 'nest.js',  args: ['--frontend', 'next.js', '--backend', 'nest.js', '--database', 'postgresql', '--orm', 'prisma'], files: ['src/main.ts', 'src/users/users.tokens.ts', 'nest-cli.json', 'prisma/schema.prisma'] },
     { backend: 'express',  args: ['--frontend', 'react', '--backend', 'express', '--database', 'mongodb'], files: ['src/index.ts', 'src/routes/users.ts'] },
-    { backend: 'fastify',  args: ['--frontend', 'next.js', '--backend', 'fastify'], files: ['src/index.ts', 'src/routes/users.ts', 'test/users.test.ts'] },
-    { backend: 'hono',     args: ['--frontend', 'next.js', '--backend', 'hono'], files: ['src/index.ts', 'src/routes/users.ts', 'test/users.test.ts'] },
+    { backend: 'fastify',  args: ['--frontend', 'next.js', '--backend', 'fastify', '--database', 'postgresql', '--orm', 'prisma'], files: ['src/index.ts', 'src/routes/users.ts', 'test/users.test.ts'] },
+    { backend: 'hono',     args: ['--frontend', 'next.js', '--backend', 'hono', '--database', 'postgresql', '--orm', 'drizzle'], files: ['src/index.ts', 'src/routes/users.ts', 'test/users.test.ts'] },
   ];
 
   it.each(cases)('scaffolds an official $backend template', ({ args, files }) => {
@@ -87,7 +87,7 @@ describe('create (built CLI, --local-templates)', () => {
 
   it('--dry-run exits 0 and writes nothing', () => {
     const cwd = workDir();
-    const res = cli(cwd, ['demo', '--frontend', 'vue', '--backend', 'express', '--database', 'postgresql', '--dry-run', ...LOCAL]);
+    const res = cli(cwd, ['demo', '--frontend', 'vue', '--backend', 'express', '--database', 'postgresql', '--orm', 'prisma', '--dry-run', ...LOCAL]);
     expect(res.code, res.output).toBe(0);
     expect(res.stdout).toContain('Dry run');
     expect(res.stdout).toContain('turborepo-vue-express-postgresql-prisma');
@@ -99,9 +99,9 @@ describe('create (built CLI, --local-templates)', () => {
 
   it('exits 1 for an unavailable combination and names the available values', () => {
     const cwd = workDir();
-    const res = cli(cwd, ['demo', '--frontend', 'vue', '--backend', 'nest.js', ...LOCAL]);
+    const res = cli(cwd, ['demo', '--frontend', 'vue', '--backend', 'nest.js', '--database', 'mongodb', '--orm', 'prisma', ...LOCAL]);
     expect(res.code).toBe(1);
-    expect(res.stderr).toContain('✗ No template for Vue + NestJS\n  Vue works with: express\n  Try: --backend express');
+    expect(res.stderr).toContain('✗ No template for Vue + NestJS + MongoDB + Prisma\n  Vue + NestJS + MongoDB works with: mongoose\n  Try: --orm mongoose');
     expect(fs.readdirSync(cwd)).toEqual([]);
   });
 
@@ -123,10 +123,10 @@ describe('create (built CLI, --local-templates)', () => {
   });
 
   it.each([
-    { backend: 'nest.js', args: ['--database', 'postgresql'], file: 'src/auth/auth.module.ts' },
+    { backend: 'nest.js', args: ['--database', 'postgresql', '--orm', 'prisma'], file: 'src/auth/auth.module.ts' },
     { backend: 'express', args: ['--database', 'sqlite'], file: 'src/auth/index.ts' },
-    { backend: 'fastify', args: ['--database', 'postgresql'], file: 'src/auth/index.ts' },
-    { backend: 'hono', args: ['--database', 'postgresql'], file: 'src/auth/index.ts' },
+    { backend: 'fastify', args: ['--database', 'postgresql', '--orm', 'prisma'], file: 'src/auth/index.ts' },
+    { backend: 'hono', args: ['--database', 'postgresql', '--orm', 'drizzle'], file: 'src/auth/index.ts' },
   ])('--auth jwt composes the auth part for $backend', ({ backend: name, args, file }) => {
     const cwd = workDir();
     const res = cli(cwd, ['demo', '--frontend', 'next.js', '--backend', name, ...args, '--auth', 'jwt', ...LOCAL]);
@@ -151,7 +151,7 @@ describe('create (built CLI, --local-templates)', () => {
   });
   it('warns about a removed flag and continues', () => {
     const cwd = workDir();
-    const res = cli(cwd, ['demo', '--frontend', 'next.js', '--backend', 'hono', '--styling', 'css', '--dry-run', ...LOCAL]);
+    const res = cli(cwd, ['demo', '--frontend', 'next.js', '--backend', 'hono', '--database', 'sqlite', '--styling', 'css', '--dry-run', ...LOCAL]);
     expect(res.code, res.output).toBe(0);
     expect(res.stderr).toContain('Warning: --styling is not available in v3 (all templates use Tailwind CSS); ignoring it.');
   });

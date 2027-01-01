@@ -1,5 +1,45 @@
 {
   "name": "express",
   "slot": "backend",
-  "description": "Backend API"
+  "description": "Backend API",
+  "registry": {
+    "order": 2,
+    "name": "Express",
+    "package": "express",
+    "notes": [
+      "Zod",
+      "rate limit"
+    ],
+    "docs": null,
+    "routesFile": "apps/backend/src/routes/users.ts",
+    "features": [
+      "Express {version} — lightweight, flexible",
+      "Rate limiting per client IP (express-rate-limit)",
+      "Zod request validation"
+    ],
+    "health": "/health",
+    "probe": "/users",
+    "routes": [
+      [
+        "GET",
+        "/users"
+      ],
+      [
+        "GET",
+        "/users/:id"
+      ],
+      [
+        "POST",
+        "/users"
+      ],
+      [
+        "PATCH",
+        "/users/:id"
+      ],
+      [
+        "DELETE",
+        "/users/:id"
+      ]
+    ]
+  }
 }

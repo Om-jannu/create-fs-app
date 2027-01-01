@@ -27,7 +27,7 @@ import { fileURLToPath } from 'node:url';
 
 const cliRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const repoRoot = path.resolve(cliRoot, '../..');
-// CFA_E2E_TEMPLATES_DIR: a folder with registry.json and parts/ (used to test stacks that are not in the registry yet)
+// CFA_E2E_TEMPLATES_DIR: a folder with registry.v4.json (or registry.json) and parts/ (used to test stacks that are not in the registry yet)
 const templatesDir = process.env.CFA_E2E_TEMPLATES_DIR ? path.resolve(process.env.CFA_E2E_TEMPLATES_DIR) : path.join(repoRoot, 'templates');
 const cliEntry = path.join(cliRoot, 'dist/index.js');
 
@@ -228,7 +228,7 @@ async function main() {
     console.error(`Error: ${cliEntry} is missing. Run "pnpm --filter create-fs-app run build" first.`);
     process.exit(1);
   }
-  const registry = JSON.parse(fs.readFileSync(path.join(templatesDir, 'registry.json'), 'utf-8'));
+  const registry = JSON.parse(fs.readFileSync(path.join(templatesDir, (fs.existsSync(path.join(templatesDir, 'registry.v4.json')) ? 'registry.v4.json' : 'registry.json')), 'utf-8'));
   const official = registry.official ?? {};
   const keys = args.all ? Object.keys(official) : args.templates;
   for (const key of keys) {
