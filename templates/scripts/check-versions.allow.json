@@ -9,5 +9,12 @@
     "name": "@types/node",
     "blocker": "@types/node: held at the engines.node minimum major (22), by design. The CLI and every part support Node ^22.12.0 || >=24.0.0, and a newer @types/node lets code type-check against Node APIs that do not exist on Node 22. Raise it together with engines.node.",
     "link": "https://nodejs.org/en/about/previous-releases"
+  },
+  {
+    "name": "npm",
+    "kind": "packageManager",
+    "file": "templates/parts/base/turborepo/files/package.json",
+    "blocker": "The packageManager pin in the base part is a placeholder. The CLI overwrites it at scaffold time with the version of the package manager installed on the user's machine (detectPackageManagerVersion in packages/cli/src/core/template-clone.ts), so the value in the template never reaches a generated project.",
+    "link": "https://nodejs.org/api/packages.html#packagemanager"
   }
 ]

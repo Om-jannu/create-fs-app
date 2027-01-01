@@ -20,13 +20,14 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { basename, dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { npmLatestUrl } from './npm-registry-url.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const ALLOW_FILE = join(ROOT, 'templates/scripts/check-versions.allow.json');
 const JSON_OUT = process.argv.includes('--json');
 const NOW = Date.now();
 const DEP_FIELDS = ['dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies'];
-// templates/templates is the frozen 3.3.0 output and is never edited.
+// templates/registry.json is frozen for CLI 3.0 to 3.3 and is never edited; the 3.3.0 templates live at the v3.3.0 tag.
 const SCOPES = ['templates/parts', 'packages/cli', 'apps/web', 'package.json', 'pnpm-workspace.yaml', '.github/workflows'];
 
 // ---------- version helpers ----------
@@ -212,7 +213,7 @@ const npmPackage = (pkg) => (pkg === 'yarn' ? '@yarnpkg/cli-dist' : pkg);
 
 function npmLatest(pkg) {
   return once(`npm:${pkg}`, async () => {
-    const data = await getJson(`https://registry.npmjs.org/${encodeURIComponent(npmPackage(pkg)).replace('%40', '@')}/latest`);
+    const data = await getJson(npmLatestUrl(npmPackage(pkg)));
     return { version: parseVersion(data.version), text: data.version };
   });
 }

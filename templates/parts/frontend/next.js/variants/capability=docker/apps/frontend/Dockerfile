@@ -9,8 +9,8 @@ WORKDIR /app
 FROM base AS builder
 COPY . .
 RUN if [ -f package-lock.json ]; then npm ci; \
-    elif [ -f pnpm-lock.yaml ]; then corepack enable pnpm && pnpm install --frozen-lockfile; \
-    elif [ -f yarn.lock ]; then corepack enable yarn && yarn install --frozen-lockfile; \
+    elif [ -f pnpm-lock.yaml ]; then npm install -g corepack@latest && corepack enable pnpm && pnpm install --frozen-lockfile; \
+    elif [ -f yarn.lock ]; then npm install -g corepack@latest && corepack enable yarn && yarn install --frozen-lockfile; \
     else echo "No lockfile found. Run npm/pnpm/yarn install in the project root before docker build." && exit 1; \
     fi
 # NEXT_PUBLIC_API_URL is built into the browser bundle; NEXT_OUTPUT=standalone switches next.config.ts to standalone output

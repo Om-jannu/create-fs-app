@@ -8,8 +8,8 @@ WORKDIR /app
 FROM base AS builder
 COPY . .
 RUN if [ -f package-lock.json ]; then npm ci; \
-    elif [ -f pnpm-lock.yaml ]; then corepack enable pnpm && pnpm install --frozen-lockfile; \
-    elif [ -f yarn.lock ]; then corepack enable yarn && yarn install --frozen-lockfile; \
+    elif [ -f pnpm-lock.yaml ]; then npm install -g corepack@latest && corepack enable pnpm && pnpm install --frozen-lockfile; \
+    elif [ -f yarn.lock ]; then npm install -g corepack@latest && corepack enable yarn && yarn install --frozen-lockfile; \
     else echo "No lockfile found. Run npm/pnpm/yarn install in the project root before docker build." && exit 1; \
     fi
 RUN ./node_modules/.bin/turbo run build --filter=./apps/backend
@@ -20,8 +20,8 @@ RUN ./node_modules/.bin/turbo run build --filter=./apps/backend
 FROM base AS prod-deps
 COPY . .
 RUN if [ -f package-lock.json ]; then npm ci --omit=dev --workspace=apps/backend; \
-    elif [ -f pnpm-lock.yaml ]; then corepack enable pnpm && pnpm install --prod --frozen-lockfile --filter ./apps/backend --ignore-scripts && pnpm --filter ./apps/backend rebuild; \
-    elif [ -f yarn.lock ]; then corepack enable yarn && yarn install --production --frozen-lockfile; \
+    elif [ -f pnpm-lock.yaml ]; then npm install -g corepack@latest && corepack enable pnpm && pnpm install --prod --frozen-lockfile --filter ./apps/backend --ignore-scripts && pnpm --filter ./apps/backend rebuild; \
+    elif [ -f yarn.lock ]; then npm install -g corepack@latest && corepack enable yarn && yarn install --production --frozen-lockfile; \
     else echo "No lockfile found. Run npm/pnpm/yarn install in the project root before docker build." && exit 1; \
     fi
 FROM base AS runner
