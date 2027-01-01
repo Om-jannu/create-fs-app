@@ -42,7 +42,7 @@ if (!existsSync(cli)) {
   process.exit(1);
 }
 
-const registry = JSON.parse(readFileSync(join(root, 'templates/registry.json'), 'utf8'));
+const registry = JSON.parse(readFileSync(join(root, 'templates/registry.v4.json'), 'utf8'));
 const templates = Object.entries(registry.official).map(([key, entry]) => ({ key, ...entry }));
 
 const lines = [];

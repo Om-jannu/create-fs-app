@@ -119,7 +119,7 @@ function reviewLines(): string[] {
   ];
 }
 
-/** The dry run recorded from the built CLI (v3.1 templates, NO_COLOR=1), layer log from the registry. */
+/** The dry run recorded from the built CLI (registry v4, NO_COLOR=1), layer log from the registry. */
 const DRY_RUN_ARGS = 'demo --frontend next.js --backend nest.js --database postgresql --auth jwt --dry-run --local-templates templates';
 
 function dryRunLines(): string[] | null {
@@ -235,7 +235,7 @@ const GROUPS: Array<{ name: string; sections: Section[] }> = [
       { id: 'templates', title: 'Official templates', keywords: ['registry', ...templates.map(t => t.key)] },
       { id: 'contributed', title: 'Contributed templates', keywords: ['--template', '-t', 'uuid', 'community', 'list --contributed'] },
       { id: 'template-url', title: 'Templates from a URL', keywords: ['--template-url', 'github', 'custom'] },
-      { id: 'local-templates', title: 'Local templates and the cache', keywords: ['--local-templates', '--no-cache', 'offline', 'registry.json'] },
+      { id: 'local-templates', title: 'Local templates and the cache', keywords: ['--local-templates', '--no-cache', 'offline', 'registry.v4.json'] },
     ],
   },
   {
@@ -964,9 +964,9 @@ export default function DocsPage() {
 
           <Section id="local-templates">
             <p>
-              <C>--local-templates &lt;dir&gt;</C> takes a folder that contains <C>registry.json</C> (<C>templates/</C>{' '}
-              in a checkout of this repo). The CLI reads that registry and copies the template from disk, with no
-              network access.
+              <C>--local-templates &lt;dir&gt;</C> takes a folder that contains <C>registry.v4.json</C> (<C>templates/</C>{' '}
+              in a checkout of this repo). The CLI reads that registry and composes the stack from the parts on disk,
+              with no network access.
             </p>
             <Code label="Shell">
               {`npx create-fs-app@latest my-app ${defaultCommand.args.slice(1).join(' ')} \\\n  --local-templates /path/to/create-fs-app/templates`}

@@ -356,7 +356,7 @@ export default function Builder({ templates, initial }: BuilderProps) {
             ))}
           </ul>
           <p className={styles.source}>
-            <a href={template.sourceUrl}>Template source on GitHub</a>
+            <a href={template.sourceUrl}>Parts on GitHub</a>
           </p>
         </div>
 

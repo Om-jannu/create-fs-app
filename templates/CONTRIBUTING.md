@@ -1,13 +1,13 @@
 # Contributing a template
 
-This folder holds all templates used by [create-fs-app](https://github.com/Om-jannu/create-fs-app): `registry.json`, the template projects in `templates/<key>/`, and the scripts that maintain the registry.
+This folder holds all templates used by [create-fs-app](https://github.com/Om-jannu/create-fs-app): the parts the official stacks are composed from (`parts/`), the registry (`registry.v4.json`, generated; `registry.json` is the frozen v3 file for old CLIs), contributed template projects (`templates/<key>/`) and the scripts that maintain the registry.
 
 There are two types of templates:
 
 | Type | Who maintains | How to add |
 |------|--------------|------------|
-| **Official** | create-fs-app team | Maintainer PR: folder + entry in `official` |
-| **Contributed** | Community | Folder + `scripts/add-template.mjs` + PR |
+| **Official** | create-fs-app team | Maintainer PR: a part in `parts/`, then `build-registry.mjs` |
+| **Contributed** | Community | Folder + `scripts/add-template.mjs` + PR (the entry goes into `registry.v4.json`) |
 
 This guide covers **contributed templates**. The last section lists what an official template needs in addition.
 
@@ -95,7 +95,7 @@ templates/<your-template-key>/
 
 ## Register Your Template
 
-`scripts/add-template.mjs` adds your entry to the `contributed` section of `registry.json`.
+`scripts/add-template.mjs` adds your entry to the `contributed` section of `registry.v4.json`.
 
 ### Interactive
 
@@ -124,7 +124,7 @@ Add `--dry-run` to preview the entry without writing it.
 1. Generates a UUID v4
 2. Validates the key (no conflict with official keys, at least 6 segments)
 3. Derives `stack` from the first 5 key segments and prints it for you to confirm
-4. Appends the entry to `contributed` in `registry.json` and prints it
+4. Appends the entry to `contributed` in `registry.v4.json` and prints it
 
 ### Fields
 
@@ -140,9 +140,9 @@ Add `--dry-run` to preview the entry without writing it.
 | `--eslint`, `--prettier`, `--docker` | no | The template ships ESLint config, Prettier config, `docker-compose.yml` |
 | `--turbopack` | no | Next.js template (informational) |
 
-Contributed entries may also carry `node` (your root `engines.node`) and `layers` (the frontend, backend, ORM and database the CLI shows in its layer log); both are optional for contributed templates and required for official ones. Add them by hand after running the script; see [Registry Format (v3)](./README.md#registry-format-v3) for the fields. When present, `validate-registry.mjs` checks their shape.
+Contributed entries may also carry `node` (your root `engines.node`) and `layers` (the frontend, backend, ORM and database the CLI shows in its layer log); both are optional for contributed templates and required for official ones. Add them by hand after running the script; see [Registry Format](./README.md#registry-format) for the fields. When present, `validate-registry.mjs` checks their shape.
 
-The CLI downloads contributed templates from this repository (`repoUrl`, `branch` and `path` at the top of `registry.json`), so the template files must be part of your PR.
+The CLI downloads contributed templates from this repository (`repoUrl`, `branch` and `path` at the top of `registry.v4.json`), so the template files must be part of your PR.
 
 ---
 
@@ -151,7 +151,7 @@ The CLI downloads contributed templates from this repository (`repoUrl`, `branch
 From the repository root:
 
 ```bash
-# Registry structure, UUIDs, stack values, folders
+# Registry structure, UUIDs, stack values, folders (both registry files)
 node templates/scripts/validate-registry.mjs
 
 # Scaffold your template with the local CLI, without network access
@@ -162,10 +162,10 @@ cd my-test-app && npm install && npm run build
 ```
 
 The validator checks:
-- `version` 3 and the top-level `repoUrl`, `branch`, `path`, `official`
+- `version` 3 (`registry.json`) or 4 (`registry.v4.json`) and the top-level `repoUrl`, `branch`, `path`, `official`
 - Required fields on every entry: `description`, `features`, `stack` (5 lowercase values), `supports` (4 booleans)
 - UUID v4 format, no duplicate UUIDs across both sections
-- Official entries: no `contributor`, folder exists, no two entries with the same `stack`
+- Official entries: no `contributor`, no two entries with the same `stack`; in `registry.v4.json` every entry matches its parts (versions, ports, `node`, Docker support) and the set is frontends × backends × data parts
 - Contributed entries: all `contributor` fields, key with a variant suffix that does not equal an official key; a missing folder is a warning
 
 CI runs the validator on every pull request.
@@ -176,7 +176,7 @@ CI runs the validator on every pull request.
 
 1. **Fork** the repository
 2. Create a branch: `git checkout -b add-template/your-variant-name`
-3. Add your template to `templates/templates/<your-template-key>/`
+3. Add your template to `templates/templates/<your-template-key>/` (or the `subfolder` you register)
 4. Run `node templates/scripts/add-template.mjs` to register it
 5. Run `node templates/scripts/validate-registry.mjs` (must pass) and the scaffold test above
 6. Commit, push and open a pull request that describes what your template adds
@@ -199,19 +199,15 @@ A contributed template PR is merged when it:
 ---
 
 ## Official Templates
-
-An official template additionally needs:
-
-- An entry in `official` with a unique `stack`; no other official entry may have the same five values. A new stack value (for example a new backend) shows up in the CLI flags and wizard as soon as an official entry uses it.
-- The layout above with `apps/backend/.env.example`, `apps/frontend/.env.local.example` (Next.js) or `.env.example` (Vite), root `engines.node` `^22.12.0 || >=24.0.0`, and the shared `packages/{eslint-config,typescript-config}`.
-- `npm run lint` passing with `--max-warnings 0`.
-- A `test` script in `apps/frontend` and `apps/backend` (Vitest, `vitest run`), a root `"test": "turbo run test"` script and a `test` task in `turbo.json` (`"dependsOn": ["^build"]`). The tests must pass without a running database; the e2e script runs them after the build.
-- A passing run of `node packages/cli/scripts/e2e-templates.mjs --template <key> --auth`.
-- The key added to the `template` list of the `e2e` job in `.github/workflows/test.yml`.
+Official stacks are composed from parts, so there is no folder per stack. To change an official stack, edit the part (`templates/parts/<slot>/<name>/`): a change to one part changes every stack that uses it. To add a frontend, backend or data part, follow [Adding a Part](./README.md#adding-a-part) and check:
+- The new part works with every part of the other slots (each pair becomes an official stack), with the glue in `variants/`.
+- `node templates/scripts/build-registry.mjs` regenerates `registry.v4.json` (CI runs it with `--check`), and `node templates/scripts/validate-registry.mjs` passes.
+- Generated projects keep `apps/frontend`, `apps/backend`, `apps/backend/.env.example`, `apps/frontend/.env.local.example` (Next.js) or `.env.example` (Vite), root `engines.node` `^22.12.0 || >=24.0.0` and the shared `packages/{eslint-config,typescript-config}`.
+- `npm run lint` passes with `--max-warnings 0`, and the frontend and backend have a Vitest `test` script that passes without a running database.
+- `node packages/cli/scripts/e2e-templates.mjs --template <key> --auth` passes for a stack that uses the new part. The CI `e2e` matrix is generated by `.github/scripts/ci-plan.mjs` from the frozen `registry.json` (12 keys), so a new stack is not covered there unless `ci-plan.mjs` is extended.
 - `pnpm --filter create-fs-app run build` afterwards, which copies the registry into the CLI's bundled fallback (`packages/cli/src/core/registry.fallback.json`); commit that file too.
-
+Never edit `registry.json`: it is the frozen v3 file that CLIs before this release read.
 ---
-
 ## Questions
 
 - **Issues:** https://github.com/Om-jannu/create-fs-app/issues

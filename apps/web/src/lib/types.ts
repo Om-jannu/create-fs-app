@@ -1,5 +1,5 @@
 /**
- * Shapes of templates/registry.json (v3) and of the values the site derives
+ * Shapes of templates/registry.v4.json and of the values the site derives
  * from it. Types only: scripts/verify-commands.mjs runs the lib modules with
  * Node's type stripping, so nothing here may emit runtime code.
  */
