@@ -134,7 +134,7 @@ export default function HomeDrill({ templates, dataPairs, initial, projectName =
           </h1>
           <p className={styles.lede}>
             create-fs-app generates one Turborepo: a frontend app, a backend service and a database, already
-            connected. Pick a stack to see every folder, version and port.
+            connected. Add JWT login on any of the four backends, and every project gets an AGENTS.md for coding agents and a welcome page that checks the three parts. Pick a stack to see every folder, version and port.
           </p>
 
           <div className={`${styles.command} on-ink`} role="group" aria-label="Command">
