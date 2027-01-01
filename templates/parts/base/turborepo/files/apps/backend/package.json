@@ -5,10 +5,10 @@
   "devDependencies": {
     "@repo/typescript-config": "*",
     "@types/node": "^22.20.8",
-    "eslint": "^9.39.5",
+    "eslint": "^10.17.0",
     "globals": "^17.15.1",
     "prettier": "^3.10.3",
-    "typescript-eslint": "^8.77.0",
+    "typescript-eslint": "^8.79.0",
     "vitest": "~5.1.2"
   },
   "name": "backend",

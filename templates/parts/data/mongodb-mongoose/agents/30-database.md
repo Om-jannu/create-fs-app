@@ -6,5 +6,5 @@ The connection string is `MONGODB_URI` in `apps/backend/.env`. There are no migr
 Start the database with Docker Compose: `docker compose up -d mongo`.
 <!-- end -->
 <!-- if not docker -->
-A MongoDB 7 server must be running; point `MONGODB_URI` at it.
+A MongoDB 9 server must be running; point `MONGODB_URI` at it.
 <!-- end -->

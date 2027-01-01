@@ -230,7 +230,7 @@ describe('AGENTS.md of a composed project', () => {
   it('--no-docker, --no-eslint and --no-prettier leave their text out', async () => {
     const text = read(await scaffold(NEST_PRISMA, { docker: false, eslint: false, prettier: false }), 'AGENTS.md');
     expect(text).not.toMatch(/docker|compose|lint|prettier|\bformat\b/i);
-    expect(text).toContain('A PostgreSQL 16 server must be running');
+    expect(text).toContain('A PostgreSQL 19 server must be running');
   });
 
   it('documents the database of each data part: SQLite and MongoDB have no server commands', async () => {

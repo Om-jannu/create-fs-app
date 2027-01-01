@@ -1,5 +1,5 @@
 {
   "dependencies": {
-    "mongoose": "^9.13.7"
+    "mongoose": "^9.14.2"
   }
 }

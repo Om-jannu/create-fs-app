@@ -10,15 +10,15 @@
       "auth": [
         "jwt"
       ],
-      "description": "Next.js 16 App Router + NestJS 12 REST API + PostgreSQL 16 + Prisma 7",
+      "description": "Next.js 16 App Router + NestJS 12 REST API + PostgreSQL 19 + Prisma 8",
       "features": [
         "Turborepo monorepo",
         "Next.js 16 (App Router, Tailwind CSS v4)",
         "NestJS 12 — modular, decorators, DI",
         "Rate limiting per client IP (@nestjs/throttler)",
         "Swagger / OpenAPI docs at /api",
-        "Prisma 7 ORM + migrations",
-        "PostgreSQL 16 via Docker Compose",
+        "Prisma 8 ORM + migrations",
+        "PostgreSQL 19 via Docker Compose",
         "TypeScript strict — ESLint + Prettier"
       ],
       "stack": {
@@ -69,7 +69,7 @@
           "path": "apps/backend/prisma",
           "name": "Prisma",
           "package": "prisma",
-          "version": "7",
+          "version": "8",
           "notes": [
             "schema",
             "migrations"
@@ -77,7 +77,7 @@
         },
         "database": {
           "name": "PostgreSQL",
-          "version": "16",
+          "version": "19",
           "port": 5432
         }
       },
@@ -122,7 +122,7 @@
       "auth": [
         "jwt"
       ],
-      "description": "Next.js 16 App Router + NestJS 12 REST API + PostgreSQL 16 + Drizzle ORM",
+      "description": "Next.js 16 App Router + NestJS 12 REST API + PostgreSQL 19 + Drizzle ORM",
       "features": [
         "Turborepo monorepo",
         "Next.js 16 (App Router, Tailwind CSS v4)",
@@ -130,7 +130,7 @@
         "Rate limiting per client IP (@nestjs/throttler)",
         "Swagger / OpenAPI docs at /api",
         "Drizzle ORM + drizzle-kit migrations",
-        "PostgreSQL 16 via Docker Compose",
+        "PostgreSQL 19 via Docker Compose",
         "TypeScript strict — ESLint + Prettier"
       ],
       "stack": {
@@ -189,7 +189,7 @@
         },
         "database": {
           "name": "PostgreSQL",
-          "version": "16",
+          "version": "19",
           "port": 5432
         }
       },
@@ -234,7 +234,7 @@
       "auth": [
         "jwt"
       ],
-      "description": "Next.js 16 App Router + NestJS 12 REST API + MongoDB 7 + Mongoose 9",
+      "description": "Next.js 16 App Router + NestJS 12 REST API + MongoDB 9 + Mongoose 9",
       "features": [
         "Turborepo monorepo",
         "Next.js 16 (App Router, Tailwind CSS v4)",
@@ -242,7 +242,7 @@
         "Rate limiting per client IP (@nestjs/throttler)",
         "Swagger / OpenAPI docs at /api",
         "Mongoose 9 ODM + schema models",
-        "MongoDB 7 via Docker Compose",
+        "MongoDB 9 via Docker Compose",
         "TypeScript strict — ESLint + Prettier"
       ],
       "stack": {
@@ -301,7 +301,7 @@
         },
         "database": {
           "name": "MongoDB",
-          "version": "7",
+          "version": "9",
           "port": 27017
         }
       },
@@ -460,15 +460,15 @@
       "auth": [
         "jwt"
       ],
-      "description": "Next.js 16 App Router + Express 5 REST API + PostgreSQL 16 + Prisma 7",
+      "description": "Next.js 16 App Router + Express 5 REST API + PostgreSQL 19 + Prisma 8",
       "features": [
         "Turborepo monorepo",
         "Next.js 16 (App Router, Tailwind CSS v4)",
         "Express 5 — lightweight, flexible",
         "Rate limiting per client IP (express-rate-limit)",
         "Zod request validation",
-        "Prisma 7 ORM + migrations",
-        "PostgreSQL 16 via Docker Compose",
+        "Prisma 8 ORM + migrations",
+        "PostgreSQL 19 via Docker Compose",
         "TypeScript strict — ESLint + Prettier"
       ],
       "stack": {
@@ -519,7 +519,7 @@
           "path": "apps/backend/prisma",
           "name": "Prisma",
           "package": "prisma",
-          "version": "7",
+          "version": "8",
           "notes": [
             "schema",
             "migrations"
@@ -527,7 +527,7 @@
         },
         "database": {
           "name": "PostgreSQL",
-          "version": "16",
+          "version": "19",
           "port": 5432
         }
       },
@@ -572,7 +572,7 @@
       "auth": [
         "jwt"
       ],
-      "description": "Next.js 16 App Router + Express 5 REST API + PostgreSQL 16 + Drizzle ORM",
+      "description": "Next.js 16 App Router + Express 5 REST API + PostgreSQL 19 + Drizzle ORM",
       "features": [
         "Turborepo monorepo",
         "Next.js 16 (App Router, Tailwind CSS v4)",
@@ -580,7 +580,7 @@
         "Rate limiting per client IP (express-rate-limit)",
         "Zod request validation",
         "Drizzle ORM + drizzle-kit migrations",
-        "PostgreSQL 16 via Docker Compose",
+        "PostgreSQL 19 via Docker Compose",
         "TypeScript strict — ESLint + Prettier"
       ],
       "stack": {
@@ -639,7 +639,7 @@
         },
         "database": {
           "name": "PostgreSQL",
-          "version": "16",
+          "version": "19",
           "port": 5432
         }
       },
@@ -684,7 +684,7 @@
       "auth": [
         "jwt"
       ],
-      "description": "Next.js 16 App Router + Express 5 REST API + MongoDB 7 + Mongoose 9",
+      "description": "Next.js 16 App Router + Express 5 REST API + MongoDB 9 + Mongoose 9",
       "features": [
         "Turborepo monorepo",
         "Next.js 16 (App Router, Tailwind CSS v4)",
@@ -692,7 +692,7 @@
         "Rate limiting per client IP (express-rate-limit)",
         "Zod request validation",
         "Mongoose 9 ODM + schema models",
-        "MongoDB 7 via Docker Compose",
+        "MongoDB 9 via Docker Compose",
         "TypeScript strict — ESLint + Prettier"
       ],
       "stack": {
@@ -751,7 +751,7 @@
         },
         "database": {
           "name": "MongoDB",
-          "version": "7",
+          "version": "9",
           "port": 27017
         }
       },
@@ -910,15 +910,15 @@
       "auth": [
         "jwt"
       ],
-      "description": "Next.js 16 App Router + Hono 5 REST API + PostgreSQL 16 + Prisma 7",
+      "description": "Next.js 16 App Router + Hono 5 REST API + PostgreSQL 19 + Prisma 8",
       "features": [
         "Turborepo monorepo",
         "Next.js 16 (App Router, Tailwind CSS v4)",
         "Hono 5 on Node.js — small, fast, Web-standard API",
         "Rate limiting per client IP (hono-rate-limiter)",
         "Zod request validation",
-        "Prisma 7 ORM + migrations",
-        "PostgreSQL 16 via Docker Compose",
+        "Prisma 8 ORM + migrations",
+        "PostgreSQL 19 via Docker Compose",
         "TypeScript strict — ESLint + Prettier"
       ],
       "stack": {
@@ -969,7 +969,7 @@
           "path": "apps/backend/prisma",
           "name": "Prisma",
           "package": "prisma",
-          "version": "7",
+          "version": "8",
           "notes": [
             "schema",
             "migrations"
@@ -977,7 +977,7 @@
         },
         "database": {
           "name": "PostgreSQL",
-          "version": "16",
+          "version": "19",
           "port": 5432
         }
       },
@@ -1022,7 +1022,7 @@
       "auth": [
         "jwt"
       ],
-      "description": "Next.js 16 App Router + Hono 5 REST API + PostgreSQL 16 + Drizzle ORM",
+      "description": "Next.js 16 App Router + Hono 5 REST API + PostgreSQL 19 + Drizzle ORM",
       "features": [
         "Turborepo monorepo",
         "Next.js 16 (App Router, Tailwind CSS v4)",
@@ -1030,7 +1030,7 @@
         "Rate limiting per client IP (hono-rate-limiter)",
         "Zod request validation",
         "Drizzle ORM + drizzle-kit migrations",
-        "PostgreSQL 16 via Docker Compose",
+        "PostgreSQL 19 via Docker Compose",
         "TypeScript strict — ESLint + Prettier"
       ],
       "stack": {
@@ -1089,7 +1089,7 @@
         },
         "database": {
           "name": "PostgreSQL",
-          "version": "16",
+          "version": "19",
           "port": 5432
         }
       },
@@ -1134,7 +1134,7 @@
       "auth": [
         "jwt"
       ],
-      "description": "Next.js 16 App Router + Hono 5 REST API + MongoDB 7 + Mongoose 9",
+      "description": "Next.js 16 App Router + Hono 5 REST API + MongoDB 9 + Mongoose 9",
       "features": [
         "Turborepo monorepo",
         "Next.js 16 (App Router, Tailwind CSS v4)",
@@ -1142,7 +1142,7 @@
         "Rate limiting per client IP (hono-rate-limiter)",
         "Zod request validation",
         "Mongoose 9 ODM + schema models",
-        "MongoDB 7 via Docker Compose",
+        "MongoDB 9 via Docker Compose",
         "TypeScript strict — ESLint + Prettier"
       ],
       "stack": {
@@ -1201,7 +1201,7 @@
         },
         "database": {
           "name": "MongoDB",
-          "version": "7",
+          "version": "9",
           "port": 27017
         }
       },
@@ -1360,15 +1360,15 @@
       "auth": [
         "jwt"
       ],
-      "description": "Next.js 16 App Router + Fastify 5 REST API + PostgreSQL 16 + Prisma 7",
+      "description": "Next.js 16 App Router + Fastify 5 REST API + PostgreSQL 19 + Prisma 8",
       "features": [
         "Turborepo monorepo",
         "Next.js 16 (App Router, Tailwind CSS v4)",
         "Fastify 5 — fast, low overhead",
         "Rate limiting per client IP (@fastify/rate-limit)",
         "Zod request validation",
-        "Prisma 7 ORM + migrations",
-        "PostgreSQL 16 via Docker Compose",
+        "Prisma 8 ORM + migrations",
+        "PostgreSQL 19 via Docker Compose",
         "TypeScript strict — ESLint + Prettier"
       ],
       "stack": {
@@ -1419,7 +1419,7 @@
           "path": "apps/backend/prisma",
           "name": "Prisma",
           "package": "prisma",
-          "version": "7",
+          "version": "8",
           "notes": [
             "schema",
             "migrations"
@@ -1427,7 +1427,7 @@
         },
         "database": {
           "name": "PostgreSQL",
-          "version": "16",
+          "version": "19",
           "port": 5432
         }
       },
@@ -1472,7 +1472,7 @@
       "auth": [
         "jwt"
       ],
-      "description": "Next.js 16 App Router + Fastify 5 REST API + PostgreSQL 16 + Drizzle ORM",
+      "description": "Next.js 16 App Router + Fastify 5 REST API + PostgreSQL 19 + Drizzle ORM",
       "features": [
         "Turborepo monorepo",
         "Next.js 16 (App Router, Tailwind CSS v4)",
@@ -1480,7 +1480,7 @@
         "Rate limiting per client IP (@fastify/rate-limit)",
         "Zod request validation",
         "Drizzle ORM + drizzle-kit migrations",
-        "PostgreSQL 16 via Docker Compose",
+        "PostgreSQL 19 via Docker Compose",
         "TypeScript strict — ESLint + Prettier"
       ],
       "stack": {
@@ -1539,7 +1539,7 @@
         },
         "database": {
           "name": "PostgreSQL",
-          "version": "16",
+          "version": "19",
           "port": 5432
         }
       },
@@ -1584,7 +1584,7 @@
       "auth": [
         "jwt"
       ],
-      "description": "Next.js 16 App Router + Fastify 5 REST API + MongoDB 7 + Mongoose 9",
+      "description": "Next.js 16 App Router + Fastify 5 REST API + MongoDB 9 + Mongoose 9",
       "features": [
         "Turborepo monorepo",
         "Next.js 16 (App Router, Tailwind CSS v4)",
@@ -1592,7 +1592,7 @@
         "Rate limiting per client IP (@fastify/rate-limit)",
         "Zod request validation",
         "Mongoose 9 ODM + schema models",
-        "MongoDB 7 via Docker Compose",
+        "MongoDB 9 via Docker Compose",
         "TypeScript strict — ESLint + Prettier"
       ],
       "stack": {
@@ -1651,7 +1651,7 @@
         },
         "database": {
           "name": "MongoDB",
-          "version": "7",
+          "version": "9",
           "port": 27017
         }
       },
@@ -1810,7 +1810,7 @@
       "auth": [
         "jwt"
       ],
-      "description": "React 19 (Vite) SPA + NestJS 12 REST API + PostgreSQL 16 + Prisma 7",
+      "description": "React 19 (Vite) SPA + NestJS 12 REST API + PostgreSQL 19 + Prisma 8",
       "features": [
         "Turborepo monorepo",
         "React 19 + Vite — fast HMR, SPA",
@@ -1818,8 +1818,8 @@
         "NestJS 12 — modular, decorators, DI",
         "Rate limiting per client IP (@nestjs/throttler)",
         "Swagger / OpenAPI docs at /api",
-        "Prisma 7 ORM + migrations",
-        "PostgreSQL 16 via Docker Compose",
+        "Prisma 8 ORM + migrations",
+        "PostgreSQL 19 via Docker Compose",
         "TypeScript strict — ESLint + Prettier"
       ],
       "stack": {
@@ -1870,7 +1870,7 @@
           "path": "apps/backend/prisma",
           "name": "Prisma",
           "package": "prisma",
-          "version": "7",
+          "version": "8",
           "notes": [
             "schema",
             "migrations"
@@ -1878,7 +1878,7 @@
         },
         "database": {
           "name": "PostgreSQL",
-          "version": "16",
+          "version": "19",
           "port": 5432
         }
       },
@@ -1923,7 +1923,7 @@
       "auth": [
         "jwt"
       ],
-      "description": "React 19 (Vite) SPA + NestJS 12 REST API + PostgreSQL 16 + Drizzle ORM",
+      "description": "React 19 (Vite) SPA + NestJS 12 REST API + PostgreSQL 19 + Drizzle ORM",
       "features": [
         "Turborepo monorepo",
         "React 19 + Vite — fast HMR, SPA",
@@ -1932,7 +1932,7 @@
         "Rate limiting per client IP (@nestjs/throttler)",
         "Swagger / OpenAPI docs at /api",
         "Drizzle ORM + drizzle-kit migrations",
-        "PostgreSQL 16 via Docker Compose",
+        "PostgreSQL 19 via Docker Compose",
         "TypeScript strict — ESLint + Prettier"
       ],
       "stack": {
@@ -1991,7 +1991,7 @@
         },
         "database": {
           "name": "PostgreSQL",
-          "version": "16",
+          "version": "19",
           "port": 5432
         }
       },
@@ -2036,7 +2036,7 @@
       "auth": [
         "jwt"
       ],
-      "description": "React 19 (Vite) SPA + NestJS 12 REST API + MongoDB 7 + Mongoose 9",
+      "description": "React 19 (Vite) SPA + NestJS 12 REST API + MongoDB 9 + Mongoose 9",
       "features": [
         "Turborepo monorepo",
         "React 19 + Vite — fast HMR, SPA",
@@ -2045,7 +2045,7 @@
         "Rate limiting per client IP (@nestjs/throttler)",
         "Swagger / OpenAPI docs at /api",
         "Mongoose 9 ODM + schema models",
-        "MongoDB 7 via Docker Compose",
+        "MongoDB 9 via Docker Compose",
         "TypeScript strict — ESLint + Prettier"
       ],
       "stack": {
@@ -2104,7 +2104,7 @@
         },
         "database": {
           "name": "MongoDB",
-          "version": "7",
+          "version": "9",
           "port": 27017
         }
       },
@@ -2264,7 +2264,7 @@
       "auth": [
         "jwt"
       ],
-      "description": "React 19 (Vite) SPA + Express 5 REST API + PostgreSQL 16 + Prisma 7",
+      "description": "React 19 (Vite) SPA + Express 5 REST API + PostgreSQL 19 + Prisma 8",
       "features": [
         "Turborepo monorepo",
         "React 19 + Vite — fast HMR, SPA",
@@ -2272,8 +2272,8 @@
         "Express 5 — lightweight, flexible",
         "Rate limiting per client IP (express-rate-limit)",
         "Zod request validation",
-        "Prisma 7 ORM + migrations",
-        "PostgreSQL 16 via Docker Compose",
+        "Prisma 8 ORM + migrations",
+        "PostgreSQL 19 via Docker Compose",
         "TypeScript strict — ESLint + Prettier"
       ],
       "stack": {
@@ -2324,7 +2324,7 @@
           "path": "apps/backend/prisma",
           "name": "Prisma",
           "package": "prisma",
-          "version": "7",
+          "version": "8",
           "notes": [
             "schema",
             "migrations"
@@ -2332,7 +2332,7 @@
         },
         "database": {
           "name": "PostgreSQL",
-          "version": "16",
+          "version": "19",
           "port": 5432
         }
       },
@@ -2377,7 +2377,7 @@
       "auth": [
         "jwt"
       ],
-      "description": "React 19 (Vite) SPA + Express 5 REST API + PostgreSQL 16 + Drizzle ORM",
+      "description": "React 19 (Vite) SPA + Express 5 REST API + PostgreSQL 19 + Drizzle ORM",
       "features": [
         "Turborepo monorepo",
         "React 19 + Vite — fast HMR, SPA",
@@ -2386,7 +2386,7 @@
         "Rate limiting per client IP (express-rate-limit)",
         "Zod request validation",
         "Drizzle ORM + drizzle-kit migrations",
-        "PostgreSQL 16 via Docker Compose",
+        "PostgreSQL 19 via Docker Compose",
         "TypeScript strict — ESLint + Prettier"
       ],
       "stack": {
@@ -2445,7 +2445,7 @@
         },
         "database": {
           "name": "PostgreSQL",
-          "version": "16",
+          "version": "19",
           "port": 5432
         }
       },
@@ -2490,7 +2490,7 @@
       "auth": [
         "jwt"
       ],
-      "description": "React 19 (Vite) SPA + Express 5 REST API + MongoDB 7 + Mongoose 9",
+      "description": "React 19 (Vite) SPA + Express 5 REST API + MongoDB 9 + Mongoose 9",
       "features": [
         "Turborepo monorepo",
         "React 19 + Vite — fast HMR, SPA",
@@ -2499,7 +2499,7 @@
         "Rate limiting per client IP (express-rate-limit)",
         "Zod request validation",
         "Mongoose 9 ODM + schema models",
-        "MongoDB 7 via Docker Compose",
+        "MongoDB 9 via Docker Compose",
         "TypeScript strict — ESLint + Prettier"
       ],
       "stack": {
@@ -2558,7 +2558,7 @@
         },
         "database": {
           "name": "MongoDB",
-          "version": "7",
+          "version": "9",
           "port": 27017
         }
       },
@@ -2718,7 +2718,7 @@
       "auth": [
         "jwt"
       ],
-      "description": "React 19 (Vite) SPA + Hono 5 REST API + PostgreSQL 16 + Prisma 7",
+      "description": "React 19 (Vite) SPA + Hono 5 REST API + PostgreSQL 19 + Prisma 8",
       "features": [
         "Turborepo monorepo",
         "React 19 + Vite — fast HMR, SPA",
@@ -2726,8 +2726,8 @@
         "Hono 5 on Node.js — small, fast, Web-standard API",
         "Rate limiting per client IP (hono-rate-limiter)",
         "Zod request validation",
-        "Prisma 7 ORM + migrations",
-        "PostgreSQL 16 via Docker Compose",
+        "Prisma 8 ORM + migrations",
+        "PostgreSQL 19 via Docker Compose",
         "TypeScript strict — ESLint + Prettier"
       ],
       "stack": {
@@ -2778,7 +2778,7 @@
           "path": "apps/backend/prisma",
           "name": "Prisma",
           "package": "prisma",
-          "version": "7",
+          "version": "8",
           "notes": [
             "schema",
             "migrations"
@@ -2786,7 +2786,7 @@
         },
         "database": {
           "name": "PostgreSQL",
-          "version": "16",
+          "version": "19",
           "port": 5432
         }
       },
@@ -2831,7 +2831,7 @@
       "auth": [
         "jwt"
       ],
-      "description": "React 19 (Vite) SPA + Hono 5 REST API + PostgreSQL 16 + Drizzle ORM",
+      "description": "React 19 (Vite) SPA + Hono 5 REST API + PostgreSQL 19 + Drizzle ORM",
       "features": [
         "Turborepo monorepo",
         "React 19 + Vite — fast HMR, SPA",
@@ -2840,7 +2840,7 @@
         "Rate limiting per client IP (hono-rate-limiter)",
         "Zod request validation",
         "Drizzle ORM + drizzle-kit migrations",
-        "PostgreSQL 16 via Docker Compose",
+        "PostgreSQL 19 via Docker Compose",
         "TypeScript strict — ESLint + Prettier"
       ],
       "stack": {
@@ -2899,7 +2899,7 @@
         },
         "database": {
           "name": "PostgreSQL",
-          "version": "16",
+          "version": "19",
           "port": 5432
         }
       },
@@ -2944,7 +2944,7 @@
       "auth": [
         "jwt"
       ],
-      "description": "React 19 (Vite) SPA + Hono 5 REST API + MongoDB 7 + Mongoose 9",
+      "description": "React 19 (Vite) SPA + Hono 5 REST API + MongoDB 9 + Mongoose 9",
       "features": [
         "Turborepo monorepo",
         "React 19 + Vite — fast HMR, SPA",
@@ -2953,7 +2953,7 @@
         "Rate limiting per client IP (hono-rate-limiter)",
         "Zod request validation",
         "Mongoose 9 ODM + schema models",
-        "MongoDB 7 via Docker Compose",
+        "MongoDB 9 via Docker Compose",
         "TypeScript strict — ESLint + Prettier"
       ],
       "stack": {
@@ -3012,7 +3012,7 @@
         },
         "database": {
           "name": "MongoDB",
-          "version": "7",
+          "version": "9",
           "port": 27017
         }
       },
@@ -3172,7 +3172,7 @@
       "auth": [
         "jwt"
       ],
-      "description": "React 19 (Vite) SPA + Fastify 5 REST API + PostgreSQL 16 + Prisma 7",
+      "description": "React 19 (Vite) SPA + Fastify 5 REST API + PostgreSQL 19 + Prisma 8",
       "features": [
         "Turborepo monorepo",
         "React 19 + Vite — fast HMR, SPA",
@@ -3180,8 +3180,8 @@
         "Fastify 5 — fast, low overhead",
         "Rate limiting per client IP (@fastify/rate-limit)",
         "Zod request validation",
-        "Prisma 7 ORM + migrations",
-        "PostgreSQL 16 via Docker Compose",
+        "Prisma 8 ORM + migrations",
+        "PostgreSQL 19 via Docker Compose",
         "TypeScript strict — ESLint + Prettier"
       ],
       "stack": {
@@ -3232,7 +3232,7 @@
           "path": "apps/backend/prisma",
           "name": "Prisma",
           "package": "prisma",
-          "version": "7",
+          "version": "8",
           "notes": [
             "schema",
             "migrations"
@@ -3240,7 +3240,7 @@
         },
         "database": {
           "name": "PostgreSQL",
-          "version": "16",
+          "version": "19",
           "port": 5432
         }
       },
@@ -3285,7 +3285,7 @@
       "auth": [
         "jwt"
       ],
-      "description": "React 19 (Vite) SPA + Fastify 5 REST API + PostgreSQL 16 + Drizzle ORM",
+      "description": "React 19 (Vite) SPA + Fastify 5 REST API + PostgreSQL 19 + Drizzle ORM",
       "features": [
         "Turborepo monorepo",
         "React 19 + Vite — fast HMR, SPA",
@@ -3294,7 +3294,7 @@
         "Rate limiting per client IP (@fastify/rate-limit)",
         "Zod request validation",
         "Drizzle ORM + drizzle-kit migrations",
-        "PostgreSQL 16 via Docker Compose",
+        "PostgreSQL 19 via Docker Compose",
         "TypeScript strict — ESLint + Prettier"
       ],
       "stack": {
@@ -3353,7 +3353,7 @@
         },
         "database": {
           "name": "PostgreSQL",
-          "version": "16",
+          "version": "19",
           "port": 5432
         }
       },
@@ -3398,7 +3398,7 @@
       "auth": [
         "jwt"
       ],
-      "description": "React 19 (Vite) SPA + Fastify 5 REST API + MongoDB 7 + Mongoose 9",
+      "description": "React 19 (Vite) SPA + Fastify 5 REST API + MongoDB 9 + Mongoose 9",
       "features": [
         "Turborepo monorepo",
         "React 19 + Vite — fast HMR, SPA",
@@ -3407,7 +3407,7 @@
         "Rate limiting per client IP (@fastify/rate-limit)",
         "Zod request validation",
         "Mongoose 9 ODM + schema models",
-        "MongoDB 7 via Docker Compose",
+        "MongoDB 9 via Docker Compose",
         "TypeScript strict — ESLint + Prettier"
       ],
       "stack": {
@@ -3466,7 +3466,7 @@
         },
         "database": {
           "name": "MongoDB",
-          "version": "7",
+          "version": "9",
           "port": 27017
         }
       },
@@ -3626,7 +3626,7 @@
       "auth": [
         "jwt"
       ],
-      "description": "Vue 3 (Vite) SPA + NestJS 12 REST API + PostgreSQL 16 + Prisma 7",
+      "description": "Vue 3 (Vite) SPA + NestJS 12 REST API + PostgreSQL 19 + Prisma 8",
       "features": [
         "Turborepo monorepo",
         "Vue 3 + Vite — fast HMR, SPA",
@@ -3634,8 +3634,8 @@
         "NestJS 12 — modular, decorators, DI",
         "Rate limiting per client IP (@nestjs/throttler)",
         "Swagger / OpenAPI docs at /api",
-        "Prisma 7 ORM + migrations",
-        "PostgreSQL 16 via Docker Compose",
+        "Prisma 8 ORM + migrations",
+        "PostgreSQL 19 via Docker Compose",
         "TypeScript strict — ESLint + Prettier"
       ],
       "stack": {
@@ -3686,7 +3686,7 @@
           "path": "apps/backend/prisma",
           "name": "Prisma",
           "package": "prisma",
-          "version": "7",
+          "version": "8",
           "notes": [
             "schema",
             "migrations"
@@ -3694,7 +3694,7 @@
         },
         "database": {
           "name": "PostgreSQL",
-          "version": "16",
+          "version": "19",
           "port": 5432
         }
       },
@@ -3739,7 +3739,7 @@
       "auth": [
         "jwt"
       ],
-      "description": "Vue 3 (Vite) SPA + NestJS 12 REST API + PostgreSQL 16 + Drizzle ORM",
+      "description": "Vue 3 (Vite) SPA + NestJS 12 REST API + PostgreSQL 19 + Drizzle ORM",
       "features": [
         "Turborepo monorepo",
         "Vue 3 + Vite — fast HMR, SPA",
@@ -3748,7 +3748,7 @@
         "Rate limiting per client IP (@nestjs/throttler)",
         "Swagger / OpenAPI docs at /api",
         "Drizzle ORM + drizzle-kit migrations",
-        "PostgreSQL 16 via Docker Compose",
+        "PostgreSQL 19 via Docker Compose",
         "TypeScript strict — ESLint + Prettier"
       ],
       "stack": {
@@ -3807,7 +3807,7 @@
         },
         "database": {
           "name": "PostgreSQL",
-          "version": "16",
+          "version": "19",
           "port": 5432
         }
       },
@@ -3852,7 +3852,7 @@
       "auth": [
         "jwt"
       ],
-      "description": "Vue 3 (Vite) SPA + NestJS 12 REST API + MongoDB 7 + Mongoose 9",
+      "description": "Vue 3 (Vite) SPA + NestJS 12 REST API + MongoDB 9 + Mongoose 9",
       "features": [
         "Turborepo monorepo",
         "Vue 3 + Vite — fast HMR, SPA",
@@ -3861,7 +3861,7 @@
         "Rate limiting per client IP (@nestjs/throttler)",
         "Swagger / OpenAPI docs at /api",
         "Mongoose 9 ODM + schema models",
-        "MongoDB 7 via Docker Compose",
+        "MongoDB 9 via Docker Compose",
         "TypeScript strict — ESLint + Prettier"
       ],
       "stack": {
@@ -3920,7 +3920,7 @@
         },
         "database": {
           "name": "MongoDB",
-          "version": "7",
+          "version": "9",
           "port": 27017
         }
       },
@@ -4080,7 +4080,7 @@
       "auth": [
         "jwt"
       ],
-      "description": "Vue 3 (Vite) SPA + Express 5 REST API + PostgreSQL 16 + Prisma 7",
+      "description": "Vue 3 (Vite) SPA + Express 5 REST API + PostgreSQL 19 + Prisma 8",
       "features": [
         "Turborepo monorepo",
         "Vue 3 + Vite — fast HMR, SPA",
@@ -4088,8 +4088,8 @@
         "Express 5 — lightweight, flexible",
         "Rate limiting per client IP (express-rate-limit)",
         "Zod request validation",
-        "Prisma 7 ORM + migrations",
-        "PostgreSQL 16 via Docker Compose",
+        "Prisma 8 ORM + migrations",
+        "PostgreSQL 19 via Docker Compose",
         "TypeScript strict — ESLint + Prettier"
       ],
       "stack": {
@@ -4140,7 +4140,7 @@
           "path": "apps/backend/prisma",
           "name": "Prisma",
           "package": "prisma",
-          "version": "7",
+          "version": "8",
           "notes": [
             "schema",
             "migrations"
@@ -4148,7 +4148,7 @@
         },
         "database": {
           "name": "PostgreSQL",
-          "version": "16",
+          "version": "19",
           "port": 5432
         }
       },
@@ -4193,7 +4193,7 @@
       "auth": [
         "jwt"
       ],
-      "description": "Vue 3 (Vite) SPA + Express 5 REST API + PostgreSQL 16 + Drizzle ORM",
+      "description": "Vue 3 (Vite) SPA + Express 5 REST API + PostgreSQL 19 + Drizzle ORM",
       "features": [
         "Turborepo monorepo",
         "Vue 3 + Vite — fast HMR, SPA",
@@ -4202,7 +4202,7 @@
         "Rate limiting per client IP (express-rate-limit)",
         "Zod request validation",
         "Drizzle ORM + drizzle-kit migrations",
-        "PostgreSQL 16 via Docker Compose",
+        "PostgreSQL 19 via Docker Compose",
         "TypeScript strict — ESLint + Prettier"
       ],
       "stack": {
@@ -4261,7 +4261,7 @@
         },
         "database": {
           "name": "PostgreSQL",
-          "version": "16",
+          "version": "19",
           "port": 5432
         }
       },
@@ -4306,7 +4306,7 @@
       "auth": [
         "jwt"
       ],
-      "description": "Vue 3 (Vite) SPA + Express 5 REST API + MongoDB 7 + Mongoose 9",
+      "description": "Vue 3 (Vite) SPA + Express 5 REST API + MongoDB 9 + Mongoose 9",
       "features": [
         "Turborepo monorepo",
         "Vue 3 + Vite — fast HMR, SPA",
@@ -4315,7 +4315,7 @@
         "Rate limiting per client IP (express-rate-limit)",
         "Zod request validation",
         "Mongoose 9 ODM + schema models",
-        "MongoDB 7 via Docker Compose",
+        "MongoDB 9 via Docker Compose",
         "TypeScript strict — ESLint + Prettier"
       ],
       "stack": {
@@ -4374,7 +4374,7 @@
         },
         "database": {
           "name": "MongoDB",
-          "version": "7",
+          "version": "9",
           "port": 27017
         }
       },
@@ -4534,7 +4534,7 @@
       "auth": [
         "jwt"
       ],
-      "description": "Vue 3 (Vite) SPA + Hono 5 REST API + PostgreSQL 16 + Prisma 7",
+      "description": "Vue 3 (Vite) SPA + Hono 5 REST API + PostgreSQL 19 + Prisma 8",
       "features": [
         "Turborepo monorepo",
         "Vue 3 + Vite — fast HMR, SPA",
@@ -4542,8 +4542,8 @@
         "Hono 5 on Node.js — small, fast, Web-standard API",
         "Rate limiting per client IP (hono-rate-limiter)",
         "Zod request validation",
-        "Prisma 7 ORM + migrations",
-        "PostgreSQL 16 via Docker Compose",
+        "Prisma 8 ORM + migrations",
+        "PostgreSQL 19 via Docker Compose",
         "TypeScript strict — ESLint + Prettier"
       ],
       "stack": {
@@ -4594,7 +4594,7 @@
           "path": "apps/backend/prisma",
           "name": "Prisma",
           "package": "prisma",
-          "version": "7",
+          "version": "8",
           "notes": [
             "schema",
             "migrations"
@@ -4602,7 +4602,7 @@
         },
         "database": {
           "name": "PostgreSQL",
-          "version": "16",
+          "version": "19",
           "port": 5432
         }
       },
@@ -4647,7 +4647,7 @@
       "auth": [
         "jwt"
       ],
-      "description": "Vue 3 (Vite) SPA + Hono 5 REST API + PostgreSQL 16 + Drizzle ORM",
+      "description": "Vue 3 (Vite) SPA + Hono 5 REST API + PostgreSQL 19 + Drizzle ORM",
       "features": [
         "Turborepo monorepo",
         "Vue 3 + Vite — fast HMR, SPA",
@@ -4656,7 +4656,7 @@
         "Rate limiting per client IP (hono-rate-limiter)",
         "Zod request validation",
         "Drizzle ORM + drizzle-kit migrations",
-        "PostgreSQL 16 via Docker Compose",
+        "PostgreSQL 19 via Docker Compose",
         "TypeScript strict — ESLint + Prettier"
       ],
       "stack": {
@@ -4715,7 +4715,7 @@
         },
         "database": {
           "name": "PostgreSQL",
-          "version": "16",
+          "version": "19",
           "port": 5432
         }
       },
@@ -4760,7 +4760,7 @@
       "auth": [
         "jwt"
       ],
-      "description": "Vue 3 (Vite) SPA + Hono 5 REST API + MongoDB 7 + Mongoose 9",
+      "description": "Vue 3 (Vite) SPA + Hono 5 REST API + MongoDB 9 + Mongoose 9",
       "features": [
         "Turborepo monorepo",
         "Vue 3 + Vite — fast HMR, SPA",
@@ -4769,7 +4769,7 @@
         "Rate limiting per client IP (hono-rate-limiter)",
         "Zod request validation",
         "Mongoose 9 ODM + schema models",
-        "MongoDB 7 via Docker Compose",
+        "MongoDB 9 via Docker Compose",
         "TypeScript strict — ESLint + Prettier"
       ],
       "stack": {
@@ -4828,7 +4828,7 @@
         },
         "database": {
           "name": "MongoDB",
-          "version": "7",
+          "version": "9",
           "port": 27017
         }
       },
@@ -4988,7 +4988,7 @@
       "auth": [
         "jwt"
       ],
-      "description": "Vue 3 (Vite) SPA + Fastify 5 REST API + PostgreSQL 16 + Prisma 7",
+      "description": "Vue 3 (Vite) SPA + Fastify 5 REST API + PostgreSQL 19 + Prisma 8",
       "features": [
         "Turborepo monorepo",
         "Vue 3 + Vite — fast HMR, SPA",
@@ -4996,8 +4996,8 @@
         "Fastify 5 — fast, low overhead",
         "Rate limiting per client IP (@fastify/rate-limit)",
         "Zod request validation",
-        "Prisma 7 ORM + migrations",
-        "PostgreSQL 16 via Docker Compose",
+        "Prisma 8 ORM + migrations",
+        "PostgreSQL 19 via Docker Compose",
         "TypeScript strict — ESLint + Prettier"
       ],
       "stack": {
@@ -5048,7 +5048,7 @@
           "path": "apps/backend/prisma",
           "name": "Prisma",
           "package": "prisma",
-          "version": "7",
+          "version": "8",
           "notes": [
             "schema",
             "migrations"
@@ -5056,7 +5056,7 @@
         },
         "database": {
           "name": "PostgreSQL",
-          "version": "16",
+          "version": "19",
           "port": 5432
         }
       },
@@ -5101,7 +5101,7 @@
       "auth": [
         "jwt"
       ],
-      "description": "Vue 3 (Vite) SPA + Fastify 5 REST API + PostgreSQL 16 + Drizzle ORM",
+      "description": "Vue 3 (Vite) SPA + Fastify 5 REST API + PostgreSQL 19 + Drizzle ORM",
       "features": [
         "Turborepo monorepo",
         "Vue 3 + Vite — fast HMR, SPA",
@@ -5110,7 +5110,7 @@
         "Rate limiting per client IP (@fastify/rate-limit)",
         "Zod request validation",
         "Drizzle ORM + drizzle-kit migrations",
-        "PostgreSQL 16 via Docker Compose",
+        "PostgreSQL 19 via Docker Compose",
         "TypeScript strict — ESLint + Prettier"
       ],
       "stack": {
@@ -5169,7 +5169,7 @@
         },
         "database": {
           "name": "PostgreSQL",
-          "version": "16",
+          "version": "19",
           "port": 5432
         }
       },
@@ -5214,7 +5214,7 @@
       "auth": [
         "jwt"
       ],
-      "description": "Vue 3 (Vite) SPA + Fastify 5 REST API + MongoDB 7 + Mongoose 9",
+      "description": "Vue 3 (Vite) SPA + Fastify 5 REST API + MongoDB 9 + Mongoose 9",
       "features": [
         "Turborepo monorepo",
         "Vue 3 + Vite — fast HMR, SPA",
@@ -5223,7 +5223,7 @@
         "Rate limiting per client IP (@fastify/rate-limit)",
         "Zod request validation",
         "Mongoose 9 ODM + schema models",
-        "MongoDB 7 via Docker Compose",
+        "MongoDB 9 via Docker Compose",
         "TypeScript strict — ESLint + Prettier"
       ],
       "stack": {
@@ -5282,7 +5282,7 @@
         },
         "database": {
           "name": "MongoDB",
-          "version": "7",
+          "version": "9",
           "port": 27017
         }
       },

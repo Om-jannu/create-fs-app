@@ -6,7 +6,7 @@ The connection string is `DATABASE_URL` in `apps/backend/.env`.
 Start the database with Docker Compose: `docker compose up -d postgres`.
 <!-- end -->
 <!-- if not docker -->
-A PostgreSQL 16 server must be running; point `DATABASE_URL` at it.
+A PostgreSQL 19 server must be running; point `DATABASE_URL` at it.
 <!-- end -->
 
 ```bash

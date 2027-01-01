@@ -1,7 +1,7 @@
 {
   "dependencies": {
     "@hono/node-server": "^2.2.0",
-    "hono": "^5.0.6",
+    "hono": "^5.0.8",
     "hono-rate-limiter": "^0.5.5",
     "proxy-addr": "^2.0.8",
     "zod": "^4.6.7"
@@ -10,7 +10,7 @@
     "@types/proxy-addr": "^2.0.3",
     "@types/supertest": "^7.2.1",
     "supertest": "^7.3.2",
-    "tsx": "^4.23.16",
+    "tsx": "^4.23.18",
     "typescript": "^6.0.3"
   },
   "scripts": {

@@ -6,7 +6,7 @@ exports[`renderers (plain checks) > ASCII glyphs for legacy consoles 1`] = `
   |- packages/*             eslint-config - typescript-config
   |- apps/backend           Express 5   :3001   Zod - rate limit - JWT /auth
   |- apps/backend/src/data  Mongoose 9          schemas - timestamps
-  \`- database               MongoDB 7   :27017  docker compose"
+  \`- database               MongoDB 9   :27017  docker compose"
 `;
 
 exports[`renderers (plain) > error: missing options 1`] = `
@@ -48,8 +48,8 @@ exports[`renderers (plain) > layer log: nextjs-nestjs-postgresql-prisma (npm, do
   ├─ apps/frontend        Next.js 16     :3000  App Router · Tailwind CSS 4
   ├─ packages/*           eslint-config · typescript-config
   ├─ apps/backend         NestJS 12      :3001  Swagger · rate limit · JWT /auth
-  ├─ apps/backend/prisma  Prisma 7              schema · migrations
-  └─ database             PostgreSQL 16  :5432  docker compose"
+  ├─ apps/backend/prisma  Prisma 8              schema · migrations
+  └─ database             PostgreSQL 19  :5432  docker compose"
 `;
 
 exports[`renderers (plain) > root help 1`] = `
@@ -115,7 +115,7 @@ Examples
 
 exports[`renderers (plain) > template info 1`] = `
 "turborepo-nextjs-nestjs-postgresql-prisma  official
-Next.js 16 App Router + NestJS 12 REST API + PostgreSQL 16 + Prisma 7
+Next.js 16 App Router + NestJS 12 REST API + PostgreSQL 19 + Prisma 8
 ID:  e5f7cc74-816b-4b24-819b-b7478a917ac1
 
   turborepo-nextjs-nestjs-postgresql-prisma
@@ -123,16 +123,16 @@ ID:  e5f7cc74-816b-4b24-819b-b7478a917ac1
   ├─ apps/frontend        Next.js 16     :3000  App Router · Tailwind CSS 4
   ├─ packages/*           eslint-config · typescript-config
   ├─ apps/backend         NestJS 12      :3001  Swagger · rate limit
-  ├─ apps/backend/prisma  Prisma 7              schema · migrations
-  └─ database             PostgreSQL 16  :5432  docker compose
+  ├─ apps/backend/prisma  Prisma 8              schema · migrations
+  └─ database             PostgreSQL 19  :5432  docker compose
 
   ✓ Turborepo monorepo
   ✓ Next.js 16 (App Router, Tailwind CSS v4)
   ✓ NestJS 12 — modular, decorators, DI
   ✓ Rate limiting per client IP (@nestjs/throttler)
   ✓ Swagger / OpenAPI docs at /api
-  ✓ Prisma 7 ORM + migrations
-  ✓ PostgreSQL 16 via Docker Compose
+  ✓ Prisma 8 ORM + migrations
+  ✓ PostgreSQL 19 via Docker Compose
   ✓ TypeScript strict — ESLint + Prettier
 
 Create it:
@@ -243,8 +243,8 @@ exports[`renderers (truecolor) > layer log: nextjs-nestjs-postgresql-prisma (npm
 [2m  ├─[22m [38;2;46;196;182mapps/frontend[39m        Next.js 16     :3000  [2mApp Router · Tailwind CSS 4[22m
 [2m  ├─[22m packages/*           [2meslint-config · typescript-config[22m
 [2m  ├─[22m [38;2;255;122;82mapps/backend[39m         NestJS 12      :3001  [2mSwagger · rate limit · JWT /auth[22m
-[2m  ├─[22m [38;2;194;161;115mapps/backend/prisma[39m  Prisma 7              [2mschema · migrations[22m
-[2m  └─[22m [38;2;194;161;115mdatabase[39m             PostgreSQL 16  :5432  [2mdocker compose[22m"
+[2m  ├─[22m [38;2;194;161;115mapps/backend/prisma[39m  Prisma 8              [2mschema · migrations[22m
+[2m  └─[22m [38;2;194;161;115mdatabase[39m             PostgreSQL 19  :5432  [2mdocker compose[22m"
 `;
 
 exports[`renderers (truecolor) > root help 1`] = `
@@ -310,7 +310,7 @@ Create a full-stack monorepo application
 
 exports[`renderers (truecolor) > template info 1`] = `
 "[1mturborepo-nextjs-nestjs-postgresql-prisma[22m  [32mofficial[39m
-Next.js 16 App Router + NestJS 12 REST API + PostgreSQL 16 + Prisma 7
+Next.js 16 App Router + NestJS 12 REST API + PostgreSQL 19 + Prisma 8
 [2mID:  e5f7cc74-816b-4b24-819b-b7478a917ac1[22m
 
   [1mturborepo-nextjs-nestjs-postgresql-prisma[22m
@@ -318,16 +318,16 @@ Next.js 16 App Router + NestJS 12 REST API + PostgreSQL 16 + Prisma 7
 [2m  ├─[22m [38;2;46;196;182mapps/frontend[39m        Next.js 16     :3000  [2mApp Router · Tailwind CSS 4[22m
 [2m  ├─[22m packages/*           [2meslint-config · typescript-config[22m
 [2m  ├─[22m [38;2;255;122;82mapps/backend[39m         NestJS 12      :3001  [2mSwagger · rate limit[22m
-[2m  ├─[22m [38;2;194;161;115mapps/backend/prisma[39m  Prisma 7              [2mschema · migrations[22m
-[2m  └─[22m [38;2;194;161;115mdatabase[39m             PostgreSQL 16  :5432  [2mdocker compose[22m
+[2m  ├─[22m [38;2;194;161;115mapps/backend/prisma[39m  Prisma 8              [2mschema · migrations[22m
+[2m  └─[22m [38;2;194;161;115mdatabase[39m             PostgreSQL 19  :5432  [2mdocker compose[22m
 
   [32m✓[39m Turborepo monorepo
   [32m✓[39m Next.js 16 (App Router, Tailwind CSS v4)
   [32m✓[39m NestJS 12 — modular, decorators, DI
   [32m✓[39m Rate limiting per client IP (@nestjs/throttler)
   [32m✓[39m Swagger / OpenAPI docs at /api
-  [32m✓[39m Prisma 7 ORM + migrations
-  [32m✓[39m PostgreSQL 16 via Docker Compose
+  [32m✓[39m Prisma 8 ORM + migrations
+  [32m✓[39m PostgreSQL 19 via Docker Compose
   [32m✓[39m TypeScript strict — ESLint + Prettier
 
 [2mCreate it:[22m

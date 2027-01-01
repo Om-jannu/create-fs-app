@@ -88,7 +88,7 @@ describe('registry.v4.json', () => {
     }
   });
 
-  it('keeps the data of the 12 original stacks, except two corrected facts', () => {
+  it('keeps the data of the 12 original stacks, except the corrected facts, Prisma 8 and the database majors', () => {
     const corrected = new Set([
       // feature line named @nestjs/mongoose, but no part uses it
       'turborepo-nextjs-nestjs-mongodb-mongoose',
@@ -99,6 +99,14 @@ describe('registry.v4.json', () => {
     for (const key of ORIGINAL_KEYS) {
       const a = structuredClone(v3.official[key]!);
       const b = structuredClone(v4.official[key]!);
+      // the compose images moved to PostgreSQL 19 and MongoDB 9 (no other fact changed)
+      const dbName = key.includes('postgresql') ? 'PostgreSQL' : key.includes('mongodb') ? 'MongoDB' : '';
+      if (dbName) {
+        const [from, to] = dbName === 'PostgreSQL' ? ['16', '19'] : ['7', '9'];
+        a.description = a.description.replace(`${dbName} ${from}`, `${dbName} ${to}`);
+        a.features = a.features.map(f => f.replace(`${dbName} ${from}`, `${dbName} ${to}`));
+        a.layers!.database!.version = to;
+      }
       if (corrected.has(key)) {
         if (key.endsWith('mongoose')) {
           expect(b.features.filter(f => !a.features.includes(f)), key).toEqual(['Mongoose 9 ODM + schema models']);
@@ -107,6 +115,12 @@ describe('registry.v4.json', () => {
           expect(b.layers!.orm.path, key).toBe('apps/backend/src/data');
           a.layers!.orm.path = b.layers!.orm.path;
         }
+      }
+      if (key.endsWith('prisma')) {
+        // the registry.json text is Prisma 7; the Prisma part moved to Prisma 8 (no other fact changed)
+        a.description = a.description.replace('Prisma 7', 'Prisma 8');
+        a.features = a.features.map(f => f.replace('Prisma 7', 'Prisma 8'));
+        a.layers!.orm.version = '8';
       }
       expect(b, key).toEqual(a);
     }

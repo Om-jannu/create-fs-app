@@ -78,12 +78,12 @@ describe('stack table and summary', () => {
     expect(table).toContain('| Monorepo | Turborepo 2');
     expect(table).toMatch(/\| Frontend \| Next\.js 16 · App Router · Tailwind CSS 4 +\|/);
     expect(table).toMatch(/\| Backend +\| NestJS 12 · Swagger · rate limit +\|/);
-    expect(table).toMatch(/\| ORM +\| Prisma 7 +\|/);
-    expect(table).toMatch(/\| Database +\| PostgreSQL 16 \(Docker Compose\) +\|/);
+    expect(table).toMatch(/\| ORM +\| Prisma 8 +\|/);
+    expect(table).toMatch(/\| Database +\| PostgreSQL 19 \(Docker Compose\) +\|/);
     expect(table).toContain('| Language | TypeScript (strict)');
   });
   it('leaves Docker Compose out without Docker, and for a database without a service', () => {
-    expect(buildStackTable(NEST_PRISMA, '2', false)).toMatch(/\| Database +\| PostgreSQL 16 +\|/);
+    expect(buildStackTable(NEST_PRISMA, '2', false)).toMatch(/\| Database +\| PostgreSQL 19 +\|/);
     expect(buildStackTable(SQLITE, '2', true)).toMatch(/\| Database +\| SQLite \(libSQL, apps\/backend\/dev\.db\) +\|/);
   });
   it('names the layers in the summary', () => {
@@ -146,9 +146,9 @@ describe('README of a composed project', () => {
   it('--no-docker leaves no Docker instruction and says to bring your own database', async () => {
     const readme = await scaffold(NEST_PRISMA, { docker: false });
     expect(readme).not.toMatch(/docker|compose/i);
-    expect(readme).toContain('- A running PostgreSQL 16 server');
+    expect(readme).toContain('- A running PostgreSQL 19 server');
     expect(readme).toContain('### Database\n');
-    expect(readme).toMatch(/\| Database +\| PostgreSQL 16 +\|/);
+    expect(readme).toMatch(/\| Database +\| PostgreSQL 19 +\|/);
   });
   it('--no-eslint and --no-prettier drop their script rows', async () => {
     const readme = await scaffold(NEST_PRISMA, { eslint: false, prettier: false });

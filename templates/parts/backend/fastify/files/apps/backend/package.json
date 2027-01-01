@@ -6,7 +6,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "tsx": "^4.23.16",
+    "tsx": "^4.23.18",
     "typescript": "^6.0.3"
   },
   "scripts": {

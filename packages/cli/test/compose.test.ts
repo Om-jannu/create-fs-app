@@ -143,11 +143,11 @@ describe('composeProject', () => {
     const parts = makeParts({
       ...base,
       ...part('data', 'postgresql-prisma'),
-      'data/postgresql-prisma/compose.service.yml': '  postgres:\n    image: postgres:16-alpine\n',
+      'data/postgresql-prisma/compose.service.yml': '  postgres:\n    image: postgres:19-alpine\n',
       'data/postgresql-prisma/compose.volumes.yml': '  postgres_data:\n',
     });
     const { read } = await compose(parts, { base: 'turborepo', data: 'postgresql-prisma' });
-    expect(read('docker-compose.yml')).toBe('services:\n  postgres:\n    image: postgres:16-alpine\nvolumes:\n  postgres_data:\n');
+    expect(read('docker-compose.yml')).toBe('services:\n  postgres:\n    image: postgres:19-alpine\nvolumes:\n  postgres_data:\n');
     const none = await compose(makeParts({ ...base, ...part('data', 'sqlite-drizzle') }), { base: 'turborepo', data: 'sqlite-drizzle' });
     expect(none.result.files).not.toContain('docker-compose.yml');
   });
