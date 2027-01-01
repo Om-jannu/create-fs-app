@@ -412,10 +412,21 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v7
 
+      - name: Setup pnpm (version from root package.json "packageManager")
+        uses: pnpm/action-setup@v6
+
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
           node-version: '22'
+          cache: 'pnpm'
+
+      # The validator composes every stack from templates/parts with the built CLI (dist/core/compose.js)
+      - name: Install CLI dependencies
+        run: pnpm install --frozen-lockfile --filter create-fs-app...
+
+      - name: Build CLI
+        run: pnpm --filter create-fs-app run build
 
       - name: Validate registry.json
         run: node templates/scripts/validate-registry.mjs

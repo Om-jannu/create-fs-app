@@ -6,15 +6,17 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-const PASSWORD = 'correct horse';
+// Secret and password are generated per run, so no credential is written into the repository
+const password = (): string => process.env.AUTH_TEST_PASSWORD!;
 
 // Set before the modules are imported. The hash has the format of scripts/hash-password.mjs.
 vi.hoisted(async () => {
-  const { randomBytes, scryptSync } = await import('node:crypto');
+  const { randomBytes, randomUUID, scryptSync } = await import('node:crypto');
   const salt = randomBytes(16);
-  process.env.JWT_SECRET = 'test-secret';
+  process.env.JWT_SECRET = randomUUID();
+  process.env.AUTH_TEST_PASSWORD = randomUUID();
   process.env.AUTH_USER_EMAIL = 'admin@example.com';
-  process.env.AUTH_USER_PASSWORD_HASH = `scrypt:${salt.toString('hex')}:${scryptSync('correct horse', salt, 64).toString('hex')}`;
+  process.env.AUTH_USER_PASSWORD_HASH = `scrypt:${salt.toString('hex')}:${scryptSync(process.env.AUTH_TEST_PASSWORD!, salt, 64).toString('hex')}`;
   process.env.AUTH_RATE_LIMIT_MAX = '5';
 });
 
@@ -55,13 +57,13 @@ describe('auth routes', () => {
     expect(bad.body).toMatchObject({ message: 'Invalid email or password' });
     expect((await login({ email: 'not-an-email' })).status).toBe(400);
 
-    const ok = await login({ email: 'admin@example.com', password: PASSWORD });
+    const ok = await login({ email: 'admin@example.com', password: password() });
     expect(ok.status).toBe(200);
     expect(typeof ok.body.access_token).toBe('string');
   });
 
   it('returns the user on /auth/me for a valid token', async () => {
-    const ok = await login({ email: 'admin@example.com', password: PASSWORD });
+    const ok = await login({ email: 'admin@example.com', password: password() });
     const me = await request(app.getHttpServer()).get('/auth/me').set('Authorization', `Bearer ${ok.body.access_token}`);
     expect(me.status).toBe(200);
     expect(me.body).toEqual({ user: expect.objectContaining({ sub: 'admin@example.com', email: 'admin@example.com' }) });
