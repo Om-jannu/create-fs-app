@@ -1,7 +1,7 @@
 {
   "name": "create-fs-app",
-  "version": "3.3.0",
-  "description": "Create a full-stack TypeScript monorepo from one command: a frontend, a backend and a database, already connected.",
+  "version": "3.4.0",
+  "description": "Create a full-stack TypeScript monorepo from one command: 48 stacks, optional JWT login and an AGENTS.md for coding agents.",
   "main": "./dist/index.js",
   "bin": {
     "create-fs-app": "dist/index.js"
@@ -56,7 +56,13 @@
     "prisma",
     "drizzle",
     "mongoose",
-    "docker"
+    "docker",
+    "jwt",
+    "agents",
+    "agents-md",
+    "ai",
+    "claude-code",
+    "cursor"
   ],
   "author": "Om Jannu",
   "license": "ISC",
