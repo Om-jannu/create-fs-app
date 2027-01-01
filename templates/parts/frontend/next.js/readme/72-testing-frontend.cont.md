@@ -1,0 +1,1 @@
+- `apps/frontend/__tests__/page.test.tsx`: renders the home page (`src/app/page.tsx`) with React Testing Library in jsdom, with `fetch` stubbed, and checks the brand and the backend status line.

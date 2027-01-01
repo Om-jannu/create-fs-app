@@ -1,0 +1,3 @@
+## Rate limiting
+
+Every route except `GET /health` is rate limited per client IP with [`express-rate-limit`](https://github.com/express-rate-limit/express-rate-limit), 100 requests per minute by default. Responses carry `RateLimit-Limit`, `RateLimit-Remaining` and `RateLimit-Reset` headers; over the limit the backend answers `429 Too Many Requests` with `Retry-After`. The limiter is in `apps/backend/src/middleware/rate-limit.ts` and is registered in `apps/backend/src/app.ts`; give a route its own, stricter limit by adding another `rateLimit()` in front of it. Change the limits in `apps/backend/.env`:

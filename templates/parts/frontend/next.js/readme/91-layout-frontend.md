@@ -1,0 +1,1 @@
+- `apps/frontend`: Next.js app

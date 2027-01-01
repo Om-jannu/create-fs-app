@@ -164,6 +164,37 @@ describe('composeProject', () => {
     expect(read('README.md')).toBe('# my-app\n\n## Database\n\n## License\n');
   });
 
+  it('takes README sections from variants/ folders only when the variant applies, and never copies them', async () => {
+    const tree = {
+      ...base,
+      ...part('data', 'postgresql-drizzle', { capabilities: ['docker'] }),
+      ...part('data', 'sqlite-drizzle'),
+      ...part('backend', 'express'),
+      'base/turborepo/readme/10-intro.md': '# my-app\n',
+      'base/turborepo/variants/capability=docker/readme/50-docker.md': '## Docker\n',
+      'base/turborepo/variants/capability=docker/.dockerignore': 'node_modules\n',
+      'backend/express/variants/data=sqlite-drizzle/readme/60-sqlite.md': '## SQLite note\n',
+    };
+    const withDocker = await compose(makeParts(tree), { base: 'turborepo', backend: 'express', data: 'postgresql-drizzle' });
+    expect(withDocker.read('README.md')).toBe('# my-app\n\n## Docker\n');
+    expect(withDocker.result.files).toContain('.dockerignore');
+    expect(withDocker.result.files.some(f => f.startsWith('readme/'))).toBe(false);
+    const sqlite = await compose(makeParts(tree), { base: 'turborepo', backend: 'express', data: 'sqlite-drizzle' });
+    expect(sqlite.read('README.md')).toBe('# my-app\n\n## SQLite note\n');
+    expect(sqlite.result.files).not.toContain('.dockerignore');
+    expect(sqlite.result.files.some(f => f.startsWith('readme/'))).toBe(false);
+  });
+  it('joins a *.cont.md README section to the previous one with a single newline', async () => {
+    const parts = makeParts({
+      ...base,
+      ...part('data', 'sqlite-drizzle'),
+      'base/turborepo/readme/10-table.md': '| a |\n|---|\n| 1 |\n',
+      'data/sqlite-drizzle/readme/11-rows.cont.md': '| 2 |\n',
+      'base/turborepo/readme/20-after.md': 'After\n',
+    });
+    const { read } = await compose(parts, { base: 'turborepo', data: 'sqlite-drizzle' });
+    expect(read('README.md')).toBe('| a |\n|---|\n| 1 |\n| 2 |\n\nAfter\n');
+  });
   it('reports a missing part, a bad manifest, an unmet requirement and an unknown catalog entry', async () => {
     await expect(compose(makeParts(base), { base: 'turborepo', backend: 'nope' })).rejects.toThrow(/No part "nope" for backend/);
     await expect(compose(makeParts({ ...base, 'backend/x/part.json': { name: 'y', slot: 'backend' } }), { base: 'turborepo', backend: 'x' }))

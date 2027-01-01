@@ -13,6 +13,7 @@ import { getTemplateFromCache } from './template-cache.js';
 import { describeJwtAuth, generateJwtAuth, jwtFiles, supportsAuth } from './auth/jwt.js';
 import { randomUUID } from 'crypto';
 import { composeProject } from './compose.js';
+import { renderReadme } from './readme.js';
 import { applyWelcome, supportsWelcome, welcomeEntry, welcomeFiles } from './welcome.js';
 
 /**
@@ -151,6 +152,8 @@ export async function customizeTemplate(
   // 3. ESLint / Prettier / Docker toggles (official and contributed only)
   if (!custom) {
     await applyToggles(targetDir, config);
+    // The README of a composed project has markers that depend on the toggles and the package manager
+    if (options.template?.parts) await renderReadme(targetDir, config, options.template);
   }
 
   // 4. GitHub Actions CI

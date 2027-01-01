@@ -1,0 +1,2 @@
+- `apps/backend/test/health.test.ts`: `GET /health` answers `200` with `status: "ok"` (on a Node server from `@hono/node-server`).
+- `apps/backend/test/users.test.ts`: the `/users` routes against the in-memory repository in `apps/backend/test/support/in-memory-user-repository.ts`: create, list, read, update and delete a user, `400` for an invalid body and `409` for a duplicate email. No database is involved.

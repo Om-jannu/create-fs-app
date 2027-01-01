@@ -21,6 +21,7 @@
     "lint:fix": "eslint . --fix",
     "typecheck": "tsc --noEmit && tsc -p welcome",
     "test": "vitest run",
+    "check:readmes": "node ../../templates/scripts/check-readmes.mjs",
     "test:e2e-templates": "node scripts/e2e-templates.mjs",
     "test:e2e-docker": "node scripts/e2e-docker.mjs",
     "sync-registry": "node scripts/sync-registry.mjs",

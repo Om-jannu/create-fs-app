@@ -1,0 +1,3 @@
+## Rate limiting
+
+Every route except `GET /health` is rate limited per client IP with [`@fastify/rate-limit`](https://github.com/fastify/fastify-rate-limit), 100 requests per minute by default. Responses carry `RateLimit-Limit`, `RateLimit-Remaining` and `RateLimit-Reset` headers; over the limit the backend answers `429 Too Many Requests` with `Retry-After`. The plugin is registered in `apps/backend/src/app.ts` with the options from `apps/backend/src/lib/rate-limit.ts`. Opt a route out with `config: { rateLimit: false }` or give it its own limit with `config: { rateLimit: { max, timeWindow } }`. Change the limits in `apps/backend/.env`:

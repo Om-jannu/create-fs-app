@@ -15,7 +15,12 @@
  *                        manifest "capabilities" (e.g. every Dockerfile needs "docker")
  *   compose.service.yml  a docker-compose service (2-space indented, under "services:")
  *   compose.volumes.yml  named volumes (2-space indented, under "volumes:")
- *   readme/<NN>-*.md     README sections, ordered by file name across all parts
+ *   readme/<NN>-*.md     README sections, ordered by file name across all parts. A variants/<...>/
+ *                        folder may have its own readme/ folder (sections used only when that
+ *                        variant applies, e.g. the Docker section under variants/capability=docker);
+ *                        it is not copied into the project. A section named *.cont.md continues
+ *                        the previous section (joined by one newline, for table rows, list items
+ *                        and the rest of a paragraph); any other section is a new block.
  *
  * Merge rules (a path two parts both provide):
  *   package.json, turbo.json   deep merge; arrays are unioned; dependency maps are
@@ -197,9 +202,14 @@ export async function composeProject(partsDir: string, selection: PartSelection,
       if (otherSlot !== slot) roots.push(path.join(partDir, 'variants', `${otherSlot}=${otherName}`));
     }
     for (const capability of [...capabilities].sort()) roots.push(path.join(partDir, 'variants', `capability=${capability}`));
-    for (const root of roots) {
+    for (const [index, root] of roots.entries()) {
+      const isVariant = index > 0; // roots[0] is files/
+      if (isVariant) {
+        for (const file of await walk(path.join(root, 'readme'))) readmes.push({ name: path.basename(file), file });
+      }
       for (const file of await walk(root)) {
         const rel = toPosix(path.relative(root, file));
+        if (isVariant && rel.startsWith('readme/')) continue; // README sections, not project files
         const list = contributions.get(rel) ?? [];
         list.push({ from: `${slot}/${name}`, absolute: file, overrides });
         contributions.set(rel, list);
@@ -273,8 +283,13 @@ export async function composeProject(partsDir: string, selection: PartSelection,
   }
 
   if (readmes.length > 0) {
-    const sections = await Promise.all(readmes.sort((a, b) => a.name.localeCompare(b.name)).map(r => fs.readFile(r.file, 'utf-8')));
-    await write('README.md', sections.map(s => s.replace(/\s+$/, '')).join('\n\n') + '\n');
+    const ordered = readmes.sort((a, b) => a.name.localeCompare(b.name));
+    let text = '';
+    for (const [i, section] of ordered.entries()) {
+      const body = (await fs.readFile(section.file, 'utf-8')).replace(/\s+$/, '');
+      text += i === 0 ? body : (section.name.endsWith('.cont.md') ? '\n' : '\n\n') + body;
+    }
+    await write('README.md', text + '\n');
   }
 
   return { files: written.sort(), parts: order.map(([slot, name]) => `${slot}/${name}`) };

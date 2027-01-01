@@ -1,0 +1,3 @@
+## Rate limiting
+
+Every route except `GET /health` is rate limited per client IP with [`@nestjs/throttler`](https://github.com/nestjs/throttler), 100 requests per minute by default. The throttler counts each route separately. Responses within the limit carry `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset` headers; over the limit the backend answers `429 Too Many Requests` with `Retry-After`. `ThrottlerGuard` is registered globally in `apps/backend/src/app.module.ts` with the options from `apps/backend/src/rate-limit.ts`. Opt a route out with `@SkipThrottle()` or give it its own limit with `@Throttle()`. Change the limits in `apps/backend/.env`:
