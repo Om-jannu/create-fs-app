@@ -38,7 +38,7 @@ import {
 } from '../core/template-registry.js';
 import { loadRegistry, clearRegistryCache } from '../core/registry-fetch.js';
 import { STACK_FIELDS, availableOptions, describeStack } from '../core/stack.js';
-import { AUTH_SUPPORT } from '../core/auth/jwt.js';
+import { authBackends } from '../core/auth/support.js';
 import { assertValidProjectName } from '../utils/validation.js';
 import { Logger } from '../utils/logger.js';
 import {
@@ -75,7 +75,7 @@ function addStackOptions(cmd: Command): Command {
     .addOption(opt('--backend <framework>', `Backend framework (${valuesHelp('backend')})`, 'Stack'))
     .addOption(opt('--database <db>', `Database (${valuesHelp('database')})`, 'Stack'))
     .addOption(opt('--orm <orm>', `ORM (${valuesHelp('orm')})`, 'Stack'))
-    .addOption(opt('--auth <strategy>', `Auth scaffolding: none | jwt (jwt: ${AUTH_SUPPORT.join(', ')})`, 'Stack'))
+    .addOption(opt('--auth <strategy>', `Auth scaffolding: none | jwt (jwt: ${authBackends().join(', ')})`, 'Stack'))
     .addOption(opt('--package-manager <pm>', 'Package manager (npm, pnpm, yarn)', 'Stack'))
     .addOption(opt('--eslint', 'Keep ESLint (default)', 'Output'))
     .addOption(opt('--no-eslint', 'Remove ESLint configs and lint scripts', 'Output'))

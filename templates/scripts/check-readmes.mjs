@@ -7,8 +7,8 @@
  * <dir> holds registry.json and parts/ (default: $CFA_E2E_TEMPLATES_DIR, else /tmp/dev-templates
  * when it exists, else this repo's templates/). Build the CLI first: `pnpm --filter create-fs-app build`.
  *
- * Matrix: every stack x npm/pnpm/yarn x default and --no-docker, plus --auth jwt for express and
- * nest.js, plus --no-eslint --no-prettier (pnpm only). Each README must:
+ * Matrix: every stack x npm/pnpm/yarn x default and --no-docker, plus --auth jwt for every entry whose
+ * registry `auth` lists jwt (all four backends), plus --no-eslint --no-prettier (pnpm only). Each README must:
  *   - exist, have the expected sections, and contain no {{PLACEHOLDER}} or <!-- marker -->
  *   - mention docker/compose if and only if the project has Docker files
  *   - use only commands of the chosen package manager, and every script it runs must exist in the
@@ -26,7 +26,6 @@ import { fileURLToPath } from 'node:url';
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const cliEntry = path.join(repoRoot, 'packages/cli/dist/index.js');
 const PACKAGE_MANAGERS = ['npm', 'pnpm', 'yarn'];
-const AUTH_BACKENDS = ['express', 'nest.js'];
 const PROJECT = 'readme-app';
 const STACK_FIELDS = ['monorepo', 'frontend', 'backend', 'database', 'orm'];
 
@@ -123,6 +122,16 @@ function checkProject({ dir, key, entry, pm, variant, flags }) {
   for (const h of headings) if (!readme.split('\n').some(l => l.trim() === h)) fail(`missing section "${h}"`);
   if (!hasDocker && readme.includes('## Docker images')) fail('Docker images section in a project without Docker');
   if (!flags.auth && readme.includes('## Authentication')) fail('Authentication section without --auth jwt');
+  if (flags.auth) {
+    const auth = section(readme, '## Authentication') ?? '';
+    const hashCmd = { npm: 'npm run auth:hash-password --workspace', pnpm: 'pnpm --filter', yarn: 'yarn workspace' }[pm];
+    if (!auth.includes(hashCmd) || !auth.includes('auth:hash-password')) fail(`Authentication section does not show auth:hash-password in the ${pm} form`);
+    for (const needle of ['JWT_SECRET', '/auth/login', '/auth/me']) {
+      if (!auth.includes(needle)) fail(`Authentication section does not mention ${needle}`);
+    }
+    if (!exists(dir, 'apps/backend/src/auth/credentials.ts')) fail('--auth jwt project has no apps/backend/src/auth/credentials.ts');
+    if (!packages.get(`${PROJECT}-backend`)?.json.scripts?.['auth:hash-password']) fail('backend package.json has no auth:hash-password script');
+  }
 
   // docker / compose mentions
   if (!hasDocker) {
@@ -231,7 +240,7 @@ async function main() {
     for (const pm of PACKAGE_MANAGERS) {
       jobs.push({ key, entry, pm, variant: 'default', extra: [], flags: { eslint: true, prettier: true, auth: false } });
       jobs.push({ key, entry, pm, variant: 'no-docker', extra: ['--no-docker'], flags: { eslint: true, prettier: true, auth: false } });
-      if (AUTH_BACKENDS.includes(entry.stack.backend)) {
+      if (entry.auth?.includes('jwt')) {
         jobs.push({ key, entry, pm, variant: 'jwt', extra: ['--auth', 'jwt'], flags: { eslint: true, prettier: true, auth: true } });
       }
     }

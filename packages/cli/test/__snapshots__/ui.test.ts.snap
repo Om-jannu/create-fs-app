@@ -63,7 +63,8 @@ Stack
   --backend <framework>    Backend framework (nest.js, express, hono, fastify)
   --database <db>          Database (postgresql, mongodb, sqlite)
   --orm <orm>              ORM (prisma, mongoose, drizzle)
-  --auth <strategy>        Auth scaffolding: none | jwt (jwt: nest.js, express)
+  --auth <strategy>        Auth scaffolding: none | jwt (jwt: nest.js, express,
+                           hono, fastify)
   --package-manager <pm>   Package manager (npm, pnpm, yarn)
   --preset <name>          Use a configuration preset
 
@@ -146,8 +147,8 @@ Next.js
   Express  PostgreSQL · Prisma   JWT available
   Express  MongoDB · Mongoose    JWT available
   NestJS   MongoDB · Mongoose    JWT available
-  Hono     PostgreSQL · Drizzle
-  Fastify  PostgreSQL · Prisma
+  Hono     PostgreSQL · Drizzle  JWT available
+  Fastify  PostgreSQL · Prisma   JWT available
   Express  SQLite · Drizzle      no Docker · JWT available
 React
   Express  MongoDB · Mongoose    JWT available
@@ -218,7 +219,8 @@ Create a full-stack monorepo application
   --backend <framework>    Backend framework (nest.js, express, hono, fastify)
   --database <db>          Database (postgresql, mongodb, sqlite)
   --orm <orm>              ORM (prisma, mongoose, drizzle)
-  --auth <strategy>        Auth scaffolding: none | jwt (jwt: nest.js, express)
+  --auth <strategy>        Auth scaffolding: none | jwt (jwt: nest.js, express,
+                           hono, fastify)
   --package-manager <pm>   Package manager (npm, pnpm, yarn)
   --preset <name>          Use a configuration preset
 
@@ -301,8 +303,8 @@ exports[`renderers (truecolor) > template list 1`] = `
   [38;2;255;122;82mExpress[39m  [38;2;194;161;115mPostgreSQL · Prisma[39m   [2mJWT available[22m
   [38;2;255;122;82mExpress[39m  [38;2;194;161;115mMongoDB · Mongoose[39m    [2mJWT available[22m
   [38;2;255;122;82mNestJS[39m   [38;2;194;161;115mMongoDB · Mongoose[39m    [2mJWT available[22m
-  [38;2;255;122;82mHono[39m     [38;2;194;161;115mPostgreSQL · Drizzle[39m
-  [38;2;255;122;82mFastify[39m  [38;2;194;161;115mPostgreSQL · Prisma[39m
+  [38;2;255;122;82mHono[39m     [38;2;194;161;115mPostgreSQL · Drizzle[39m  [2mJWT available[22m
+  [38;2;255;122;82mFastify[39m  [38;2;194;161;115mPostgreSQL · Prisma[39m   [2mJWT available[22m
   [38;2;255;122;82mExpress[39m  [38;2;194;161;115mSQLite · Drizzle[39m      [2mno Docker · JWT available[22m
 [38;2;46;196;182m[1mReact[22m[39m
   [38;2;255;122;82mExpress[39m  [38;2;194;161;115mMongoDB · Mongoose[39m    [2mJWT available[22m

@@ -42,6 +42,8 @@ export interface RegistryEntry {
   features: string[];
   stack: Stack;
   supports: TemplateSupports;
+  /** Auth strategies the template supports, e.g. ["jwt"]. */
+  auth?: string[];
   node?: string;
   layers?: TemplateLayers;
 }
@@ -80,6 +82,8 @@ export interface CommandOptions {
   stack: Pick<Stack, 'frontend' | 'backend' | 'database' | 'orm'>;
   /** The template's supports.docker; --no-docker is only emitted when true. */
   supportsDocker: boolean;
+  /** The template's auth list includes jwt; --auth jwt is only emitted when true. */
+  supportsAuth?: boolean;
   auth?: AuthStrategy;
   packageManager?: PackageManager;
   eslint?: boolean;

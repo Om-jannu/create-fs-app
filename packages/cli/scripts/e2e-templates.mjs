@@ -31,8 +31,6 @@ const repoRoot = path.resolve(cliRoot, '../..');
 const templatesDir = process.env.CFA_E2E_TEMPLATES_DIR ? path.resolve(process.env.CFA_E2E_TEMPLATES_DIR) : path.join(repoRoot, 'templates');
 const cliEntry = path.join(cliRoot, 'dist/index.js');
 
-// Keep in sync with AUTH_SUPPORT in src/core/auth/jwt.ts.
-const AUTH_SUPPORT = ['nest.js', 'express'];
 const PACKAGE_MANAGERS = ['npm', 'pnpm', 'yarn'];
 const STACK_FIELDS = ['monorepo', 'frontend', 'backend', 'database', 'orm'];
 const STEP_TIMEOUT = 20 * 60 * 1000;
@@ -240,7 +238,7 @@ async function main() {
   const realHome = os.homedir();
   const runs = keys.flatMap(key => {
     const variants = ['plain'];
-    if (args.auth && AUTH_SUPPORT.includes(official[key].stack.backend)) variants.push('jwt');
+    if (args.auth && official[key].auth?.includes('jwt')) variants.push('jwt');
     return variants.map(variant => ({ key, variant }));
   });
 

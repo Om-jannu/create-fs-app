@@ -93,6 +93,11 @@ export const RegistryEntrySchema = z.object({
    * stack.frontend, stack.backend and stack.database + stack.orm.
    */
   source:      z.enum(['folder', 'parts']).default('folder'),
+  /**
+   * Auth strategies the parts engine can add to this stack (templates/parts/auth/<name>).
+   * validate-registry checks it against the auth part's requires.backend.
+   */
+  auth:        z.array(z.enum(['jwt'])).default([]),
 });
 
 export const ContributedEntrySchema = RegistryEntrySchema.extend({
@@ -153,6 +158,8 @@ export interface TemplateMetadata {
    * parts folder (shared by every stack), not at a template folder.
    */
   parts?: PartSelection;
+  /** Auth strategies available for this template (registry `auth`). */
+  auth?: Array<'jwt'>;
 }
 
 /** The part chosen for each slot by a stack (frontend, backend, and database + ORM). */
@@ -208,6 +215,7 @@ export function toTemplates(
       layers:      entry.layers,
       welcome:     entry.welcome,
       parts:       composed ? partsOf(entry.stack) : undefined,
+      auth:        entry.auth,
     };
     if (options.localDir) {
       return { ...base, localPath: path.join(options.localDir, relative) };

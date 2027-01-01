@@ -5,6 +5,7 @@ import { HTTPException } from 'hono/http-exception';
 import { ZodError } from 'zod';
 import { userRoutes } from './routes/users';
 import { apiLimiter } from './lib/rate-limit';
+import { authRoutes } from './auth';
 import { ConflictError, NotFoundError } from './users/user.repository';
 
 // HttpBindings: c.env.incoming is the Node request, used for the client IP in lib/rate-limit.ts
@@ -16,6 +17,7 @@ app.get('/health', (c) => c.json({ status: 'ok' }));
 // Registered after /health, so container health checks are never rate limited
 app.use('*', apiLimiter);
 app.route('/users', userRoutes);
+app.route('/auth', authRoutes);
 
 app.notFound((c) => c.json({ message: 'Not found' }, 404));
 

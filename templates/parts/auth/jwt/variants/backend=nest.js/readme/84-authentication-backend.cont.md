@@ -1,0 +1,1 @@
+The login limit is set with `@Throttle()` from `@nestjs/throttler` in `apps/backend/src/auth/auth.controller.ts` (applied by the global `ThrottlerGuard`). Protect your own routes with `@UseGuards(JwtAuthGuard)` from `apps/backend/src/auth/jwt-auth.guard.ts`.

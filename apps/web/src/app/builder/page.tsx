@@ -33,12 +33,13 @@ export const metadata: Metadata = {
 
 export default function BuilderPage() {
   const builderTemplates: BuilderTemplate[] = templates.map(
-    ({ key, description: about, features, stack, supports, node, layers }) => ({
+    ({ key, description: about, features, stack, supports, auth, node, layers }) => ({
       key,
       description: about,
       features,
       stack,
       supports,
+      auth,
       node,
       layers,
       sourceUrl: templateSourceUrl(key),

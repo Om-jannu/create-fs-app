@@ -29,6 +29,8 @@
  * Checks — official section only:
  *   ✓ No `contributor` field on any official entry
  *   ✓ Template directory exists (error)
+ *   ✓ auth (when present): only "jwt"; needs source "parts"; agrees with templates/parts/auth/jwt/part.json
+ *     requires.backend (listed exactly for the backends it requires) and the variants/backend=<name> folder exists
  *   ✓ At most one official entry per 5-segment base key
  *   ✓ At most one official entry per stack
  *   ✓ node and layers are present
@@ -306,6 +308,36 @@ async function main() {
               if (typeof n !== 'string' || !n.trim()) fail(`${lctx}.notes[${i}] must be a non-empty string`);
             });
           }
+        }
+      }
+    }
+    // auth: which auth parts the stack offers, tied to templates/parts/auth/<name>/part.json
+    if ('auth' in entry) {
+      if (!Array.isArray(entry.auth) || entry.auth.some(a => a !== 'jwt')) {
+        fail(`${ctx}: auth must be an array containing only "jwt"`);
+      } else if (entry.auth.length > 0 && entry.source !== 'parts') {
+        fail(`${ctx}: auth needs source "parts" (the auth part is composed with the project)`);
+      }
+    }
+    if (entry.source === 'parts' && isPlainObject(entry.stack) && (section === 'official' || 'auth' in entry)) {
+      const jwtDir = path.join(TEMPLATES_ROOT, 'parts', 'auth', 'jwt');
+      const manifestText = await readText(path.join(jwtDir, 'part.json'));
+      const backend = entry.stack.backend;
+      const listed = Array.isArray(entry.auth) && entry.auth.includes('jwt');
+      if (manifestText === undefined) {
+        if (listed) fail(`${ctx}: auth lists "jwt" but templates/parts/auth/jwt/part.json does not exist`);
+      } else {
+        let required;
+        try { required = JSON.parse(manifestText)?.requires?.backend; } catch { fail(`${ctx}: templates/parts/auth/jwt/part.json is not valid JSON`); }
+        if (Array.isArray(required)) {
+          const supported = required.includes(backend);
+          if (listed && !supported) fail(`${ctx}: auth lists "jwt" but the jwt part does not support backend "${backend}" (requires.backend: ${required.join(', ')})`);
+          if (!listed && supported) fail(`${ctx}: the jwt part supports backend "${backend}" but auth does not list "jwt"`);
+          if (listed && !(await exists(path.join(jwtDir, 'variants', `backend=${backend}`)))) {
+            fail(`${ctx}: templates/parts/auth/jwt/variants/backend=${backend} is missing`);
+          }
+        } else if (listed) {
+          fail(`${ctx}: templates/parts/auth/jwt/part.json has no requires.backend list`);
         }
       }
     }

@@ -78,7 +78,7 @@ When you run the CLI in a terminal and a required value is missing (the project 
 | ORM / ODM | Prisma, Mongoose, Drizzle |
 | Package manager | npm, pnpm, yarn (default: the one you ran the CLI with) |
 | Extras | ESLint, Prettier, Docker (database compose file and app Dockerfiles, only if the template has Docker files), GitHub Actions CI, initialize git |
-| Auth | None or JWT (only for NestJS and Express) |
+| Auth | None or JWT (all four backends) |
 | Install dependencies | yes / no (default: no) |
 
 Every list only shows values that have an official template with your earlier answers. For example, Vue only offers Express, MongoDB only offers Mongoose, and SQLite only offers Drizzle. When only one value is left, the wizard picks it for you and says so.
@@ -199,14 +199,13 @@ npx create-fs-app@latest info nextjs-hono-postgresql-drizzle   # details and the
 
 ## JWT Authentication
 
-`--auth jwt` (or "JWT" in the wizard) adds login to NestJS and Express backends. It is not offered for Hono and Fastify.
-
-The generated code adds `POST /auth/login` and `GET /auth/me`. NestJS uses `@nestjs/jwt` with a guard; Express uses `jsonwebtoken` with a `requireAuth` middleware. There is no default secret and no "accept any password" shortcut:
+`--auth jwt` (or "JWT" in the wizard) adds login to the backend (NestJS, Express, Hono or Fastify). Auth is a part that is composed into the project like the backend and the data layer, so the behavior is the same for all four.
+The generated code adds `POST /auth/login` and `GET /auth/me`. NestJS uses `@nestjs/jwt` with a guard; Express and Fastify use `jsonwebtoken` with a `requireAuth` middleware or hook; Hono uses `hono/jwt`. There is no default secret and no "accept any password" shortcut:
 
 1. Set `JWT_SECRET` in `apps/backend/.env`, for example with `openssl rand -hex 32`. The backend refuses to start without it.
 2. Set `AUTH_USER_EMAIL`, then create the password hash and put it in `AUTH_USER_PASSWORD_HASH`:
    ```bash
-   cd apps/backend && npm run auth:hash-password -- 'your-password'
+   npm run auth:hash-password --workspace <name>-backend -- 'your-password'
    ```
 3. Log in and call the protected route:
    ```bash
@@ -215,7 +214,7 @@ The generated code adds `POST /auth/login` and `GET /auth/me`. NestJS uses `@nes
    curl -s http://localhost:3001/auth/me -H "Authorization: Bearer <access_token>"
    ```
 
-Wrong credentials get a 401. The password is checked with async scrypt from `node:crypto`, and tokens are signed and verified with HS256 only. When you add real user accounts, replace `verifyCredentials()` in `apps/backend/src/auth/credentials.ts` with a database lookup. The generated project's README has the same instructions.
+Wrong credentials get a 401, and `POST /auth/login` is rate limited to 5 attempts per 15 minutes per client IP (`AUTH_RATE_LIMIT_MAX`, `AUTH_RATE_LIMIT_WINDOW_MS`). The password is checked with async scrypt from `node:crypto`, and tokens are signed and verified with HS256 only. When you add real user accounts, replace `verifyCredentials()` in `apps/backend/src/auth/credentials.ts` with a database lookup. The generated project's README has the same instructions.
 
 ---
 
@@ -270,7 +269,7 @@ Project options
   --docker / --no-docker      Keep (default) or remove Docker files
   --welcome / --no-welcome    Welcome start page with live checks (default) or the template's plain page
   --ci / --no-ci              Add a GitHub Actions CI workflow (default: no)
-  --auth <strategy>           none | jwt (jwt: nest.js, express)
+  --auth <strategy>           none | jwt (jwt: nest.js, express, hono, fastify)
 
 Behavior
   --no-git                    Skip git initialization
@@ -289,8 +288,8 @@ Behavior
 When one of its checks fails (an unavailable option, an invalid name, a missing template, a failed download), the CLI prints what failed, why, and what to try, and exits with code 1 (set `DEBUG=1` for the stack trace):
 
 ```text
-✗ --auth jwt is not available for hono
-  JWT auth works with: nest.js, express
+✗ --auth jwt is not available for <key>
+  it is not composed from parts (source: parts)
   Try: --auth none
 ```
 

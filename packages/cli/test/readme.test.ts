@@ -5,6 +5,7 @@ import { composeProject } from '../src/core/compose.js';
 import {
   ReadmeError, buildStackSummary, buildStackTable, envCopyCommands, renderReadmeText, workspaceRun, type ReadmeContext,
 } from '../src/core/readme.js';
+import { withAuth } from '../src/core/auth/support.js';
 import { customizeTemplate } from '../src/core/template-clone.js';
 import { FALLBACK_REGISTRY, toTemplates, type RegisteredTemplate } from '../src/core/template-registry.js';
 import { ProjectConfigSchema, type ProjectConfig } from '../src/types/index.js';
@@ -100,9 +101,10 @@ async function scaffold(template: RegisteredTemplate, overrides: Partial<Project
   const root = makeTempDir('cfa-readme-');
   dirs.push(root);
   const dir = path.join(root, 'demo');
-  await composeProject(path.join(TEMPLATES_DIR, 'parts'), template.parts!, dir);
   const config = ProjectConfigSchema.parse({ name: 'demo', stack: template.stack, git: false, ...overrides });
-  await customizeTemplate(dir, config, { kind: 'official', template });
+  const selected = withAuth(template, config) as RegisteredTemplate;
+  await composeProject(path.join(TEMPLATES_DIR, 'parts'), selected.parts!, dir);
+  await customizeTemplate(dir, config, { kind: 'official', template: selected });
   return fs.readFileSync(path.join(dir, 'README.md'), 'utf-8');
 }
 
@@ -157,9 +159,11 @@ describe('README of a composed project', () => {
     expect(readme).not.toContain('### Create the database tables');
     expect(readme).toContain('docker run -p 3000:80 demo-frontend');
   });
-  it('--auth jwt appends the Authentication section after the layout', async () => {
+  it('--auth jwt adds the Authentication section between Rate limiting and Scripts', async () => {
     const readme = await scaffold(byKey('turborepo-nextjs-express-postgresql-prisma'), { auth: 'jwt', packageManager: 'pnpm' });
-    expect(readme.indexOf('## Authentication')).toBeGreaterThan(readme.indexOf('## Layout'));
-    expect(readme).toContain('pnpm run auth:hash-password');
+    expect(readme.indexOf('## Authentication')).toBeGreaterThan(readme.indexOf('## Rate limiting'));
+    expect(readme.indexOf('## Authentication')).toBeLessThan(readme.indexOf('## Scripts'));
+    expect(readme).toContain('pnpm --filter demo-backend run auth:hash-password --');
+    expect(readme).not.toMatch(/\{\{|<!--/);
   });
 });

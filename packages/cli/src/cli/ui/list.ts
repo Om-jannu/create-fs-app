@@ -5,7 +5,7 @@
 
 import type { TemplateMatch } from '../../core/template-registry.js';
 import { describeStack, labelFor } from '../../core/stack.js';
-import { supportsAuth } from '../../core/auth/jwt.js';
+import { templateSupportsAuth } from '../../core/auth/support.js';
 import { renderLayerLog } from './layer-log.js';
 import { pad, truncate, wrapCommand, wrapText } from './text.js';
 import type { Theme } from '../../utils/theme.js';
@@ -39,7 +39,7 @@ function dataLabel({ metadata }: TemplateMatch, dot: string): string {
 function notesFor({ metadata }: TemplateMatch): string[] {
   return [
     !metadata.supports.docker && 'no Docker',
-    supportsAuth(metadata.stack.backend) && 'JWT available',
+    templateSupportsAuth(metadata) && 'JWT available',
   ].filter((v): v is string => Boolean(v));
 }
 

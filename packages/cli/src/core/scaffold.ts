@@ -11,6 +11,7 @@ import fs from 'fs/promises';
 import { existsSync } from 'fs';
 import { ProjectConfig } from '../types/index.js';
 import { TemplateMetadata, getOfficialTemplates, type RegisteredTemplate } from './template-registry.js';
+import { withAuth } from './auth/support.js';
 import { findTemplate, suggestTemplates, describeStack } from './stack.js';
 import { tarballUrl } from './download.js';
 import { getCacheEntry } from './template-cache.js';
@@ -95,13 +96,15 @@ async function resolveSource(template: TemplateMetadata, noCache: boolean): Prom
 
 /** Resolve template and source for `config`. Reads the cache index; writes nothing. */
 export async function planScaffold(config: ProjectConfig, options: PlanOptions = {}): Promise<ScaffoldPlan> {
-  const template = options.template
+  const found = options.template
     ?? (config.stack ? findTemplate(getOfficialTemplates(), config.stack) : null);
-  if (!template) {
+  if (!found) {
     throw new TemplateNotFoundError(config);
   }
 
   const kind = options.kind ?? 'official';
+  // The auth part is chosen here once: cloneTemplate composes it and customizeTemplate renders the README from it
+  const template = kind === 'custom' ? found : withAuth(found, config);
   const noCache = options.noCache === true;
   const templateLabel = isRegistered(template)
     ? template.key

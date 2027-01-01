@@ -5,6 +5,7 @@ import { ZodError } from 'zod';
 import { userRoutes } from './routes/users';
 import { ConflictError, NotFoundError } from './users/user.repository';
 import { rateLimitOptions, trustProxy } from './lib/rate-limit';
+import { authPlugin } from './auth';
 
 function errorProp(err: unknown, prop: 'statusCode'): unknown {
   return typeof err === 'object' && err !== null && prop in err
@@ -21,6 +22,7 @@ export function buildApp() {
   // Container health checks must never get 429
   app.get('/health', { config: { rateLimit: false } }, async () => ({ status: 'ok' }));
   app.register(userRoutes, { prefix: '/users' });
+  app.register(authPlugin);
 
   app.setErrorHandler((err: unknown, request, reply) => {
     if (err instanceof ZodError) {

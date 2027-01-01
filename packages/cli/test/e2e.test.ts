@@ -123,26 +123,32 @@ describe('create (built CLI, --local-templates)', () => {
   });
 
   it.each([
-    { backend: 'nest.js', args: ['--frontend', 'next.js', '--backend', 'nest.js', '--database', 'postgresql'], files: ['src/auth/auth.module.ts', 'src/auth/jwt-auth.guard.ts'] },
-    { backend: 'express', args: ['--frontend', 'next.js', '--backend', 'express', '--database', 'sqlite'], files: ['src/auth/jwt.ts', 'src/routes/auth.ts'] },
-  ])('--auth jwt writes the $backend auth files', ({ args, files }) => {
+    { backend: 'nest.js', args: ['--database', 'postgresql'], file: 'src/auth/auth.module.ts' },
+    { backend: 'express', args: ['--database', 'sqlite'], file: 'src/auth/index.ts' },
+    { backend: 'fastify', args: ['--database', 'postgresql'], file: 'src/auth/index.ts' },
+    { backend: 'hono', args: ['--database', 'postgresql'], file: 'src/auth/index.ts' },
+  ])('--auth jwt composes the auth part for $backend', ({ backend: name, args, file }) => {
     const cwd = workDir();
-    const res = cli(cwd, ['demo', ...args, '--auth', 'jwt', ...LOCAL]);
+    const res = cli(cwd, ['demo', '--frontend', 'next.js', '--backend', name, ...args, '--auth', 'jwt', ...LOCAL]);
     expect(res.code, res.output).toBe(0);
     const backend = path.join(cwd, 'demo', 'apps', 'backend');
-    for (const file of ['src/auth/credentials.ts', 'scripts/hash-password.mjs', ...files]) {
-      expect(fs.existsSync(path.join(backend, file)), file).toBe(true);
+    for (const f of ['src/auth/credentials.ts', 'scripts/hash-password.mjs', file, 'test/auth.test.ts']) {
+      expect(fs.existsSync(path.join(backend, f)), f).toBe(true);
     }
+    expect(fs.readFileSync(path.join(backend, file), 'utf-8')).toContain('JWT');
     expect(fs.readFileSync(path.join(backend, '.env.example'), 'utf-8')).toMatch(/^JWT_SECRET=$/m);
+    expect(readJson(path.join(backend, 'package.json')).scripts['auth:hash-password']).toBe('node scripts/hash-password.mjs');
+    expect(fs.readFileSync(path.join(cwd, 'demo', 'README.md'), 'utf-8')).toContain('## Authentication');
+    expect(filesWithPlaceholders(path.join(cwd, 'demo'))).toEqual([]);
   });
-
-  it('--auth jwt exits 1 for a backend without JWT support', () => {
+  it('--auth jwt --dry-run lists the auth part and its files', () => {
     const cwd = workDir();
-    const res = cli(cwd, ['demo', '--frontend', 'next.js', '--backend', 'hono', '--auth', 'jwt', ...LOCAL]);
-    expect(res.code).toBe(1);
-    expect(res.stderr).toContain('✗ --auth jwt is not available for hono\n  JWT auth works with: nest.js, express\n  Try: --auth none');
+    const res = cli(cwd, ['demo', '--frontend', 'next.js', '--backend', 'hono', '--database', 'postgresql', '--orm', 'drizzle', '--auth', 'jwt', '--dry-run', ...LOCAL]);
+    expect(res.code, res.output).toBe(0);
+    expect(res.stdout).toContain('Add JWT auth (auth part)');
+    expect(res.stdout).toMatch(/apps\/backend\/\s+2 files/);
+    expect(fs.readdirSync(cwd)).toEqual([]);
   });
-
   it('warns about a removed flag and continues', () => {
     const cwd = workDir();
     const res = cli(cwd, ['demo', '--frontend', 'next.js', '--backend', 'hono', '--styling', 'css', '--dry-run', ...LOCAL]);

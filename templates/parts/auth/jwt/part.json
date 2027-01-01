@@ -1,0 +1,17 @@
+{
+  "name": "jwt",
+  "slot": "auth",
+  "description": "JWT login: POST /auth/login, GET /auth/me, scrypt credentials from the environment",
+  "requires": {
+    "backend": [
+      "express",
+      "fastify",
+      "hono",
+      "nest.js"
+    ]
+  },
+  "overrides": [
+    "apps/backend/src/auth/index.ts",
+    "apps/backend/src/auth/auth.module.ts"
+  ]
+}

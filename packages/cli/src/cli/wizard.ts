@@ -32,7 +32,7 @@ import {
   type StackField,
 } from '../core/stack.js';
 import type { RegisteredTemplate } from '../core/template-registry.js';
-import { AUTH_SUPPORT, supportsAuth } from '../core/auth/jwt.js';
+import { authBackends, supportsAuth } from '../core/auth/support.js';
 import { supportsWelcome } from '../core/welcome.js';
 import { validateProjectName } from '../utils/validation.js';
 import { defaultFor, type WizardSeed } from './resolve-config.js';
@@ -215,7 +215,7 @@ async function askInstall(current: boolean): Promise<boolean> {
 function reconcile(state: State, template: RegisteredTemplate): void {
   if (state.auth === 'jwt' && !supportsAuth(template.stack.backend)) {
     state.auth = 'none';
-    p.log.warn(`JWT auth is available for ${AUTH_SUPPORT.join(', ')} only; auth set to none.`);
+    p.log.warn(`JWT auth is available for ${authBackends().join(', ')} only; auth set to none.`);
   }
 }
 

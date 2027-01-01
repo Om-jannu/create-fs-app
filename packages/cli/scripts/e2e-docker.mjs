@@ -42,8 +42,6 @@ const cliEntry = path.join(cliRoot, 'dist/index.js');
 const APPS = ['frontend', 'backend'];
 const PACKAGE_MANAGERS = ['npm', 'pnpm', 'yarn'];
 const STACK_FIELDS = ['monorepo', 'frontend', 'backend', 'database', 'orm'];
-// Keep in sync with AUTH_SUPPORT in src/core/auth/jwt.ts.
-const AUTH_SUPPORT = ['nest.js', 'express'];
 const AUTH_EMAIL = 'e2e@example.com';
 const AUTH_PASSWORD = 'e2e-password';
 const STEP_TIMEOUT = 20 * 60 * 1000;
@@ -197,7 +195,7 @@ async function waitForOk(url) {
 async function runOne(key, entry, pm, auth, start, realHome) {
   const started = Date.now();
   const result = {
-    key, pm, auth: auth && AUTH_SUPPORT.includes(entry.stack.backend) ? 'jwt' : 'none',
+    key, pm, auth: auth && entry.auth?.includes('jwt') ? 'jwt' : 'none',
     node: process.version, docker: true, install: null,
     frontend: { build: null, seconds: null, size: null, start: null },
     backend: { build: null, seconds: null, size: null, start: null, login: null },

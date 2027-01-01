@@ -1,6 +1,5 @@
 import fs from 'fs';
 import path from 'path';
-import { execFileSync } from 'child_process';
 import { afterEach, describe, expect, it } from 'vitest';
 import { customizeTemplate, describeCustomizations, type TemplateKind } from '../src/core/template-clone.js';
 import { ProjectConfigSchema, type ProjectConfig } from '../src/types/index.js';
@@ -184,112 +183,6 @@ describe('customizeTemplate (custom)', () => {
   });
 });
 
-function noChangeMe(dir: string): void {
-  for (const file of allTextFiles(dir)) {
-    expect(fs.readFileSync(file, 'utf-8'), file).not.toContain('change-me');
-  }
-}
-
-describe('JWT auth', () => {
-  it('Express: files, dependencies, wiring and env', async () => {
-    const dir = await scaffold(EXPRESS, { auth: 'jwt' });
-    for (const rel of ['src/auth/credentials.ts', 'src/auth/jwt.ts', 'src/routes/auth.ts', 'scripts/hash-password.mjs']) {
-      expect(fs.existsSync(path.join(dir, 'apps/backend', rel)), rel).toBe(true);
-    }
-    const pkg = json(dir, 'apps/backend/package.json');
-    expect(pkg.dependencies.jsonwebtoken).toBe('^9.0.2');
-    expect(pkg.devDependencies['@types/jsonwebtoken']).toBe('^9.0.7');
-    expect(pkg.scripts['auth:hash-password']).toBe('node scripts/hash-password.mjs');
-
-    const app = read(dir, 'apps/backend/src/app.ts');
-    expect(app).toContain("import { authRouter } from './routes/auth';");
-    expect(app.indexOf("app.use('/auth', authRouter);")).toBeGreaterThan(-1);
-    expect(app.indexOf("app.use('/auth', authRouter);")).toBeLessThan(app.indexOf('app.use(errorHandler);'));
-
-    const env = read(dir, 'apps/backend/.env.example');
-    expect(env).toMatch(/^JWT_SECRET=$/m);
-    expect(env).toMatch(/^AUTH_USER_EMAIL=$/m);
-    expect(env).toMatch(/^AUTH_USER_PASSWORD_HASH=$/m);
-    expect(env).toContain('DATABASE_URL=');
-
-    expect(env).toMatch(/^AUTH_RATE_LIMIT_MAX=5$/m);
-    expect(env).toMatch(/^AUTH_RATE_LIMIT_WINDOW_MS=900000$/m);
-    expect(pkg.dependencies['express-rate-limit']).toBe('^8.7.5');
-    const routes = read(dir, 'apps/backend/src/routes/auth.ts');
-    expect(routes).toContain("import { rateLimit } from 'express-rate-limit';");
-    expect(routes).toContain("authRouter.post('/login', loginLimiter, async");
-    expect(routes).toContain('Number(process.env.AUTH_RATE_LIMIT_MAX) || 5');
-    const readme = read(dir, 'README.md');
-    expect(readme).toContain('## Authentication');
-    expect(readme).toContain('5 attempts per 15 minutes per client IP');
-    expect(readme).toContain('`express-rate-limit`');
-    expect(readme).not.toContain('has no rate limit');
-    expect(read(dir, 'apps/backend/src/auth/jwt.ts')).not.toMatch(/\bany\b/);
-    noChangeMe(dir);
-  });
-
-  it('NestJS: @nestjs/jwt 12 only, guard, wiring', async () => {
-    const dir = await scaffold(NEST, { auth: 'jwt' });
-    for (const rel of ['auth.module.ts', 'auth.service.ts', 'auth.controller.ts', 'jwt-auth.guard.ts', 'credentials.ts']) {
-      expect(fs.existsSync(path.join(dir, 'apps/backend/src/auth', rel)), rel).toBe(true);
-    }
-    const pkg = json(dir, 'apps/backend/package.json');
-    expect(pkg.dependencies['@nestjs/jwt']).toBe('^12.0.5');
-    const allDeps = JSON.stringify({ ...pkg.dependencies, ...pkg.devDependencies });
-    expect(allDeps).not.toContain('passport');
-    expect(allDeps).not.toContain('^10.');
-
-    const appModule = read(dir, 'apps/backend/src/app.module.ts');
-    expect(appModule).toContain("import { AuthModule } from './auth/auth.module';");
-    expect(appModule).toMatch(/imports: \[AuthModule, /);
-    expect(read(dir, 'apps/backend/src/auth/auth.module.ts')).toContain('secret: getJwtSecret()');
-    expect(read(dir, 'apps/backend/.env.example')).toMatch(/^JWT_SECRET=$/m);
-    expect(read(dir, 'apps/backend/.env.example')).toMatch(/^AUTH_RATE_LIMIT_MAX=5$/m);
-    expect(pkg.dependencies['@nestjs/throttler']).toBe('^6.8.0');
-    const controller = read(dir, 'apps/backend/src/auth/auth.controller.ts');
-    expect(controller).toContain("import { Throttle } from '@nestjs/throttler';");
-    expect(controller).toMatch(/@Post\('login'\)\n {2}@Throttle\(\{\n {4}default: \{\n {6}limit: Number\(process\.env\.AUTH_RATE_LIMIT_MAX\) \|\| 5,/);
-    // The template's global ThrottlerGuard applies the login route's @Throttle
-    expect(appModule).toContain('{ provide: APP_GUARD, useClass: ThrottlerGuard }');
-    const readme = read(dir, 'README.md');
-    expect(readme).toContain('5 attempts per 15 minutes per client IP');
-    expect(readme).toContain('`@nestjs/throttler`');
-    expect(readme).not.toContain('has no rate limit');
-    noChangeMe(dir);
-  });
-
-  it('verifyCredentials accepts the hashed password and rejects anything else', async () => {
-    const dir = await scaffold(EXPRESS, { auth: 'jwt' });
-    const hash = execFileSync(process.execPath, [path.join(dir, 'apps/backend/scripts/hash-password.mjs'), '--', 's3cret pass'], { encoding: 'utf-8' }).trim();
-    expect(hash).toMatch(/^scrypt:[0-9a-f]{32}:[0-9a-f]{128}$/);
-
-    // Import a standalone copy: inside the project, vite would look for the template's tsconfig packages
-    const standalone = makeTempDir('cfa-credentials-');
-    dirs.push(standalone);
-    fs.copyFileSync(path.join(dir, 'apps/backend/src/auth/credentials.ts'), path.join(standalone, 'credentials.ts'));
-    const mod = await import(path.join(standalone, 'credentials.ts')) as {
-      verifyCredentials: (email: string, password: string) => Promise<{ id: string; email: string } | null>;
-      getJwtSecret: () => string;
-    };
-    const saved = { ...process.env };
-    try {
-      process.env.AUTH_USER_EMAIL = 'Admin@Example.com';
-      process.env.AUTH_USER_PASSWORD_HASH = hash;
-      expect(await mod.verifyCredentials('admin@example.com', 's3cret pass')).toEqual({ id: 'admin@example.com', email: 'admin@example.com' });
-      expect(await mod.verifyCredentials('admin@example.com', 'wrong')).toBeNull();
-      expect(await mod.verifyCredentials('other@example.com', 's3cret pass')).toBeNull();
-      delete process.env.AUTH_USER_PASSWORD_HASH;
-      expect(await mod.verifyCredentials('admin@example.com', 's3cret pass')).toBeNull();
-
-      delete process.env.JWT_SECRET;
-      expect(() => mod.getJwtSecret()).toThrow('JWT_SECRET is not set. Add it to apps/backend/.env (e.g. openssl rand -hex 32).');
-      process.env.JWT_SECRET = 'x';
-      expect(mod.getJwtSecret()).toBe('x');
-    } finally {
-      process.env = saved;
-    }
-  });
-});
 
 describe('describeCustomizations', () => {
   it('lists the actions for --dry-run', () => {
@@ -300,7 +193,9 @@ describe('describeCustomizations', () => {
     expect(text).toContain('Remove Docker files');
     expect(text).toContain('Remove ESLint');
     expect(text).toContain('.github/workflows/ci.yml');
-    expect(text).toContain('jsonwebtoken@^9.0.2');
+    expect(text).toContain('Add JWT auth (auth part)');
+    expect(text).toContain('JWT_SECRET, AUTH_USER_EMAIL, AUTH_USER_PASSWORD_HASH');
+    expect(text).toContain('auth:hash-password');
   });
 
   it('omits template-specific actions for custom templates', () => {

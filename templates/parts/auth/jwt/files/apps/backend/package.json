@@ -1,0 +1,5 @@
+{
+  "scripts": {
+    "auth:hash-password": "node scripts/hash-password.mjs"
+  }
+}

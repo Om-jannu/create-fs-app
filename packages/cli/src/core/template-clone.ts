@@ -10,7 +10,6 @@ import { Logger } from '../utils/logger.js';
 import { run } from '../utils/exec.js';
 import { downloadTemplate } from './download.js';
 import { getTemplateFromCache } from './template-cache.js';
-import { describeJwtAuth, generateJwtAuth, jwtFiles, supportsAuth } from './auth/jwt.js';
 import { randomUUID } from 'crypto';
 import { composeProject } from './compose.js';
 import { renderReadme } from './readme.js';
@@ -161,21 +160,12 @@ export async function customizeTemplate(
     await generateCiWorkflow(targetDir, config);
   }
 
-  // 5. JWT auth (official and contributed only)
-  if (!custom && config.auth === 'jwt') {
-    const backend = config.stack?.backend;
-    if (!supportsAuth(backend)) {
-      throw new Error(`--auth jwt is not available for the ${backend ?? 'unknown'} backend`);
-    }
-    await generateJwtAuth(targetDir, backend, config.packageManager);
-  }
-
-  // 6. Welcome page (official and contributed only; after auth, so it lists the auth routes)
+  // 5. Welcome page (official and contributed only; the auth part is already composed, so it lists the auth routes)
   if (!custom && config.welcome && options.template) {
     await applyWelcome(targetDir, config, options.template);
   }
 
-  // 7. pnpm needs "workspace:*" for local packages (templates ship npm-style "*")
+  // 6. pnpm needs "workspace:*" for local packages (templates ship npm-style "*")
   if (config.packageManager === 'pnpm') {
     await fixWorkspaceProtocol(targetDir);
   }
@@ -209,9 +199,12 @@ export function describeCustomizations(config: ProjectConfig, kind: TemplateKind
 
   if (config.ci) actions.push('Generate .github/workflows/ci.yml');
 
-  const backend = config.stack?.backend;
-  if (!custom && config.auth === 'jwt' && supportsAuth(backend)) {
-    actions.push(...describeJwtAuth(backend));
+  if (!custom && config.auth === 'jwt') {
+    actions.push(
+      'Add JWT auth (auth part): POST /auth/login and GET /auth/me, 5 login attempts per 15 min per IP',
+      'Add auth env vars to .env.example: JWT_SECRET, AUTH_USER_EMAIL, AUTH_USER_PASSWORD_HASH, AUTH_RATE_LIMIT_MAX, AUTH_RATE_LIMIT_WINDOW_MS',
+      'Add the auth:hash-password script and an Authentication section to the README',
+    );
   }
 
   if (!custom && config.welcome && template && supportsWelcome(template)) {
@@ -237,8 +230,7 @@ export function plannedFileChanges(config: ProjectConfig, kind: TemplateKind, te
     if (!config.docker) removed.push(...DOCKER_FILES);
     if (!config.eslint) removed.push(...ESLINT_FILES);
     if (!config.prettier) removed.push(...PRETTIER_FILES);
-    const backend = config.stack?.backend;
-    if (config.auth === 'jwt' && supportsAuth(backend)) added.push(...jwtFiles(backend));
+    if (config.auth === 'jwt') added.push('apps/backend/src/auth/credentials.ts', 'apps/backend/scripts/hash-password.mjs');
     if (config.welcome && template && supportsWelcome(template)) added.push(...welcomeFiles(template));
   }
   return { added, removed };

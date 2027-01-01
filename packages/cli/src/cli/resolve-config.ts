@@ -35,7 +35,7 @@ import {
 } from '../core/template-registry.js';
 import { getContributedByUUID } from '../core/template-list.js';
 import { getBuiltinPreset, listPresets, loadPreset } from '../core/presets.js';
-import { AUTH_SUPPORT, supportsAuth } from '../core/auth/jwt.js';
+import { authBackends, supportsAuth, templateSupportsAuth } from '../core/auth/support.js';
 import type { TemplateKind } from '../core/template-clone.js';
 import { isValidUUID, parseTemplateUrl } from '../utils/validation.js';
 import { UsageError, warn } from './output.js';
@@ -159,7 +159,7 @@ export function parseAuth(value: string | undefined): ProjectOptions['auth'] | u
 export function assertAuthSupported(auth: ProjectOptions['auth'] | undefined, backend: string | undefined): void {
   if (auth === 'jwt' && !supportsAuth(backend)) {
     throw new UsageError(`--auth jwt is not available for ${backend ?? 'this template'}`, {
-      reason: `JWT auth works with: ${AUTH_SUPPORT.join(', ')}`,
+      reason: `JWT auth works with: ${authBackends().join(', ')}`,
       fix: '--auth none',
     });
   }
@@ -320,7 +320,7 @@ export async function resolveCreate(
   const checkAuth = (backend: string): void => {
     if (explicitAuth === undefined && given.auth === 'jwt' && !supportsAuth(backend)) {
       given.auth = 'none';
-      warn(`The preset's JWT auth is not available for ${backend} (JWT works with ${AUTH_SUPPORT.join(', ')}); continuing without auth.`);
+      warn(`The preset's JWT auth is not available for ${backend} (JWT works with ${authBackends().join(', ')}); continuing without auth.`);
       return;
     }
     assertAuthSupported(given.auth, backend);
@@ -361,7 +361,12 @@ export async function resolveCreate(
     if (!match) {
       throw new UsageError(`No contributed template has UUID "${flags.template}"`, { fix: 'create-fs-app list --contributed' });
     }
-    checkAuth(match.metadata.stack.backend);
+    if (given.auth === 'jwt' && !templateSupportsAuth(match.metadata)) {
+      throw new UsageError(`--auth jwt is not available for ${match.key}`, {
+        reason: 'it is not composed from parts (source: parts)',
+        fix: '--auth none',
+      });
+    }
     const config = ProjectConfigSchema.parse({ ...given, name: requireName(), stack: match.metadata.stack });
     return { kind: 'contributed', template: match.metadata, config };
   }

@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resolveCreate, resolveStack, type ResolveContext } from '../src/cli/resolve-config.js';
-import { getOfficialTemplates } from '../src/core/template-registry.js';
+import { FALLBACK_REGISTRY, getOfficialTemplates, setActiveRegistry, type Registry } from '../src/core/template-registry.js';
 import { scaffoldProject, type ScaffoldPlan } from '../src/core/scaffold.js';
 import { savePreset } from '../src/core/presets.js';
 import { ProjectConfigSchema } from '../src/types/index.js';
@@ -79,25 +79,56 @@ describe('resolveCreate with preset auth', () => {
     restoreHome();
   });
 
+  // Hono entries without `auth` stand in for a backend without the auth part
+  const withoutHonoAuth = (): Registry => ({
+    ...FALLBACK_REGISTRY,
+    official: Object.fromEntries(Object.entries(FALLBACK_REGISTRY.official)
+      .map(([key, entry]) => [key, entry.stack.backend === 'hono' ? { ...entry, auth: [] } : entry])),
+  });
+  afterEach(() => setActiveRegistry(FALLBACK_REGISTRY));
   it('drops the preset JWT auth with a warning when the backend does not support it', async () => {
+    setActiveRegistry(withoutHonoAuth());
     const stderr = vi.spyOn(console, 'error').mockImplementation(() => {});
     const resolved = await resolveCreate('app', { preset: 'mine', backend: 'hono', dryRun: true }, NON_INTERACTIVE);
     expect(resolved.config?.auth).toBe('none');
     expect(resolved.config?.stack?.backend).toBe('hono');
     const output = stderr.mock.calls.flat().join('\n');
-    expect(output).toContain("The preset's JWT auth is not available for hono (JWT works with nest.js, express); continuing without auth.");
+    expect(output).toContain("The preset's JWT auth is not available for hono (JWT works with nest.js, express, fastify); continuing without auth.");
   });
-
   it('still rejects an explicit --auth jwt the backend does not support', async () => {
+    setActiveRegistry(withoutHonoAuth());
     vi.spyOn(console, 'error').mockImplementation(() => {});
     await expect(resolveCreate('app', { preset: 'mine', backend: 'hono', auth: 'jwt', dryRun: true }, NON_INTERACTIVE))
       .rejects.toMatchObject({
         message: '--auth jwt is not available for hono',
-        reason: 'JWT auth works with: nest.js, express',
+        reason: 'JWT auth works with: nest.js, express, fastify',
         fix: '--auth none',
       });
   });
-
+  it('keeps the preset JWT auth on hono now that every official backend supports it', async () => {
+    const resolved = await resolveCreate('app', { preset: 'mine', backend: 'hono', dryRun: true }, NON_INTERACTIVE);
+    expect(resolved.config?.auth).toBe('jwt');
+  });
+  it('rejects --auth jwt for a contributed template that is not composed from parts', async () => {
+    const [key, entry] = Object.entries(FALLBACK_REGISTRY.official)[0]!;
+    const id = '0b1c2d3e-4f50-4a61-8b72-93a4b5c6d7e8';
+    setActiveRegistry({
+      ...FALLBACK_REGISTRY,
+      contributed: {
+        [`${key}-contrib`]: {
+          ...entry, id, source: 'folder', auth: [],
+          contributor: { github: 'someone', url: 'https://github.com/someone', repoUrl: 'https://github.com/someone/tpl' },
+        },
+      },
+    });
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    await expect(resolveCreate('app', { template: id, auth: 'jwt', dryRun: true }, NON_INTERACTIVE))
+      .rejects.toMatchObject({
+        message: `--auth jwt is not available for ${key}-contrib`,
+        reason: 'it is not composed from parts (source: parts)',
+        fix: '--auth none',
+      });
+  });
   it('keeps the preset JWT auth when the backend supports it', async () => {
     const resolved = await resolveCreate('app', { preset: 'mine', dryRun: true }, NON_INTERACTIVE);
     expect(resolved.config?.auth).toBe('jwt');
@@ -139,8 +170,7 @@ describe('scaffoldProject cleanup', () => {
     const root = makeTempDir('cfa-cleanup-');
     dirs.push(root);
     const targetDir = path.join(root, 'demo');
-    // --auth jwt is not available for Hono, so customizeTemplate throws after the copy
-    const config = ProjectConfigSchema.parse({ name: 'demo', stack: registered.stack, auth: 'jwt', git: false, install: false });
+    const config = ProjectConfigSchema.parse({ name: 'demo', stack: registered.stack, git: false, install: false });
     const plan: ScaffoldPlan = {
       config,
       targetDir,
@@ -151,7 +181,9 @@ describe('scaffoldProject cleanup', () => {
       noCache: true,
     };
 
-    await expect(scaffoldProject(plan)).rejects.toThrow('--auth jwt is not available for the hono backend');
+    // A failure right after the copy step (here from the hook) must remove what was copied
+    const hooks = { onStepDone: (step: string) => { if (step === 'copy') throw new Error('boom'); } };
+    await expect(scaffoldProject(plan, hooks)).rejects.toThrow('boom');
     expect(fs.existsSync(targetDir)).toBe(false);
     expect(fs.existsSync(root)).toBe(true);
   });
