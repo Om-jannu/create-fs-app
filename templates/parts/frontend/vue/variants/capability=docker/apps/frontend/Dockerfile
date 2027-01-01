@@ -1,7 +1,7 @@
 # Build from the project root: docker build -f apps/frontend/Dockerfile -t my-app-frontend .
 # Another backend URL: add --build-arg VITE_API_URL=https://api.example.com
 # Run your package manager's install first: the image installs from the lockfile.
-FROM node:22-alpine AS base
+FROM node:26-alpine AS base
 RUN apk add --no-cache libc6-compat
 ENV TURBO_TELEMETRY_DISABLED=1 NEXT_TELEMETRY_DISABLED=1 COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 WORKDIR /app

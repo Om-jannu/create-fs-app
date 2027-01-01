@@ -94,8 +94,9 @@ export function plan({ event, files, registry }) {
     cli: touches(new RegExp(String.raw`^(packages\/cli\/|${ROOT_CONFIG}|templates\/|${WORKFLOW})`)),
     // Website build and the check of every command the site shows (it reads templates/)
     web: touches(new RegExp(String.raw`^(apps\/web\/|packages\/cli\/package\.json$|templates\/|${ROOT_CONFIG}|${WORKFLOW})`)),
-    // Registry validation, generated registry check, planner tests
-    registry: touches(new RegExp(String.raw`^(templates\/|${WORKFLOW})`)),
+    // Registry validation, generated registry check, generated README and AGENTS.md check, planner tests
+    // (the README check also runs on engine changes: packages/cli/src and scripts decide what is generated)
+    registry: touches(new RegExp(String.raw`^(templates\/|packages\/cli\/(src|scripts)\/|${WORKFLOW})`)),
     // pnpm, yarn, Windows and the Docker package-manager and --auth jobs
     heavy: change.full || change.wide || e2e.length > 0,
     templates: e2e.map((stack) => stack.key),

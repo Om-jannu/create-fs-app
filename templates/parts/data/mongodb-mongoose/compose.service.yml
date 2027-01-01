@@ -1,5 +1,5 @@
   mongo:
-    image: mongo:7
+    image: mongo:9
     container_name: {{PROJECT_NAME}}-mongo
     restart: unless-stopped
     environment:

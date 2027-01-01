@@ -111,3 +111,13 @@ test('the single stacks for pnpm, yarn and Docker jobs exist and the JWT Docker 
 test('every stack supports jwt, so --auth runs on all four backends', () => {
   assert.equal(stacks.length, Object.values(registry.official).filter((entry) => entry.auth?.includes('jwt')).length);
 });
+test('the Docker --auth jwt set covers every backend, and engine changes run the README check job', () => {
+  const { outputs } = plan({ event: 'push', files: null, registry });
+  const backends = new Set(stacks.map((stack) => stack.parts.backend));
+  const covered = new Set(partsOfKeys(outputs.docker_auth_templates).map((stack) => stack.parts.backend));
+  assert.deepEqual([...covered].sort(), [...backends].sort());
+  assert.ok(covered.has('fastify') && covered.has('hono'));
+  for (const file of ['packages/cli/src/core/readme.ts', 'packages/cli/scripts/e2e-templates.mjs']) {
+    assert.equal(pr(file).outputs.registry, true, file);
+  }
+});
