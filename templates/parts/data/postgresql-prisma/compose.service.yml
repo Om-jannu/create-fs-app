@@ -1,5 +1,5 @@
   postgres:
-    image: postgres:16-alpine
+    image: postgres:19-alpine
     container_name: {{PROJECT_NAME}}-postgres
     restart: unless-stopped
     environment:
@@ -9,7 +9,7 @@
     ports:
       - "5432:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 5s

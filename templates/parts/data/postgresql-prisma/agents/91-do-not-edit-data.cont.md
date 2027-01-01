@@ -1,2 +1,2 @@
-- `apps/backend/generated`: the Prisma client, written by `{{run backend prisma:generate}}` and git-ignored. Change `schema.prisma` and regenerate instead.
-- `apps/backend/prisma/migrations`: written by `{{run backend prisma:migrate}}`. Do not edit a migration that was already applied; add a new one.
+- `apps/backend/generated`: the Prisma contract, written by `{{run backend prisma:emit}}` and git-ignored. Change `schema.prisma` and emit again instead.
+- `apps/backend/migrations`: written by `{{run backend prisma:migrate}}`. Do not edit a migration that was already applied; plan a new one.
