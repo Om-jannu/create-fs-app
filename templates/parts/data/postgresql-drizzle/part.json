@@ -1,0 +1,8 @@
+{
+  "name": "postgresql-drizzle",
+  "slot": "data",
+  "description": "Database and ORM",
+  "capabilities": [
+    "docker"
+  ]
+}

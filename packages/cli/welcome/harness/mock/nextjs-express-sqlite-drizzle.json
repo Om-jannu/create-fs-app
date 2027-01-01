@@ -56,7 +56,7 @@
     "name": "Drizzle",
     "version": "0.45",
     "path": "apps/backend/drizzle",
-    "schema": "apps/backend/src/db/schema.ts",
+    "schema": "apps/backend/src/data/schema.ts",
     "setup": null
   },
   "database": {

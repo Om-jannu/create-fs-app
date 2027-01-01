@@ -2,11 +2,11 @@
 
 exports[`renderers (plain checks) > ASCII glyphs for legacy consoles 1`] = `
 "  demo  Turborepo - npm - node ^22.12.0 || >=24.0.0
-  |- apps/frontend            React 19    :3000   Vite - Tailwind CSS 4
-  |- packages/*               eslint-config - typescript-config
-  |- apps/backend             Express 5   :3001   Zod - rate limit - JWT /auth
-  |- apps/backend/src/models  Mongoose 9          schemas - timestamps
-  \`- database                 MongoDB 7   :27017  docker compose"
+  |- apps/frontend          React 19    :3000   Vite - Tailwind CSS 4
+  |- packages/*             eslint-config - typescript-config
+  |- apps/backend           Express 5   :3001   Zod - rate limit - JWT /auth
+  |- apps/backend/src/data  Mongoose 9          schemas - timestamps
+  \`- database               MongoDB 7   :27017  docker compose"
 `;
 
 exports[`renderers (plain) > error: missing options 1`] = `

@@ -59,13 +59,13 @@ function filesWithPlaceholders(dir: string): string[] {
 
 describe('create (built CLI, --local-templates)', () => {
   const cases = [
-    { backend: 'nest.js',  args: ['--frontend', 'next.js', '--backend', 'nest.js', '--database', 'postgresql'] },
-    { backend: 'express',  args: ['--frontend', 'react', '--backend', 'express', '--database', 'mongodb'] },
-    { backend: 'fastify',  args: ['--frontend', 'next.js', '--backend', 'fastify'] },
-    { backend: 'hono',     args: ['--frontend', 'next.js', '--backend', 'hono'] },
+    { backend: 'nest.js',  args: ['--frontend', 'next.js', '--backend', 'nest.js', '--database', 'postgresql'], files: ['src/main.ts', 'src/users/users.tokens.ts', 'nest-cli.json', 'prisma/schema.prisma'] },
+    { backend: 'express',  args: ['--frontend', 'react', '--backend', 'express', '--database', 'mongodb'], files: ['src/index.ts', 'src/routes/users.ts'] },
+    { backend: 'fastify',  args: ['--frontend', 'next.js', '--backend', 'fastify'], files: ['src/index.ts', 'src/routes/users.ts', 'test/users.test.ts'] },
+    { backend: 'hono',     args: ['--frontend', 'next.js', '--backend', 'hono'], files: ['src/index.ts', 'src/routes/users.ts', 'test/users.test.ts'] },
   ];
 
-  it.each(cases)('scaffolds an official $backend template', ({ args }) => {
+  it.each(cases)('scaffolds an official $backend template', ({ args, files }) => {
     const cwd = workDir();
     const res = cli(cwd, ['demo', ...args, ...LOCAL]);
     expect(res.code, res.output).toBe(0);
@@ -74,6 +74,10 @@ describe('create (built CLI, --local-templates)', () => {
     expect(readJson(path.join(root, 'package.json')).name).toBe('demo');
     expect(readJson(path.join(root, 'apps/frontend/package.json')).name).toBe('demo-frontend');
     expect(readJson(path.join(root, 'apps/backend/package.json')).name).toBe('demo-backend');
+    for (const file of ['src/data/index.ts', 'src/users/user.repository.ts', 'test/support/in-memory-user-repository.ts', ...files]) {
+      expect(fs.existsSync(path.join(root, 'apps/backend', file)), file).toBe(true);
+    }
+    expect(fs.existsSync(path.join(root, 'apps/backend/src/db'))).toBe(false);
     expect(filesWithPlaceholders(root)).toEqual([]);
     expect(fs.existsSync(path.join(root, '.git'))).toBe(false);
     expect(res.stdout).toContain('✓ Template copied from local templates');

@@ -1,0 +1,8 @@
+{
+  "name": "mongodb-mongoose",
+  "slot": "data",
+  "description": "Database and ORM",
+  "capabilities": [
+    "docker"
+  ]
+}

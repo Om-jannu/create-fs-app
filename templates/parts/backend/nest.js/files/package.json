@@ -1,0 +1,8 @@
+{
+  "overrides": {
+    "@nestjs/jwt": "^12.0.5"
+  },
+  "resolutions": {
+    "@nestjs/jwt": "^12.0.5"
+  }
+}

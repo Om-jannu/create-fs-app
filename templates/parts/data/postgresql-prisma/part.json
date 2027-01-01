@@ -1,0 +1,8 @@
+{
+  "name": "postgresql-prisma",
+  "slot": "data",
+  "description": "Database and ORM",
+  "capabilities": [
+    "docker"
+  ]
+}

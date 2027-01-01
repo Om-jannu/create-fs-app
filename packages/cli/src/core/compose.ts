@@ -10,6 +10,9 @@
  *                        copied only when the part chosen for <slot> is <name>
  *                        (glue between two parts, e.g. data/postgresql-prisma
  *                        with variants/backend=nest.js/)
+ *   variants/capability=<c>/**
+ *                        copied only when some chosen part lists <c> in its
+ *                        manifest "capabilities" (e.g. every Dockerfile needs "docker")
  *   compose.service.yml  a docker-compose service (2-space indented, under "services:")
  *   compose.volumes.yml  named volumes (2-space indented, under "volumes:")
  *   readme/<NN>-*.md     README sections, ordered by file name across all parts
@@ -38,6 +41,8 @@ export const PartManifestSchema = z.object({
   description: z.string().optional(),
   /** Paths (project-relative, POSIX) this part may replace from an earlier part. */
   overrides: z.array(z.string()).default([]),
+  /** What this part offers to the others (a database with a compose service offers "docker"). */
+  capabilities: z.array(z.string()).default([]),
   /** Slots whose chosen part must be one of these names. */
   requires: z.record(z.string(), z.array(z.string())).default({}),
 });
@@ -159,6 +164,13 @@ export interface ComposeResult {
 export async function composeProject(partsDir: string, selection: PartSelection, targetDir: string): Promise<ComposeResult> {
   const catalog = await readCatalog(partsDir);
   const order = chosen(selection);
+  const capabilities = new Set<string>();
+  for (const [slot, name] of order) {
+    const partDir = path.join(partsDir, slot, name);
+    if (existsSync(path.join(partDir, 'part.json'))) {
+      for (const c of (await readManifest(partDir)).capabilities) capabilities.add(c);
+    }
+  }
   const contributions = new Map<string, Contribution[]>();
   const readmes: { name: string; file: string }[] = [];
   const services: string[] = [];
@@ -184,6 +196,7 @@ export async function composeProject(partsDir: string, selection: PartSelection,
     for (const [otherSlot, otherName] of order) {
       if (otherSlot !== slot) roots.push(path.join(partDir, 'variants', `${otherSlot}=${otherName}`));
     }
+    for (const capability of [...capabilities].sort()) roots.push(path.join(partDir, 'variants', `capability=${capability}`));
     for (const root of roots) {
       for (const file of await walk(root)) {
         const rel = toPosix(path.relative(root, file));

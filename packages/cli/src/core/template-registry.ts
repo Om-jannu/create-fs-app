@@ -17,6 +17,7 @@ import { readFileSync } from 'fs';
 import path from 'path';
 import { z } from 'zod';
 import { StackSchema, type Stack } from '../types/index.js';
+import type { PartSelection } from './compose.js';
 
 // ── Schema ────────────────────────────────────────────────────────────────────
 
@@ -70,8 +71,6 @@ export const WelcomeSchema = z.object({
     service:     z.string().min(1).optional(),
     env:         z.string().min(1),
     file:        z.string().min(1).optional(),
-    /** The backend waits for the database before it listens (NestJS + Mongoose). */
-    blocksStart: z.boolean().optional(),
   }),
 });
 
@@ -88,6 +87,12 @@ export const RegistryEntrySchema = z.object({
   layers:      LayersSchema.optional(),
   /** Welcome page data (required for official entries by validate-registry). */
   welcome:     WelcomeSchema.optional(),
+  /**
+   * Where the project's files come from. "folder" (default): the whole template folder
+   * templates/<key>/. "parts": composed from templates/parts/ (core/compose.ts) using
+   * stack.frontend, stack.backend and stack.database + stack.orm.
+   */
+  source:      z.enum(['folder', 'parts']).default('folder'),
 });
 
 export const ContributedEntrySchema = RegistryEntrySchema.extend({
@@ -143,6 +148,16 @@ export interface TemplateMetadata {
   layers?: TemplateLayers;
   /** Welcome page data from the registry; without it the project keeps the template's start page. */
   welcome?: TemplateWelcome;
+  /**
+   * Set for templates composed from parts. `localPath` / `subfolder` then point at the
+   * parts folder (shared by every stack), not at a template folder.
+   */
+  parts?: PartSelection;
+}
+
+/** The part chosen for each slot by a stack (frontend, backend, and database + ORM). */
+export function partsOf(stack: Stack): PartSelection {
+  return { base: stack.monorepo, frontend: stack.frontend, backend: stack.backend, data: `${stack.database}-${stack.orm}` };
 }
 
 /** A template from the registry: always has a key and a stack. */
@@ -178,7 +193,8 @@ export function toTemplates(
     entry: z.infer<typeof RegistryEntrySchema> & { contributor?: ContributorMetadata },
     kind: RegisteredTemplate['kind'],
   ): RegisteredTemplate {
-    const relative = entry.subfolder ?? `templates/${key}`;
+    const composed = entry.source === 'parts';
+    const relative = composed ? 'parts' : (entry.subfolder ?? `templates/${key}`);
     const base: RegisteredTemplate = {
       key,
       kind,
@@ -191,6 +207,7 @@ export function toTemplates(
       node:        entry.node,
       layers:      entry.layers,
       welcome:     entry.welcome,
+      parts:       composed ? partsOf(entry.stack) : undefined,
     };
     if (options.localDir) {
       return { ...base, localPath: path.join(options.localDir, relative) };

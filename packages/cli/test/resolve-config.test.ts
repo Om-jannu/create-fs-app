@@ -135,7 +135,7 @@ describe('scaffoldProject cleanup', () => {
   it('removes the target directory when customization fails after the copy', async () => {
     const key = 'turborepo-nextjs-hono-postgresql-drizzle';
     const registered = getOfficialTemplates().find(t => t.key === key)!;
-    const localPath = path.join(TEMPLATES_DIR, 'templates', key);
+    const localPath = path.join(TEMPLATES_DIR, 'parts');
     const root = makeTempDir('cfa-cleanup-');
     dirs.push(root);
     const targetDir = path.join(root, 'demo');

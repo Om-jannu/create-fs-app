@@ -14,5 +14,5 @@
     "routes": [["GET", "/users"], ["GET", "/users/:id"], ["POST", "/users"], ["PATCH", "/users/:id"], ["DELETE", "/users/:id"]]
   },
   "orm": { "name": "Mongoose", "version": "9", "path": "apps/backend/src/users/schemas", "schema": "apps/backend/src/users/schemas/user.schema.ts", "setup": null },
-  "database": { "name": "MongoDB", "version": "7", "kind": "mongodb", "port": 27017, "service": "mongo", "env": "MONGODB_URI", "blocksStart": true }
+  "database": { "name": "MongoDB", "version": "7", "kind": "mongodb", "port": 27017, "service": "mongo", "env": "MONGODB_URI" }
 }

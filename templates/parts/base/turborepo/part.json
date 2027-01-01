@@ -1,0 +1,5 @@
+{
+  "name": "turborepo",
+  "slot": "base",
+  "description": "Turborepo monorepo: root config and shared packages"
+}

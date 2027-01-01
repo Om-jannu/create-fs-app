@@ -87,12 +87,26 @@ describe('toTemplates', () => {
     delete process.env.CFA_TEMPLATES_REF;
   });
 
-  it('builds the tarball subfolder from path + default subfolder', () => {
-    const t = toTemplates(FALLBACK_REGISTRY).official.find(x => x.key === 'turborepo-nextjs-hono-postgresql-drizzle')!;
+  it('points composed templates at the shared parts folder and picks their parts from the stack', () => {
+    const t = toTemplates(FALLBACK_REGISTRY).official.find(x => x.key === 'turborepo-nextjs-express-postgresql-prisma')!;
     expect(t.url).toBe('https://github.com/Om-jannu/create-fs-app');
     expect(t.branch).toBe('master');
-    expect(t.subfolder).toBe('templates/templates/turborepo-nextjs-hono-postgresql-drizzle');
+    expect(t.subfolder).toBe('templates/parts');
+    expect(t.parts).toEqual({ base: 'turborepo', frontend: 'next.js', backend: 'express', data: 'postgresql-prisma' });
     expect(t.localPath).toBeUndefined();
+  });
+
+  it('composes all 12 official stacks from parts', () => {
+    const official = toTemplates(FALLBACK_REGISTRY).official;
+    expect(official).toHaveLength(12);
+    expect(official.every(t => t.subfolder === 'templates/parts' && t.parts !== undefined)).toBe(true);
+  });
+  it('keeps the template folder for an entry without source "parts"', () => {
+    const key = 'turborepo-nextjs-hono-postgresql-drizzle';
+    const entry = { ...FALLBACK_REGISTRY.official[key]!, source: 'folder' as const };
+    const t = toTemplates({ ...FALLBACK_REGISTRY, official: { [key]: entry } }).official[0]!;
+    expect(t.subfolder).toBe('templates/templates/turborepo-nextjs-hono-postgresql-drizzle');
+    expect(t.parts).toBeUndefined();
   });
 
   it('CFA_TEMPLATES_REF overrides the branch and the registry URL', () => {
@@ -140,7 +154,7 @@ describe('loadRegistry', () => {
 
     setActiveRegistry(loaded.registry, { localDir: loaded.localDir });
     const t = getOfficialTemplates().find(x => x.key === 'turborepo-vue-express-postgresql-prisma')!;
-    expect(t.localPath).toBe(path.join(tmp, 'templates', 'turborepo-vue-express-postgresql-prisma'));
+    expect(t.localPath).toBe(path.join(tmp, 'parts'));
     expect(t.url).toBeUndefined();
   });
 

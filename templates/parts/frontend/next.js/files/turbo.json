@@ -1,0 +1,14 @@
+{
+  "tasks": {
+    "build": {
+      "env": [
+        "NEXT_OUTPUT",
+        "NEXT_PUBLIC_API_URL"
+      ],
+      "outputs": [
+        ".next/**",
+        "!.next/cache/**"
+      ]
+    }
+  }
+}

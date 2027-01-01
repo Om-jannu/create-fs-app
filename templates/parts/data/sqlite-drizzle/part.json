@@ -1,0 +1,6 @@
+{
+  "name": "sqlite-drizzle",
+  "slot": "data",
+  "description": "Database and ORM",
+  "capabilities": []
+}

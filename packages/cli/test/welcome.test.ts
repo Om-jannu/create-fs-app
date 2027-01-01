@@ -87,9 +87,9 @@ describe('welcome page', () => {
     expect(stack.backend.routes).toContainEqual(['GET', '/auth/me', 'needs token']);
   });
 
-  it('marks NestJS + MongoDB as waiting for the database, and SQLite as a file without Docker', () => {
+  it('lists NestJS + MongoDB without a blocking flag, and SQLite as a file without Docker', () => {
     expect(buildWelcomeStack(config(NEST_MONGO), NEST_MONGO)).toMatchObject({
-      database: { kind: 'mongodb', service: 'mongo', env: 'MONGODB_URI', blocksStart: true },
+      database: { kind: 'mongodb', service: 'mongo', env: 'MONGODB_URI' },
       orm: { setup: null },
     });
     expect(buildWelcomeStack(config(SQLITE), SQLITE)).toMatchObject({

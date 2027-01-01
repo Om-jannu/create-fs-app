@@ -27,7 +27,8 @@ import { fileURLToPath } from 'node:url';
 
 const cliRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const repoRoot = path.resolve(cliRoot, '../..');
-const templatesDir = path.join(repoRoot, 'templates');
+// CFA_E2E_TEMPLATES_DIR: a folder with registry.json and parts/ (used to test stacks that are not in the registry yet)
+const templatesDir = process.env.CFA_E2E_TEMPLATES_DIR ? path.resolve(process.env.CFA_E2E_TEMPLATES_DIR) : path.join(repoRoot, 'templates');
 const cliEntry = path.join(cliRoot, 'dist/index.js');
 
 // Keep in sync with AUTH_SUPPORT in src/core/auth/jwt.ts.

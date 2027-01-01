@@ -6,6 +6,7 @@
   "official": {
     "turborepo-nextjs-nestjs-postgresql-prisma": {
       "id": "e5f7cc74-816b-4b24-819b-b7478a917ac1",
+      "source": "parts",
       "description": "Next.js 16 App Router + NestJS 12 REST API + PostgreSQL 16 + Prisma 7",
       "features": [
         "Turborepo monorepo",
@@ -99,6 +100,7 @@
     },
     "turborepo-nextjs-express-postgresql-prisma": {
       "id": "76af68d4-de73-4859-bc6a-2023a0850f17",
+      "source": "parts",
       "description": "Next.js 16 App Router + Express 5 REST API + PostgreSQL 16 + Prisma 7",
       "features": [
         "Turborepo monorepo",
@@ -192,6 +194,7 @@
     },
     "turborepo-react-express-mongodb-mongoose": {
       "id": "42df82b4-6bba-45ee-85c4-92786438cc12",
+      "source": "parts",
       "description": "React 19 (Vite) SPA + Express 5 REST API + MongoDB 7 + Mongoose 9",
       "features": [
         "Turborepo monorepo",
@@ -249,7 +252,7 @@
           ]
         },
         "orm": {
-          "path": "apps/backend/src/models",
+          "path": "apps/backend/src/data",
           "name": "Mongoose",
           "package": "mongoose",
           "version": "9",
@@ -276,7 +279,7 @@
           ["PATCH", "/users/:id"],
           ["DELETE", "/users/:id"]
         ],
-        "schema": "apps/backend/src/models/User.ts",
+        "schema": "apps/backend/src/data/index.ts",
         "setup": null,
         "database": {
           "service": "mongo",
@@ -286,6 +289,7 @@
     },
     "turborepo-nextjs-express-mongodb-mongoose": {
       "id": "869feb63-68b9-491f-9811-c9f2294549e9",
+      "source": "parts",
       "description": "Next.js 16 App Router + Express 5 REST API + MongoDB 7 + Mongoose 9",
       "features": [
         "Turborepo monorepo",
@@ -342,7 +346,7 @@
           ]
         },
         "orm": {
-          "path": "apps/backend/src/models",
+          "path": "apps/backend/src/data",
           "name": "Mongoose",
           "package": "mongoose",
           "version": "9",
@@ -369,7 +373,7 @@
           ["PATCH", "/users/:id"],
           ["DELETE", "/users/:id"]
         ],
-        "schema": "apps/backend/src/models/User.ts",
+        "schema": "apps/backend/src/data/index.ts",
         "setup": null,
         "database": {
           "service": "mongo",
@@ -379,6 +383,7 @@
     },
     "turborepo-nextjs-nestjs-mongodb-mongoose": {
       "id": "5c739c25-6249-4415-808b-2dc305b8cc3a",
+      "source": "parts",
       "description": "Next.js 16 App Router + NestJS 12 REST API + MongoDB 7 + Mongoose 9",
       "features": [
         "Turborepo monorepo",
@@ -435,7 +440,7 @@
           ]
         },
         "orm": {
-          "path": "apps/backend/src/users/schemas",
+          "path": "apps/backend/src/data",
           "name": "Mongoose",
           "package": "mongoose",
           "version": "9",
@@ -462,17 +467,17 @@
           ["PATCH", "/users/:id"],
           ["DELETE", "/users/:id"]
         ],
-        "schema": "apps/backend/src/users/schemas/user.schema.ts",
+        "schema": "apps/backend/src/data/index.ts",
         "setup": null,
         "database": {
           "service": "mongo",
-          "env": "MONGODB_URI",
-          "blocksStart": true
+          "env": "MONGODB_URI"
         }
       }
     },
     "turborepo-react-nestjs-postgresql-prisma": {
       "id": "8cba60d4-463a-45ef-9bb0-acb0676e04a2",
+      "source": "parts",
       "description": "React 19 (Vite) SPA + NestJS 12 REST API + PostgreSQL 16 + Prisma 7",
       "features": [
         "Turborepo monorepo",
@@ -567,6 +572,7 @@
     },
     "turborepo-react-express-postgresql-prisma": {
       "id": "8aab7d8e-b969-4c88-87ee-48fd343d0af3",
+      "source": "parts",
       "description": "React 19 (Vite) SPA + Express 5 REST API + PostgreSQL 16 + Prisma 7",
       "features": [
         "Turborepo monorepo",
@@ -661,6 +667,7 @@
     },
     "turborepo-react-nestjs-mongodb-mongoose": {
       "id": "70ea0b03-bfec-45cf-a99b-a284368d9660",
+      "source": "parts",
       "description": "React 19 (Vite) SPA + NestJS 12 REST API + MongoDB 7 + Mongoose 9",
       "features": [
         "Turborepo monorepo",
@@ -718,7 +725,7 @@
           ]
         },
         "orm": {
-          "path": "apps/backend/src/users/schemas",
+          "path": "apps/backend/src/data",
           "name": "Mongoose",
           "package": "mongoose",
           "version": "9",
@@ -745,17 +752,17 @@
           ["PATCH", "/users/:id"],
           ["DELETE", "/users/:id"]
         ],
-        "schema": "apps/backend/src/users/schemas/user.schema.ts",
+        "schema": "apps/backend/src/data/index.ts",
         "setup": null,
         "database": {
           "service": "mongo",
-          "env": "MONGODB_URI",
-          "blocksStart": true
+          "env": "MONGODB_URI"
         }
       }
     },
     "turborepo-nextjs-hono-postgresql-drizzle": {
       "id": "1347fc22-6720-4e3a-a3b4-212e07fa6ae1",
+      "source": "parts",
       "description": "Next.js 16 App Router + Hono 5 REST API + PostgreSQL 16 + Drizzle ORM",
       "features": [
         "Turborepo monorepo",
@@ -812,7 +819,7 @@
           ]
         },
         "orm": {
-          "path": "apps/backend/src/db",
+          "path": "apps/backend/src/data",
           "name": "Drizzle",
           "package": "drizzle-orm",
           "version": "0.45",
@@ -839,7 +846,7 @@
           ["PATCH", "/users/:id"],
           ["DELETE", "/users/:id"]
         ],
-        "schema": "apps/backend/src/db/schema.ts",
+        "schema": "apps/backend/src/data/schema.ts",
         "setup": "db:push",
         "database": {
           "service": "postgres",
@@ -849,6 +856,7 @@
     },
     "turborepo-nextjs-fastify-postgresql-prisma": {
       "id": "25d4ee3e-503e-4c9d-9623-faf164572094",
+      "source": "parts",
       "description": "Next.js 16 App Router + Fastify 5 REST API + PostgreSQL 16 + Prisma 7",
       "features": [
         "Turborepo monorepo",
@@ -942,6 +950,7 @@
     },
     "turborepo-vue-express-postgresql-prisma": {
       "id": "93df5f16-f00a-466b-8eef-1cf2982f4ba3",
+      "source": "parts",
       "description": "Vue 3 (Vite) SPA + Express 5 REST API + PostgreSQL 16 + Prisma 7",
       "features": [
         "Turborepo monorepo",
@@ -1036,6 +1045,7 @@
     },
     "turborepo-nextjs-express-sqlite-drizzle": {
       "id": "11576280-d4ff-487a-93a3-56ab3d8695df",
+      "source": "parts",
       "description": "Next.js 16 App Router + Express 5 REST API + SQLite (libSQL) + Drizzle ORM",
       "features": [
         "Turborepo monorepo",
@@ -1121,7 +1131,7 @@
           ["PATCH", "/users/:id"],
           ["DELETE", "/users/:id"]
         ],
-        "schema": "apps/backend/src/db/schema.ts",
+        "schema": "apps/backend/src/data/schema.ts",
         "setup": null,
         "database": {
           "env": "DATABASE_URL",

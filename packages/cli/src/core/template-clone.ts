@@ -11,6 +11,8 @@ import { run } from '../utils/exec.js';
 import { downloadTemplate } from './download.js';
 import { getTemplateFromCache } from './template-cache.js';
 import { describeJwtAuth, generateJwtAuth, jwtFiles, supportsAuth } from './auth/jwt.js';
+import { randomUUID } from 'crypto';
+import { composeProject } from './compose.js';
 import { applyWelcome, supportsWelcome, welcomeEntry, welcomeFiles } from './welcome.js';
 
 /**
@@ -44,6 +46,18 @@ export async function cloneTemplate(
   targetDir: string,
   options: CloneOptions = {},
 ): Promise<CloneSource> {
+  if (template.parts) {
+    // The source is the shared parts folder; copy it aside, then compose the chosen parts into targetDir
+    const partsCopy = `${targetDir}.parts-${randomUUID()}`;
+    try {
+      const source = await cloneTemplate({ ...template, parts: undefined }, partsCopy, options);
+      await composeProject(partsCopy, template.parts, targetDir);
+      return source;
+    } finally {
+      await fs.rm(partsCopy, { recursive: true, force: true });
+    }
+  }
+
   const { url, localPath } = template;
 
   if (localPath) {

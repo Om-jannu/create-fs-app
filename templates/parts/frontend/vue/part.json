@@ -1,0 +1,5 @@
+{
+  "name": "vue",
+  "slot": "frontend",
+  "description": "Frontend app"
+}

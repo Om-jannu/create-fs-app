@@ -99,6 +99,20 @@ describe('composeProject', () => {
     expect(hono.read('db.ts')).toBe('shared');
   });
 
+  it('applies capability variants when any chosen part offers the capability', async () => {
+    const parts = makeParts({
+      ...base,
+      ...part('backend', 'express'),
+      'backend/express/variants/capability=docker/Dockerfile': 'FROM node',
+      ...part('data', 'postgresql-prisma', { capabilities: ['docker'] }),
+      ...part('data', 'sqlite-drizzle'),
+    });
+    const withDocker = await compose(parts, { base: 'turborepo', backend: 'express', data: 'postgresql-prisma' });
+    expect(withDocker.result.files).toContain('Dockerfile');
+    const without = await compose(parts, { base: 'turborepo', backend: 'express', data: 'sqlite-drizzle' });
+    expect(without.result.files).not.toContain('Dockerfile');
+  });
+
   it('unions ignore and env files without duplicate entries', async () => {
     const parts = makeParts({
       ...base,

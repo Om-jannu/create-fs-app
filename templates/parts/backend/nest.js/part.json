@@ -1,0 +1,5 @@
+{
+  "name": "nest.js",
+  "slot": "backend",
+  "description": "Backend API"
+}

@@ -56,8 +56,10 @@
  */
 
 import fs   from 'fs/promises';
+import { rmSync } from 'fs';
+import os   from 'os';
 import path from 'path';
-import { fileURLToPath } from 'url';
+import { fileURLToPath, pathToFileURL } from 'url';
 
 const __dirname     = path.dirname(fileURLToPath(import.meta.url));
 const TEMPLATES_ROOT = path.resolve(__dirname, '..');
@@ -96,6 +98,25 @@ async function readText(file) {
 }
 async function exists(file) {
   try { await fs.access(file); return true; } catch { return false; }
+}
+/** Temp folders holding composed projects (source "parts"); removed when the run ends. */
+const composedDirs = new Map();
+const composedTmp = [];
+process.on('exit', () => { for (const dir of composedTmp) rmSync(dir, { recursive: true, force: true }); });
+/**
+ * The folder whose files an entry is checked against: templates/<key>/ for source "folder",
+ * the project composed from templates/parts/ for source "parts" (needs the CLI built).
+ */
+async function templateDirOf(key, entry) {
+  if (entry.source !== 'parts') return path.resolve(TEMPLATES_ROOT, entry.subfolder ?? `templates/${key}`);
+  if (composedDirs.has(key)) return composedDirs.get(key);
+  const { composeProject } = await import(pathToFileURL(path.resolve(TEMPLATES_ROOT, '../packages/cli/dist/core/compose.js')).href);
+  const s = entry.stack;
+  const target = path.join(await fs.mkdtemp(path.join(os.tmpdir(), 'validate-registry-')), key);
+  await composeProject(path.join(TEMPLATES_ROOT, 'parts'), { base: s.monorepo, frontend: s.frontend, backend: s.backend, data: `${s.database}-${s.orm}` }, target);
+  composedDirs.set(key, target);
+  composedTmp.push(path.dirname(target));
+  return target;
 }
 
 function parseArgs(argv) {
@@ -290,7 +311,7 @@ async function main() {
     }
     // Template directory existence (error for official, warning for contributed)
     const sub = entry.subfolder ?? `templates/${key}`;
-    const templateDir = path.resolve(TEMPLATES_ROOT, sub);
+    const templateDir = entry.source === 'parts' ? path.join(TEMPLATES_ROOT, 'parts') : path.resolve(TEMPLATES_ROOT, sub);
     try {
       await fs.access(templateDir);
     } catch {
@@ -304,7 +325,7 @@ async function main() {
     const ctx = `[official] "${key}"`;
     if (!('node' in entry)) fail(`${ctx}: missing required field "node" (official entries)`);
     if (!('layers' in entry)) fail(`${ctx}: missing required field "layers" (official entries)`);
-    const dir = path.resolve(TEMPLATES_ROOT, entry.subfolder ?? `templates/${key}`);
+    const dir = await templateDirOf(key, entry);
     if (!(await exists(dir))) return; // already reported by validateEntry
     const readJson = async (rel) => {
       const text = await readText(path.join(dir, rel));

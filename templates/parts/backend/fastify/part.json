@@ -1,0 +1,5 @@
+{
+  "name": "fastify",
+  "slot": "backend",
+  "description": "Backend API"
+}
