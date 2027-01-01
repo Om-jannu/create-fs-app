@@ -220,7 +220,7 @@ function checkAgents({ dir, pm, flags, entry, agentsValue }) {
   // paths: every apps/... or packages/... path must exist, except files the reader is told to create or that are generated
   const addResource = section(text, '## Add a resource (example: posts)') ?? '';
   const planned = p => isPlannedPath(p, addResource);
-  const generated = p => ['apps/backend/generated', 'apps/backend/prisma/migrations', 'apps/backend/dev.db'].includes(p) || /\/\.env(\.local)?$/.test(p);
+  const generated = p => ['apps/backend/generated', 'apps/backend/migrations', 'apps/backend/dev.db'].includes(p) || /\/\.env(\.local)?$/.test(p);
   for (const p of new Set(pathTokens(text))) {
     if (!exists(dir, p) && !planned(p) && !generated(p)) fail(`path "${p}" does not exist in the project`);
   }

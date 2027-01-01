@@ -2,19 +2,20 @@
   "name": "create-fs-app-monorepo",
   "private": true,
   "description": "Monorepo for the create-fs-app CLI, its website, and its templates",
-  "packageManager": "pnpm@12.23.0",
+  "packageManager": "pnpm@12.31.0",
   "scripts": {
     "build": "turbo run build",
     "dev": "turbo run dev",
     "lint": "turbo run lint",
     "build:registry": "node templates/scripts/build-registry.mjs",
+    "check:versions": "node templates/scripts/check-versions.mjs",
     "check:registry": "node templates/scripts/build-registry.mjs --check",
     "validate:registry": "node templates/scripts/validate-registry.mjs",
     "test": "turbo run test",
     "typecheck": "turbo run typecheck"
   },
   "devDependencies": {
-    "turbo": "^2.11.17"
+    "turbo": "^2.11.19"
   },
   "engines": {
     "node": "^22.12.0 || >=24.0.0"
