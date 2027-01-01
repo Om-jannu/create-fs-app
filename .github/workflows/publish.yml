@@ -23,6 +23,9 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
+        with:
+          # The tests include registry-frozen.test.ts, which reads the v3.3.0 tag with git
+          fetch-tags: true
 
       - name: Setup pnpm (version from root package.json "packageManager")
         uses: pnpm/action-setup@v6
