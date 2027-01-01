@@ -253,6 +253,9 @@ jobs:
 
       - name: Checkout code
         uses: actions/checkout@v7
+        with:
+          # registry-frozen.test.ts lists the v3.3.0 template folders with git ls-tree
+          fetch-tags: true
 
       - name: Setup pnpm (version from root package.json "packageManager")
         uses: pnpm/action-setup@v6
