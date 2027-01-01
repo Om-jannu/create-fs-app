@@ -25,9 +25,9 @@ Official stacks are maintained by the create-fs-app team. The wizard and the sta
 There are **48 official stacks**: 3 frontends × 4 backends × 4 database and ORM pairs. Each is composed from [parts](#parts-layout) and listed in `registry.v4.json`.
 | Frontend | Backend | Database and ORM |
 |----------|---------|------------------|
-| Next.js 16 (App Router) | NestJS 12 | PostgreSQL 16 + Prisma 7 |
-| React 19 (Vite) | Express 5 | PostgreSQL 16 + Drizzle |
-| Vue 3 (Vite) | Hono 5 | MongoDB 7 + Mongoose 9 |
+| Next.js 16 (App Router) | NestJS 12 | PostgreSQL 19 + Prisma 8 |
+| React 19 (Vite) | Express 5 | PostgreSQL 19 + Drizzle |
+| Vue 3 (Vite) | Hono 5 | MongoDB 9 + Mongoose 9 |
 | | Fastify 5 | SQLite (libSQL) + Drizzle |
 The key is `turborepo-<frontend>-<backend>-<database>-<orm>`, for example `turborepo-vue-hono-sqlite-drizzle` (`nextjs` and `nestjs` in keys, `next.js` and `nest.js` in the registry `stack`). `create-fs-app list` shows all of them.
 ### Common to all official templates
@@ -154,7 +154,7 @@ The current CLI reads `templates/registry.v4.json` from `https://raw.githubuserc
       "id": "<uuid-v4>",
       "source": "parts",
       "auth": ["jwt"],
-      "description": "Next.js 16 App Router + Hono 5 REST API + PostgreSQL 16 + Drizzle ORM",
+      "description": "Next.js 16 App Router + Hono 5 REST API + PostgreSQL 19 + Drizzle ORM",
       "features": ["Turborepo monorepo", "Hono 5 on Node.js", "Rate limiting per client IP (hono-rate-limiter)"],
       "stack": {
         "monorepo": "turborepo",
@@ -170,7 +170,7 @@ The current CLI reads `templates/registry.v4.json` from `https://raw.githubuserc
         "packages": { "path": "packages/*", "notes": ["eslint-config", "typescript-config"] },
         "backend":  { "path": "apps/backend", "name": "Hono", "package": "hono", "version": "5", "port": 3001, "notes": ["Zod", "rate limit"] },
         "orm":      { "path": "apps/backend/src/data", "name": "Drizzle", "package": "drizzle-orm", "version": "0.45", "notes": ["schema", "migrations"] },
-        "database": { "name": "PostgreSQL", "version": "16", "port": 5432 }
+        "database": { "name": "PostgreSQL", "version": "19", "port": 5432 }
       }
     }
   },

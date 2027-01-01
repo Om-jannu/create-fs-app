@@ -93,8 +93,8 @@ The wizard ends with a **Review** step: the layer log of the project (each app a
   ├─ apps/frontend        Next.js 16     :3000  App Router · Tailwind CSS 4
   ├─ packages/*           eslint-config · typescript-config
   ├─ apps/backend         NestJS 12      :3001  Swagger · rate limit
-  ├─ apps/backend/prisma  Prisma 7              schema · migrations
-  └─ database             PostgreSQL 16  :5432  docker compose
+  ├─ apps/backend/prisma  Prisma 8              schema · migrations
+  └─ database             PostgreSQL 19  :5432  docker compose
 ```
 
 After you confirm, the CLI:
@@ -174,9 +174,9 @@ There are **48 official stacks**: every combination of 3 frontends, 4 backends a
 
 | Frontend | Backend | Database and ORM |
 |----------|---------|------------------|
-| Next.js 16 (App Router) | NestJS 12 | PostgreSQL 16 + Prisma 7 |
-| React 19 (Vite) | Express 5 | PostgreSQL 16 + Drizzle |
-| Vue 3 (Vite) | Hono 5 | MongoDB 7 + Mongoose 9 |
+| Next.js 16 (App Router) | NestJS 12 | PostgreSQL 19 + Prisma 8 |
+| React 19 (Vite) | Express 5 | PostgreSQL 19 + Drizzle |
+| Vue 3 (Vite) | Hono 5 | MongoDB 9 + Mongoose 9 |
 | | Fastify 5 | SQLite (libSQL) + Drizzle |
 
 3 × 4 × 4 = 48. The key of a stack is `turborepo-<frontend>-<backend>-<database>-<orm>`, for example `turborepo-vue-hono-sqlite-drizzle` or `turborepo-nextjs-nestjs-postgresql-prisma` (`nextjs` for Next.js, `nestjs` for NestJS). JWT auth (`--auth jwt`) is available on all four backends.
