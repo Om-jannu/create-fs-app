@@ -14,6 +14,9 @@
  *            `yarn` is used when `yarn --version` works in the project, else `corepack yarn`
  *   --out    write the results as JSON to this file
  *
+ * Keys come from templates/registry.v4.json (the 48 stacks), or from registry.json when the
+ * templates folder has no v4 file (CFA_E2E_TEMPLATES_DIR); CI uses v4 (.github/scripts/ci-plan.mjs).
+ *
  * Run `pnpm --filter create-fs-app run build` first. Projects are created in
  * temp dirs under os.tmpdir() (set TMPDIR to change it) and deleted afterwards.
  * Prints a markdown table (also appended to $GITHUB_STEP_SUMMARY in GitHub

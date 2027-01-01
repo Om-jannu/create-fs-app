@@ -145,6 +145,16 @@ describe('--agents in the config', () => {
     expect(resolved.config?.agents).toEqual([]);
     expect(stderr.mock.calls.flat().join('\n')).toContain('--agents');
   });
+  it('warns too when the agents come from a preset used with --template-url', async () => {
+    await savePreset('agent-url', ProjectConfigSchema.parse({ name: 'preset', stack: NEST_PRISMA.stack, agents: ['cursor'] }));
+    const stderr = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const resolved = await resolveCreate('app', { preset: 'agent-url', templateUrl: 'https://github.com/a/b', dryRun: true }, NON_INTERACTIVE);
+    expect(resolved.config?.agents).toEqual([]);
+    expect(stderr.mock.calls.flat().join('\n')).toContain('--agents');
+    stderr.mockClear();
+    await resolveCreate('app', { preset: 'agent-url', agents: 'none', templateUrl: 'https://github.com/a/b', dryRun: true }, NON_INTERACTIVE);
+    expect(stderr.mock.calls.flat().join('\n')).not.toContain('--agents');
+  });
 });
 
 describe('--dry-run', () => {

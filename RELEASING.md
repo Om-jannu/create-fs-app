@@ -2,7 +2,7 @@
 
 ## Before the tag
 
-1. Merge the release branch into `master` through a pull request. All CI jobs must pass.
+1. Merge the release branch into `master` through a pull request. All CI jobs must pass. A pull request runs a bounded set of stacks (see below), so the first run on `master` is the first run of all 48: watch it, and use step 3 before you push.
 2. Update what people read, in the same pull request:
    - `CHANGELOG.md`: a dated `## [x.y.z]` section. The GitHub release notes are copied from it.
    - `README.md` and `packages/cli/README.md` (they must stay identical; npm shows the second one). Use absolute URLs for links and images.
@@ -13,6 +13,11 @@
    for v in 22 24; do nvm exec $v env TMPDIR=/tmp node packages/cli/scripts/e2e-templates.mjs --all --auth; done
    ```
 4. Bump `packages/cli/package.json` to the release version.
+## What CI runs
+`.github/scripts/ci-plan.mjs` picks the jobs and the stacks from the changed files and `templates/registry.v4.json`. No stack is listed in the workflow.
+- **Pull request:** only what the change can break. A change in `templates/parts/<frontend|backend|data>/<name>/` runs the stacks that include that part (12 to 16 of the 48). A change in the engine (`packages/cli/src` or `scripts`, root config, the lockfile, the workflow or planner), in `templates/parts/base` or `auth`, or in `registry.json` / `registry.v4.json` runs a pairwise set: 16 stacks in which every pair of parts from two slots appears (12 of them with Docker). Docs, assets and CHANGELOG run no e2e.
+- **Push to `master`, the weekly schedule (Monday 04:17 UTC) and a manual run:** all 48 stacks on Node 22 and 24 with the JWT variant (96 e2e jobs, each plain and JWT on all four backends), the Docker check for the 36 stacks with Docker, pnpm, yarn, Windows, Docker with pnpm and yarn, and Docker with `--auth jwt` for one stack per backend. About 145 jobs of the 256 a workflow may have.
+- **Always with the registry job:** `build-registry --check`, `validate-registry` (frozen `registry.json` and its 12 folders, and the 48 composed stacks), the planner unit tests and `check:readmes` (README.md and AGENTS.md of every stack, 488 projects).
 
 ## Tag
 

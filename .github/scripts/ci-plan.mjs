@@ -1,27 +1,36 @@
 #!/usr/bin/env node
 /**
- * Decides which jobs of .github/workflows/test.yml are worth running for a change.
+ * Decides which jobs of .github/workflows/test.yml are worth running for a change, and which
+ * of the 48 stacks of templates/registry.v4.json they test. Logic: plan.mjs, pairwise.mjs.
  *
- * - A pull request runs only what its changed files can break.
- * - A push to master, the weekly schedule and a manual run always run everything.
- * - Changes to the scaffolding engine (packages/cli/src, the e2e scripts, lockfile, this workflow)
- *   run every template, because any template can break.
- * - Changes inside templates/templates/<key>/ run only those templates.
- * - Docs, assets and CHANGELOG changes run nothing heavy.
+ * Rules
+ * - Push to master, the weekly schedule and a manual run: everything. All 48 stacks run the
+ *   e2e (Node 22 and 24, plain and JWT) and every stack with Docker runs the Docker job.
+ * - A pull request runs only what its changed files can break, and never more than a bounded set:
+ *   - templates/parts/<frontend|backend|data>/<name>/**: the stacks that include that part
+ *     (12 to 16 of the 48). When several parts changed and more than 16 stacks include one of
+ *     them, a pairwise set restricted to those stacks runs instead.
+ *   - the engine (packages/cli/src and scripts, package.json and tsconfig of the CLI, root
+ *     config, lockfile, this workflow and planner), templates/parts/base/**, templates/parts/auth/**,
+ *     other files directly in templates/parts/, registry.json / registry.v4.json: a pairwise
+ *     set over all stacks (every pair of parts from two different slots, about 16 stacks;
+ *     about 12 of them with Docker), not all 48.
+ *   - docs, assets, CHANGELOG, templates/scripts, frozen templates/templates/**: no e2e. The
+ *     cheap jobs (CLI unit tests, website, registry validation) still run when they read the changed files.
+ * - The pnpm, yarn, Windows, Docker package-manager and Docker JWT jobs run when any stack runs.
+ *   Their stacks are fixed in plan.mjs (SINGLE_STACKS) and come out as job outputs.
  *
- * Reads EVENT_NAME, BASE_SHA and HEAD_SHA (pull requests), writes the job outputs to $GITHUB_OUTPUT.
- * CI_PLAN_FILES (newline separated) replaces the git diff, for testing:
+ * Reads EVENT_NAME, BASE_SHA and HEAD_SHA (pull requests), writes the job outputs to $GITHUB_OUTPUT
+ * (lists as JSON). CI_PLAN_FILES (newline separated) replaces the git diff, for testing:
  *   EVENT_NAME=pull_request CI_PLAN_FILES=$'README.md' node .github/scripts/ci-plan.mjs
  */
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
+import { plan } from './plan.mjs';
 
 const event = process.env.EVENT_NAME ?? 'push';
-const registry = JSON.parse(fs.readFileSync('templates/registry.json', 'utf8'));
-const all = Object.keys(registry.official);
-const dockerAll = all.filter((key) => registry.official[key].supports?.docker);
-
-let files = null; // null: run everything
+const registry = JSON.parse(fs.readFileSync('templates/registry.v4.json', 'utf8'));
+let files = null; // null: unknown, run everything
 if (event === 'pull_request') {
   if (process.env.CI_PLAN_FILES !== undefined) {
     files = process.env.CI_PLAN_FILES.split('\n').filter(Boolean);
@@ -34,62 +43,30 @@ if (event === 'pull_request') {
     }
   }
 }
-
-const everything = files === null;
-const touches = (pattern) => everything || files.some((file) => pattern.test(file));
-
-const WORKFLOW = String.raw`\.github\/(workflows\/test\.yml|scripts\/)`;
-const ROOT_CONFIG = String.raw`(pnpm-lock\.yaml|pnpm-workspace\.yaml|package\.json|turbo\.json)$`;
-
-// Anything that changes how a template is scaffolded, installed, built or tested.
-const engine = touches(new RegExp(String.raw`^(packages\/cli\/(src|scripts)\/|packages\/cli\/(package\.json|tsconfig[^/]*\.json)$|${ROOT_CONFIG}|${WORKFLOW})`));
-
-const changedKeys = everything
-  ? all
-  : [...new Set(files.map((file) => /^templates\/templates\/([^/]+)\//.exec(file)?.[1]).filter(Boolean))].filter((key) => all.includes(key));
-
-const plan = {
-  // CLI lint, typecheck, unit tests on Node 22/24 (the unit tests scaffold from templates/)
-  cli: touches(new RegExp(String.raw`^(packages\/cli\/|${ROOT_CONFIG}|templates\/|${WORKFLOW})`)),
-  // Website build and the check of every command the site shows (it reads templates/)
-  web: touches(new RegExp(String.raw`^(apps\/web\/|packages\/cli\/package\.json$|templates\/|${ROOT_CONFIG}|${WORKFLOW})`)),
-  // Registry validation
-  registry: touches(new RegExp(String.raw`^(templates\/|${WORKFLOW})`)),
-  // pnpm, yarn, Windows and the Docker package-manager and --auth jobs
-  heavy: engine || changedKeys.length > 0,
-  templates: JSON.stringify(engine ? all : changedKeys),
-  docker_templates: JSON.stringify(engine ? dockerAll : changedKeys.filter((key) => dockerAll.includes(key))),
-};
-
-const lines = Object.entries(plan).map(([key, value]) => `${key}=${value}`);
+const { outputs, reason, change, counts } = plan({ event, files, registry });
+const lines = Object.entries(outputs).map(([key, value]) => `${key}=${typeof value === 'boolean' || typeof value === 'string' ? value : JSON.stringify(value)}`);
 if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, lines.join('\n') + '\n');
 console.log(lines.join('\n'));
-
-const reason = everything
-  ? `${event === 'pull_request' ? 'changed files unknown' : event}: running everything`
-  : engine
-    ? 'the scaffolding engine, lockfile or this workflow changed: every template runs'
-    : changedKeys.length
-      ? `templates changed: ${changedKeys.join(', ')}`
-      : 'no template or engine change';
 if (process.env.GITHUB_STEP_SUMMARY) {
   const yes = (value) => (value ? 'yes' : 'skipped');
+  const nodeRuns = outputs.templates.length * 2;
   fs.appendFileSync(
     process.env.GITHUB_STEP_SUMMARY,
     [
       '## What this run tests',
       '',
-      `${reason}${everything ? '' : ` (${files.length} changed file${files.length === 1 ? '' : 's'})`}`,
+      `${reason}${change.full ? '' : ` (${files.length} changed file${files.length === 1 ? '' : 's'})`}`,
       '',
       '| Job | Runs |',
       '|---|---|',
-      `| CLI lint, types, tests | ${yes(plan.cli)} |`,
-      `| Website build | ${yes(plan.web)} |`,
-      `| Registry validation | ${yes(plan.registry)} |`,
-      `| Template e2e | ${JSON.parse(plan.templates).length} template(s) |`,
-      `| Docker images | ${JSON.parse(plan.docker_templates).length} template(s) |`,
-      `| pnpm, yarn, Windows, Docker pnpm/yarn/JWT | ${yes(plan.heavy)} |`,
+      `| CLI lint, types, tests | ${yes(outputs.cli)} |`,
+      `| Website build | ${yes(outputs.web)} |`,
+      `| Registry validation | ${yes(outputs.registry)} |`,
+      `| Template e2e | ${outputs.templates.length} of ${counts.stacks} stacks, Node 22 and 24 (${nodeRuns} jobs) |`,
+      `| Docker images | ${outputs.docker_templates.length} stack(s) |`,
+      `| pnpm, yarn, Windows, Docker pnpm/yarn/JWT | ${yes(outputs.heavy)} |`,
       '',
+      ...(outputs.templates.length ? ['<details><summary>Stacks</summary>', '', ...outputs.templates.map((key) => `- ${key}`), '', '</details>', ''] : []),
     ].join('\n'),
   );
 }

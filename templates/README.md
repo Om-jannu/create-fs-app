@@ -41,7 +41,7 @@ The key is `turborepo-<frontend>-<backend>-<database>-<orm>`, for example `turbo
 - Vitest tests for the frontend and the backend (`npm run test`, no running database needed)
 - Root `engines.node` `^22.12.0 || >=24.0.0`
 
-The CLI unit tests compose all 48 stacks (with and without `--auth jwt`). CI also scaffolds the 12 original stacks with the CLI, installs them, builds them and runs their tests on Node 22 and 24, with `--auth jwt` (`packages/cli/scripts/e2e-templates.mjs`).
+The CLI unit tests compose all 48 stacks (with and without `--auth jwt`). CI also scaffolds the stacks with the CLI, installs them, builds them and runs their tests on Node 22 and 24, with `--auth jwt` (`packages/cli/scripts/e2e-templates.mjs`): all 48 on `master` and weekly, a bounded set on pull requests (`.github/scripts/ci-plan.mjs`).
 
 ---
 

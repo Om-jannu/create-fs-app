@@ -3,6 +3,7 @@
  * Scaffold every stack with the built CLI (no install, no git) and check the README.md and the AGENTS.md of each.
  *
  *   node templates/scripts/check-readmes.mjs [--templates <dir>] [--only <key-substring>] [--jobs <n>] [--keep]
+ *   node templates/scripts/check-readmes.mjs --self-test     (unit cases of the path rules, no scaffold)
  *
  * <dir> holds registry.v4.json (or registry.json) and parts/ (default: $CFA_E2E_TEMPLATES_DIR,
  * else this repo's templates/). Build the CLI first: `pnpm --filter create-fs-app build`.
@@ -19,7 +20,7 @@
  *
  * AGENTS.md (same scaffolds) must: exist with the required sections, stay under 150 lines, have no
  * {{placeholder}} or marker, use only the chosen package manager's commands and lockfile, run only scripts
- * that exist, mention only paths that exist (the `posts` example and generated or git-ignored paths excepted),
+ * that exist, mention only paths that exist (the files the "Add a resource" section tells the reader to create, named after the `posts` example, and generated or git-ignored paths excepted),
  * repeat the README's Stack table, and contain Docker, lint, format, auth and welcome-page text only when
  * that is enabled. One extra scaffold per `--agents` value (claude, cursor, copilot, kiro, all, none) checks
  * the pointer files: they exist only when asked for, are short, and point to AGENTS.md.
@@ -147,6 +148,32 @@ function pathTokens(text) {
   }
   return out;
 }
+/**
+ * A path the "Add a resource" section tells the reader to create: it is named in that section and its
+ * last segment is the example resource (post, posts, post.repository.ts, posts.test.ts, ...). Any other path
+ * in that section must exist like everywhere else, so a typo like apps/backend/src/routes/postman.ts fails.
+ */
+function isPlannedPath(p, addResource) {
+  return addResource.includes(p) && /(^|\/)posts?(\.[\w.]+)?$/.test(p);
+}
+function selfTest() {
+  const section = 'create `apps/backend/src/posts/post.repository.ts`, `apps/backend/src/routes/posts.ts`, `apps/backend/src/posts/`, `apps/backend/test/posts.test.ts`, `apps/backend/src/routes/postman.ts`, `apps/backend/src/app.ts`';
+  const cases = [
+    ['apps/backend/src/posts/post.repository.ts', true],
+    ['apps/backend/src/routes/posts.ts', true],
+    ['apps/backend/src/posts', true],
+    ['apps/backend/test/posts.test.ts', true],
+    ['apps/backend/src/routes/postman.ts', false], // contains "post" but is not the example
+    ['apps/backend/src/app.ts', false],
+    ['apps/backend/src/routes/posts-extra.ts', false], // not in the section
+  ];
+  const wrong = cases.filter(([p, want]) => isPlannedPath(p, section) !== want);
+  if (wrong.length > 0) {
+    console.error(`self-test failed for: ${wrong.map(([p]) => p).join(', ')}`);
+    process.exit(1);
+  }
+  console.log(`check-readmes self-test: ${cases.length} cases OK`);
+}
 /** AGENTS.md of a scaffolded project and the pointer files of --agents. Returns error messages. */
 function checkAgents({ dir, pm, flags, entry, agentsValue }) {
   const errors = [];
@@ -192,7 +219,7 @@ function checkAgents({ dir, pm, flags, entry, agentsValue }) {
   checkRunCommands(text, pm, packages, fail);
   // paths: every apps/... or packages/... path must exist, except files the reader is told to create or that are generated
   const addResource = section(text, '## Add a resource (example: posts)') ?? '';
-  const planned = p => /post/i.test(p) && addResource.includes(p);
+  const planned = p => isPlannedPath(p, addResource);
   const generated = p => ['apps/backend/generated', 'apps/backend/prisma/migrations', 'apps/backend/dev.db'].includes(p) || /\/\.env(\.local)?$/.test(p);
   for (const p of new Set(pathTokens(text))) {
     if (!exists(dir, p) && !planned(p) && !generated(p)) fail(`path "${p}" does not exist in the project`);
@@ -409,7 +436,11 @@ async function main() {
   console.log(`All ${jobs.length} projects OK`);
 }
 
-main().catch(error => {
-  console.error(`Error: ${error.message}`);
-  process.exit(2);
-});
+if (process.argv.includes('--self-test')) {
+  selfTest();
+} else {
+  main().catch(error => {
+    console.error(`Error: ${error.message}`);
+    process.exit(2);
+  });
+}

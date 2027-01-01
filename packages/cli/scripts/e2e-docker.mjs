@@ -19,6 +19,9 @@
  *            AUTH_USER_PASSWORD_HASH, and POST /auth/login must return a token
  *   --out    write the results as JSON to this file
  *
+ * Keys come from templates/registry.v4.json (the 48 stacks), or from registry.json when the
+ * templates folder has no v4 file (CFA_E2E_TEMPLATES_DIR); CI uses v4 (.github/scripts/ci-plan.mjs).
+ *
  * Templates with supports.docker false are listed as "no Docker". Run
  * `pnpm --filter create-fs-app run build` first; Docker must be running.
  * Projects are created in temp dirs under os.tmpdir() (set TMPDIR to change it)

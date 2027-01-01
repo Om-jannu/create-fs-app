@@ -364,7 +364,7 @@ export async function resolveCreate(
     }
     const ignored = [
       given.auth === 'jwt' && '--auth jwt',
-      explicitAgents && explicitAgents.length > 0 && '--agents',
+      given.agents && given.agents.length > 0 && '--agents',
       flags.docker === false && '--no-docker',
       flags.eslint === false && '--no-eslint',
       flags.prettier === false && '--no-prettier',
