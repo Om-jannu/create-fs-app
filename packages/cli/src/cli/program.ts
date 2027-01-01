@@ -38,12 +38,13 @@ import {
 } from '../core/template-registry.js';
 import { loadRegistry, clearRegistryCache } from '../core/registry-fetch.js';
 import { STACK_FIELDS, availableOptions, describeStack } from '../core/stack.js';
-import { AUTH_SUPPORT } from '../core/auth/jwt.js';
+import { authBackends } from '../core/auth/support.js';
 import { assertValidProjectName } from '../utils/validation.js';
 import { Logger } from '../utils/logger.js';
 import {
   assertAuthSupported,
   isInteractive,
+  parseAgents,
   parseAuth,
   parsePackageManager,
   resolveCreate,
@@ -75,7 +76,8 @@ function addStackOptions(cmd: Command): Command {
     .addOption(opt('--backend <framework>', `Backend framework (${valuesHelp('backend')})`, 'Stack'))
     .addOption(opt('--database <db>', `Database (${valuesHelp('database')})`, 'Stack'))
     .addOption(opt('--orm <orm>', `ORM (${valuesHelp('orm')})`, 'Stack'))
-    .addOption(opt('--auth <strategy>', `Auth scaffolding: none | jwt (jwt: ${AUTH_SUPPORT.join(', ')})`, 'Stack'))
+    .addOption(opt('--auth <strategy>', `Auth scaffolding: none | jwt (jwt: ${authBackends().join(', ')})`, 'Stack'))
+    .addOption(opt('--agents <list>', 'Add pointer files to AGENTS.md: claude, cursor, copilot, kiro, all, none', 'Output'))
     .addOption(opt('--package-manager <pm>', 'Package manager (npm, pnpm, yarn)', 'Stack'))
     .addOption(opt('--eslint', 'Keep ESLint (default)', 'Output'))
     .addOption(opt('--no-eslint', 'Remove ESLint configs and lint scripts', 'Output'))
@@ -188,6 +190,9 @@ async function createAction(nameArg: string | undefined, flags: CreateFlags, cmd
     warn(`--docker: ${plan.templateLabel} has no Docker files; ignoring it.`);
   }
 
+  if (plan.config.agents.length > 0 && plan.kind === 'contributed' && !plan.template.parts) {
+    warn(`--agents: ${plan.templateLabel} is not composed from parts and has no AGENTS.md; no pointer files are written.`);
+  }
   if (!usesWizard) {
     console.log(`${theme.dim(`create-fs-app v${pkg.version}`)}  ${flags.dryRun ? 'Planning' : 'Creating'} ${theme.bold(plan.config.name)}`);
   }
@@ -254,7 +259,7 @@ export function buildProgram(options: BuildProgramOptions = {}): Command {
     .addOption(opt('-y, --yes', 'Use defaults for missing options (no prompts)', 'Output'))
     .addOption(opt('-t, --template <uuid>', 'Use a contributed template by UUID', 'Templates'))
     .addOption(opt('--template-url <url>', 'Use a custom template from a GitHub URL', 'Templates'))
-    .addOption(opt('--local-templates <dir>', 'Use templates from a local directory that contains registry.json', 'Templates'))
+    .addOption(opt('--local-templates <dir>', 'Use templates from a local directory that contains registry.v4.json', 'Templates'))
     .addOption(opt('--no-cache', 'Skip the template cache', 'Templates'))
     // Removed in v3: accepted with a warning so old commands keep working
     .addOption(new Option('--styling <styling>').hideHelp())
@@ -359,6 +364,7 @@ export function buildProgram(options: BuildProgramOptions = {}): Command {
         packageManager: parsePackageManager(cmdOptions.packageManager),
         eslint: cmdOptions.eslint, prettier: cmdOptions.prettier, docker: cmdOptions.docker,
         ci: cmdOptions.ci, welcome: cmdOptions.welcome, auth,
+        agents: parseAgents(cmdOptions.agents),
       });
       await savePreset(presetName, config, cmdOptions.description);
       console.log(theme.dim(`  ${describeStack(stack as Stack)} ${theme.glyphs.dot} ${config.packageManager}`));

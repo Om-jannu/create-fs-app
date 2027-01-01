@@ -30,7 +30,7 @@ import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 
 import { STACK_FIELDS, availableOptions, findTemplate } from '../src/lib/stack.ts';
-import { AUTH_BACKENDS, buildCommand, validateProjectName } from '../src/lib/command.ts';
+import { buildCommand, templateSupportsAuth, validateProjectName } from '../src/lib/command.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const cli = join(root, 'packages/cli/dist/index.js');
@@ -42,7 +42,7 @@ if (!existsSync(cli)) {
   process.exit(1);
 }
 
-const registry = JSON.parse(readFileSync(join(root, 'templates/registry.json'), 'utf8'));
+const registry = JSON.parse(readFileSync(join(root, 'templates/registry.v4.json'), 'utf8'));
 const templates = Object.entries(registry.official).map(([key, entry]) => ({ key, ...entry }));
 
 const lines = [];
@@ -77,9 +77,9 @@ record(validateProjectName(name).valid, `project name "${name}" is valid`);
 
 const commands = [];
 for (const t of templates) {
-  const base = { name, stack: t.stack, supportsDocker: t.supports.docker };
+  const base = { name, stack: t.stack, supportsDocker: t.supports.docker, supportsAuth: templateSupportsAuth(t) };
   commands.push({ key: t.key, variant: 'default', cmd: buildCommand(base) });
-  if (AUTH_BACKENDS.includes(t.stack.backend)) {
+  if (templateSupportsAuth(t)) {
     commands.push({ key: t.key, variant: 'jwt', cmd: buildCommand({ ...base, auth: 'jwt' }) });
   }
   commands.push({ key: t.key, variant: 'pnpm', cmd: buildCommand({ ...base, packageManager: 'pnpm' }) });
@@ -92,9 +92,9 @@ for (const t of templates) {
   commands.push({ key: t.key, variant: 'dry-run', cmd: buildCommand({ ...base, dryRun: true }) });
 
   // (d) negative assertions
-  if (!AUTH_BACKENDS.includes(t.stack.backend)) {
+  if (!templateSupportsAuth(t)) {
     const jwt = buildCommand({ ...base, auth: 'jwt' });
-    record(!jwt.args.includes('--auth'), `${t.key}: no --auth jwt for ${t.stack.backend}`);
+    record(!jwt.args.includes('--auth'), `${t.key}: no --auth jwt for ${t.key}`);
   }
   if (!t.supports.docker) {
     const noDocker = buildCommand({ ...base, docker: false });

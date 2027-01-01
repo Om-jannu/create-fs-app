@@ -1,0 +1,45 @@
+{
+  "name": "nest.js",
+  "slot": "backend",
+  "description": "Backend API",
+  "registry": {
+    "order": 1,
+    "name": "NestJS",
+    "package": "@nestjs/core",
+    "notes": [
+      "Swagger",
+      "rate limit"
+    ],
+    "docs": "/api",
+    "routesFile": "apps/backend/src/users/users.controller.ts",
+    "features": [
+      "NestJS {version} — modular, decorators, DI",
+      "Rate limiting per client IP (@nestjs/throttler)",
+      "Swagger / OpenAPI docs at /api"
+    ],
+    "health": "/health",
+    "probe": "/users",
+    "routes": [
+      [
+        "GET",
+        "/users"
+      ],
+      [
+        "GET",
+        "/users/:id"
+      ],
+      [
+        "POST",
+        "/users"
+      ],
+      [
+        "PATCH",
+        "/users/:id"
+      ],
+      [
+        "DELETE",
+        "/users/:id"
+      ]
+    ]
+  }
+}

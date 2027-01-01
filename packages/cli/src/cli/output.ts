@@ -7,6 +7,7 @@ import fs from 'fs';
 import path from 'path';
 import type { ProjectConfig } from '../types/index.js';
 import { describeCustomizations, plannedFileChanges } from '../core/template-clone.js';
+import { envCopyCommands } from '../core/readme.js';
 import type { ScaffoldPlan, ScaffoldStep, StepInfo } from '../core/scaffold.js';
 import { CliError } from '../utils/cli-error.js';
 import { Logger } from '../utils/logger.js';
@@ -209,13 +210,7 @@ export function nextSteps(plan: ScaffoldPlan, arrow = '→'): string[] {
   const steps = [`cd ${config.name}`];
   if (!config.install) steps.push(`${pm} install`);
 
-  for (const app of ['backend', 'frontend']) {
-    for (const [example, env] of [['.env.example', '.env'], ['.env.local.example', '.env.local']]) {
-      if (fs.existsSync(path.join(targetDir, 'apps', app, example))) {
-        steps.push(`cp apps/${app}/${example} apps/${app}/${env}`);
-      }
-    }
-  }
+  steps.push(...envCopyCommands(targetDir));
 
   if (config.auth === 'jwt') {
     steps.push(

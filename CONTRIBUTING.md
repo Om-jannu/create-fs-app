@@ -81,7 +81,7 @@ pnpm --filter create-fs-app dev
 
 ### Point at the local templates
 
-The templates live in `templates/` of this repo. `--local-templates` takes the folder that contains `registry.json`:
+The templates live in `templates/` of this repo. `--local-templates` takes the folder that contains `registry.v4.json`:
 
 ```bash
 create-fs-app my-test-app \
@@ -138,9 +138,11 @@ node packages/cli/scripts/e2e-docker.mjs --template <key> --pm pnpm   # or --pm 
 node packages/cli/scripts/e2e-docker.mjs --template turborepo-react-express-postgresql-prisma --auth --start   # --auth jwt variant
 ```
 
-It scaffolds the project, installs it (this writes the lockfile the images install from) and runs `docker build -f apps/<app>/Dockerfile .` from the project root for both apps, recording build time and image size. With `--start` it runs the frontend image and waits for HTTP 200 on `/`, starts the database with `docker compose up -d --wait`, runs the backend image against it the way the template README does (`--env-file apps/backend/.env`, copied from `.env.example`, plus `-e` for the database URL on `host.docker.internal`) and waits for 200 on `/health`. With `--auth` it scaffolds with `--auth jwt` (Express and NestJS backends), puts `JWT_SECRET`, `AUTH_USER_EMAIL` and a password hash into that `.env`, and also requires `POST /auth/login` to return a token. Templates without Docker are listed as "no Docker". It always removes its containers, the compose database and volume, and the `cfa-e2e-*` images it tagged.
+It scaffolds the project, installs it (this writes the lockfile the images install from) and runs `docker build -f apps/<app>/Dockerfile .` from the project root for both apps, recording build time and image size. With `--start` it runs the frontend image and waits for HTTP 200 on `/`, starts the database with `docker compose up -d --wait`, runs the backend image against it the way the template README does (`--env-file apps/backend/.env`, copied from `.env.example`, plus `-e` for the database URL on `host.docker.internal`) and waits for 200 on `/health`. With `--auth` it scaffolds with `--auth jwt` (all four backends), puts `JWT_SECRET`, `AUTH_USER_EMAIL` and a password hash into that `.env`, and also requires `POST /auth/login` to return a token. Templates without Docker are listed as "no Docker". It always removes its containers, the compose database and volume, and the `cfa-e2e-*` images it tagged.
 
-CI runs the template e2e (scaffold, install, build and test) for every template on Node 22 and 24, plus one pnpm run and one yarn run (Node 22), the unit tests and a real npm scaffold on Windows, the Docker check (`--start`) for every Docker template, and the Docker check with pnpm and yarn for `turborepo-nextjs-nestjs-postgresql-prisma`, and the Docker check with `--auth jwt` for one Express and one NestJS template.
+CI plans its jobs with `.github/scripts/ci-plan.mjs` (tests: `node --test '.github/scripts/*.test.mjs'`), from the 48 stacks of `templates/registry.v4.json`:
+- **Pull requests** run a bounded set. A change in `templates/parts/<slot>/<name>/` runs the stacks that include that part (12 to 16). A change in the engine, `templates/parts/base` or `auth`, or the registry runs a pairwise set of 16 stacks (every pair of frontend, backend and data parts appears at least once; 12 of them with Docker). Docs-only changes run no e2e. Preview it: `EVENT_NAME=pull_request CI_PLAN_FILES=$'templates/parts/backend/hono/part.json' node .github/scripts/ci-plan.mjs`.
+- **Push to `master`, the weekly run and manual runs** test all 48 stacks on Node 22 and 24 (scaffold, install, build, test, plain and `--auth jwt`), the Docker check (`--start`) for the 36 stacks with Docker, one pnpm and one yarn run (Node 22), the unit tests and a real npm scaffold on Windows, the Docker check with pnpm and yarn, and the Docker check with `--auth jwt` for one stack per backend.
 
 ---
 
@@ -149,7 +151,7 @@ CI runs the template e2e (scaffold, install, build and test) for every template 
 ```
 create-fs-app/                    # pnpm + Turborepo monorepo
 ├── apps/web/                     # Website (Next.js)
-├── templates/                    # registry.json, scripts/, templates/<key>/ (not workspace packages)
+├── templates/                    # parts/, registry.v4.json, registry.json (frozen), scripts/ (not workspace packages)
 └── packages/cli/                 # The create-fs-app npm package
     ├── src/
     │   ├── index.ts              # Entry: Node ^22.12 || >=24 check, then main() from cli/program.js
@@ -168,7 +170,7 @@ create-fs-app/                    # pnpm + Turborepo monorepo
     │   │   ├── stack.ts          # Pure stack filtering: available values, aliases, exact match, suggestions
     │   │   ├── template-registry.ts  # Registry v3 schema (zod), bundled fallback, runtime template list
     │   │   ├── registry-fetch.ts # loadRegistry(): local dir, cache, GitHub, stale cache, fallback
-    │   │   ├── registry.fallback.json  # Copy of templates/registry.json (generated, committed)
+    │   │   ├── registry.fallback.json  # Copy of templates/registry.v4.json (generated, committed)
     │   │   ├── download.ts       # GitHub tarball download + extraction (node-tar), no git
     │   │   ├── template-cache.ts # ~/.create-fs-app/cache, 24 h TTL
     │   │   ├── template-clone.ts # Copy and customize a template, git init, install
@@ -192,7 +194,7 @@ create-fs-app/                    # pnpm + Turborepo monorepo
 
 ### Registry
 
-`templates/registry.json` (format v3) is the single list of templates. Every entry has a `stack` object (`monorepo`, `frontend`, `backend`, `database`, `orm`); the CLI matches flags and wizard answers against it and never parses template keys. Official entries also carry `node` and `layers` (path, name, version, port and notes per layer), which the CLI shows in its layer log; `validate-registry.mjs` checks them against the template's files, so update them when you change a template's versions or ports. See [templates/README.md](./templates/README.md#registry-format-v3) for the format.
+`templates/registry.v4.json` (format v4, generated from `templates/parts/` by `templates/scripts/build-registry.mjs`) is the single list of templates. `templates/registry.json` is the frozen v3 file for CLI 3.0 to 3.3; never edit it. Every entry has a `stack` object (`monorepo`, `frontend`, `backend`, `database`, `orm`); the CLI matches flags and wizard answers against it and never parses template keys. Official entries also carry `node` and `layers` (path, name, version, port and notes per layer), which the CLI shows in its layer log; `validate-registry.mjs` checks them against the template's files, so update them when you change a template's versions or ports. See [templates/README.md](./templates/README.md#registry-format-v3) for the format.
 
 | Registry section | Used by |
 |---|---|
@@ -201,12 +203,12 @@ create-fs-app/                    # pnpm + Turborepo monorepo
 
 Where the CLI gets the registry (only in commands that need it: create, list, info, preset save):
 
-1. `--local-templates <dir>`: `<dir>/registry.json`, no network
-2. `~/.create-fs-app/registry-v3.json` if younger than 1 hour
-3. `https://raw.githubusercontent.com/Om-jannu/create-fs-app/master/templates/registry.json` (5 s timeout)
+1. `--local-templates <dir>`: `<dir>/registry.v4.json` (or the frozen `registry.json`), no network
+2. `~/.create-fs-app/registry-v4.json` if younger than 1 hour
+3. `https://raw.githubusercontent.com/Om-jannu/create-fs-app/master/templates/registry.v4.json` (5 s timeout)
 4. The stale cache, then the copy bundled with the CLI
 
-The bundled copy, `packages/cli/src/core/registry.fallback.json`, is written by `scripts/sync-registry.mjs`, which runs before every build. `test/registry.test.ts` fails when it differs from `templates/registry.json`, so run `pnpm --filter create-fs-app run build` after editing the registry and commit both files.
+The bundled copy, `packages/cli/src/core/registry.fallback.json`, is written by `scripts/sync-registry.mjs`, which runs before every build. `test/registry.test.ts` fails when it differs from `templates/registry.v4.json`, so run `pnpm --filter create-fs-app run build` after editing the registry and commit both files.
 
 Templates are downloaded as `https://codeload.github.com/<owner>/<repo>/tar.gz/<branch>` and only `<path>/<subfolder>` is extracted. create-fs-app 2.x reads the old `create-fs-app-templates` repository instead; that repository is frozen.
 
@@ -293,7 +295,7 @@ refactor: replace process.chdir with the run() cwd option
 
 ### New official template
 
-Maintainers add official templates in `templates/templates/<key>/` with an entry in `templates/registry.json`. See the "Official Templates" section of [templates/CONTRIBUTING.md](./templates/CONTRIBUTING.md#official-templates) for the checklist (unique `stack`, e2e run, CI matrix, fallback sync). Open an issue to request one.
+Maintainers add official stacks as parts in `templates/parts/` and run `node templates/scripts/build-registry.mjs`, which writes the entry in `templates/registry.v4.json`. See the "Official Templates" section of [templates/CONTRIBUTING.md](./templates/CONTRIBUTING.md#official-templates) for the checklist (unique `stack`, e2e run, CI matrix, fallback sync). Open an issue to request one.
 
 ### New contributed template
 

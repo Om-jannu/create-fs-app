@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { OG_IMAGE } from '@/lib/og';
 import Builder, { type BuilderTemplate } from '@/components/builder/Builder';
-import { getTemplates, templateSourceUrl } from '@/lib/registry';
+import { getTemplates, partsUrl } from '@/lib/registry';
 import { SITE_NAME } from '@/lib/site';
 import styles from './page.module.css';
 
@@ -33,15 +33,16 @@ export const metadata: Metadata = {
 
 export default function BuilderPage() {
   const builderTemplates: BuilderTemplate[] = templates.map(
-    ({ key, description: about, features, stack, supports, node, layers }) => ({
+    ({ key, description: about, features, stack, supports, auth, node, layers }) => ({
       key,
       description: about,
       features,
       stack,
       supports,
+      auth,
       node,
       layers,
-      sourceUrl: templateSourceUrl(key),
+      sourceUrl: partsUrl,
     }),
   );
 

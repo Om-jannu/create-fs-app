@@ -1,0 +1,1 @@
+- `apps/frontend/src/App.test.ts`: renders the home page (`src/App.vue`) with Vue Testing Library in jsdom, with `fetch` stubbed, and checks the brand and the backend status line.

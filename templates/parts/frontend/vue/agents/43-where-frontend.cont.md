@@ -1,0 +1,2 @@
+- `apps/frontend/src/main.ts` and `apps/frontend/src/App.vue`: the entry point and the home page (Vue, Vite)
+- `apps/frontend/.env.example`: `VITE_API_URL`, the backend URL (built into the bundle). Real values go in `apps/frontend/.env`, which git ignores.

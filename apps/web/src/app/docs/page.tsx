@@ -7,7 +7,7 @@ import CopyButton from '@/components/CopyButton';
 import DocsActiveLink from '@/components/DocsActiveLink';
 import LogHeader from '@/components/core/LogHeader';
 import DocsSearch, { type DocsSearchEntry } from '@/components/docs/DocsSearch';
-import { AUTH_BACKENDS, PACKAGE_MANAGERS, buildCommand } from '@/lib/command';
+import { PACKAGE_MANAGERS, authBackends, buildCommand } from '@/lib/command';
 import { layerLogLines } from '@/lib/layer-log';
 import { contributedCount, contributingUrl, getTemplates, templatesUrl } from '@/lib/registry';
 import { CLI_NODE, CLI_VERSION, ISSUES_URL, REPO_URL, SITE_NAME } from '@/lib/site';
@@ -65,6 +65,8 @@ const PRESETS = [
   },
 ];
 
+/** Backends whose templates list jwt in the registry `auth` field. */
+const AUTH_BACKENDS = authBackends(templates);
 const authLabels = list(
   AUTH_BACKENDS.map(b => label('backend', b)),
   'and',
@@ -117,7 +119,7 @@ function reviewLines(): string[] {
   ];
 }
 
-/** The dry run recorded from the built CLI (v3.1 templates, NO_COLOR=1), layer log from the registry. */
+/** The dry run recorded from the built CLI (registry v4, NO_COLOR=1), layer log from the registry. */
 const DRY_RUN_ARGS = 'demo --frontend next.js --backend nest.js --database postgresql --auth jwt --dry-run --local-templates templates';
 
 function dryRunLines(): string[] | null {
@@ -138,29 +140,26 @@ function dryRunLines(): string[] | null {
     ...layerLogLines(rows),
     '',
     'Would create  demo/',
-    '  .dockerignore · .gitignore · .npmrc · .pnpmfile.cjs · docker-compose.yml',
-    '  package.json · README.md · turbo.json',
-    '  apps/backend/                30 files',
-    '  apps/frontend/               16 files',
-    '  packages/eslint-config/       5 files',
-    '  packages/typescript-config/   6 files',
+    '  apps/backend/    2 files',
+    '  apps/frontend/   5 files',
+    '  auth/           28 files',
+    '  backend/        87 files',
+    '  base/           38 files',
+    '  data/           56 files',
+    '  frontend/       75 files',
     '',
     'Customizations',
     '  - Set package names: demo, demo-frontend, demo-backend',
     '  - Set packageManager to npm',
     '  - Replace {{PROJECT_NAME}} and stack placeholders (project name "demo")',
-    '  - Add JWT auth files: apps/backend/src/auth/credentials.ts,',
-    '    apps/backend/src/auth/auth.module.ts, apps/backend/src/auth/auth.service.ts,',
-    '    apps/backend/src/auth/auth.controller.ts,',
-    '    apps/backend/src/auth/jwt-auth.guard.ts,',
-    '    apps/backend/scripts/hash-password.mjs',
-    '  - Add backend dependencies: @nestjs/jwt@^12.0.5, @nestjs/throttler@^6.8.0',
-    '  - Wire /auth routes into apps/backend/src/app.module.ts',
-    '  - Rate limit POST /auth/login to 5 attempts per 15 minutes per client IP',
-    '    (AUTH_RATE_LIMIT_MAX, AUTH_RATE_LIMIT_WINDOW_MS)',
-    '  - Add JWT_SECRET, AUTH_USER_EMAIL, AUTH_USER_PASSWORD_HASH,',
-    '    AUTH_RATE_LIMIT_MAX, AUTH_RATE_LIMIT_WINDOW_MS to apps/backend/.env.example',
-    '  - Append an "Authentication" section to README.md',
+    '  - Add JWT auth (auth part): POST /auth/login and GET /auth/me, 5 login',
+    '    attempts per 15 min per IP',
+    '  - Add auth env vars to .env.example: JWT_SECRET, AUTH_USER_EMAIL,',
+    '    AUTH_USER_PASSWORD_HASH, AUTH_RATE_LIMIT_MAX, AUTH_RATE_LIMIT_WINDOW_MS',
+    '  - Add the auth:hash-password script and an Authentication section to the',
+    '    README',
+    '  - Use the welcome page as the start page (apps/frontend/src/app/page.tsx),',
+    '    which checks the frontend, backend and database',
     '',
     'Git init  yes',
     'Install   no (run npm install yourself)',
@@ -224,7 +223,7 @@ const GROUPS: Array<{ name: string; sections: Section[] }> = [
     sections: [
       { id: 'stack-flags', title: 'Stack flags', keywords: ['--frontend', '--backend', '--database', '--orm', '--monorepo', '--package-manager', 'aliases', ...FIELDS.flatMap(f => values[f])] },
       { id: 'missing-values', title: 'Missing or invalid values', keywords: ['errors', 'exit code', 'ci', 'no terminal', '--yes', 'defaults'] },
-      { id: 'output-flags', title: 'Output flags', keywords: ['--eslint', '--no-eslint', '--prettier', '--no-prettier', '--docker', '--no-docker', '--welcome', '--no-welcome', '--ci', '--no-git', '--install', '--yes', '-y'] },
+      { id: 'output-flags', title: 'Output flags', keywords: ['--eslint', '--no-eslint', '--prettier', '--no-prettier', '--docker', '--no-docker', '--welcome', '--no-welcome', '--ci', '--agents', 'AGENTS.md', 'CLAUDE.md', 'cursor', 'copilot', 'kiro', '--no-git', '--install', '--yes', '-y'] },
       { id: 'dry-run', title: 'Dry run', keywords: ['--dry-run', 'preview', 'nothing was written'] },
       { id: 'auth', title: 'JWT auth', keywords: ['--auth', 'jwt', 'login', 'JWT_SECRET', 'password', ...AUTH_BACKENDS] },
       { id: 'presets', title: 'Presets', keywords: ['--preset', 'preset save', 'preset list', 'preset delete', ...PRESETS.map(p => p.name)] },
@@ -236,7 +235,7 @@ const GROUPS: Array<{ name: string; sections: Section[] }> = [
       { id: 'templates', title: 'Official templates', keywords: ['registry', ...templates.map(t => t.key)] },
       { id: 'contributed', title: 'Contributed templates', keywords: ['--template', '-t', 'uuid', 'community', 'list --contributed'] },
       { id: 'template-url', title: 'Templates from a URL', keywords: ['--template-url', 'github', 'custom'] },
-      { id: 'local-templates', title: 'Local templates and the cache', keywords: ['--local-templates', '--no-cache', 'offline', 'registry.json'] },
+      { id: 'local-templates', title: 'Local templates and the cache', keywords: ['--local-templates', '--no-cache', 'offline', 'registry.v4.json'] },
     ],
   },
   {
@@ -756,6 +755,19 @@ export default function DocsPage() {
                 </tr>
                 <tr>
                   <td>
+                    <C>--agents</C> <C>&lt;list&gt;</C>
+                  </td>
+                  <td>
+                    Every project has an <C>AGENTS.md</C> (commands, layout, how to add a resource, testing, files not
+                    to edit). <C>--agents</C> also writes a pointer file to it for the tools you name:{' '}
+                    <C>claude</C> (<C>CLAUDE.md</C>), <C>cursor</C> (<C>.cursor/rules/project.mdc</C>),{' '}
+                    <C>copilot</C> (<C>.github/copilot-instructions.md</C>) and <C>kiro</C> (
+                    <C>.kiro/steering/project.md</C>), as a comma-separated list, <C>all</C> or <C>none</C> (default: <C>AGENTS.md</C>{' '}
+                    only). Saved in presets
+                  </td>
+                </tr>
+                <tr>
+                  <td>
                     <C>--no-git</C>
                   </td>
                   <td>Skip git initialization</td>
@@ -958,16 +970,16 @@ export default function DocsPage() {
             <p>
               For these templates the CLI only sets the root package name and <C>packageManager</C>, replaces{' '}
               <C>{'{{PROJECT_NAME}}'}</C>, applies the pnpm workspace settings for <C>--package-manager pnpm</C>, and
-              adds CI with <C>--ci</C>. <C>--auth jwt</C>, <C>--no-eslint</C>, <C>--no-prettier</C> and{' '}
+              adds CI with <C>--ci</C>. <C>--auth jwt</C>, <C>--agents</C>, <C>--no-eslint</C>, <C>--no-prettier</C> and{' '}
               <C>--no-docker</C> are not applied, and the CLI warns.
             </p>
           </Section>
 
           <Section id="local-templates">
             <p>
-              <C>--local-templates &lt;dir&gt;</C> takes a folder that contains <C>registry.json</C> (<C>templates/</C>{' '}
-              in a checkout of this repo). The CLI reads that registry and copies the template from disk, with no
-              network access.
+              <C>--local-templates &lt;dir&gt;</C> takes a folder that contains <C>registry.v4.json</C> (<C>templates/</C>{' '}
+              in a checkout of this repo). The CLI reads that registry and composes the stack from the parts on disk,
+              with no network access.
             </p>
             <Code label="Shell">
               {`npx create-fs-app@latest my-app ${defaultCommand.args.slice(1).join(' ')} \\\n  --local-templates /path/to/create-fs-app/templates`}

@@ -1,0 +1,1 @@
+- Frontend tests sit next to the code (`apps/frontend/src/App.test.tsx`: React Testing Library in jsdom, `fetch` stubbed).

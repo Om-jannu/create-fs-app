@@ -22,8 +22,7 @@ export interface Stack {
   frontend: Layer;
   backend: Layer & { routes?: Route[]; routesFile?: string; docs?: string | null; health?: string; probe?: string | null };
   orm?: Layer & { schema?: string; setup?: string | null };
-  /** `blocksStart`: the backend waits for the database before it listens (NestJS + Mongoose), so "backend down" usually means the database is stopped. */
-  database: Layer & { kind: string; service?: string; env?: string; file?: string; blocksStart?: boolean };
+  database: Layer & { kind: string; service?: string; env?: string; file?: string };
 }
 type St = 'wait' | 'ok' | 'down' | 'unknown' | 'cors' | 'timeout' | 'error' | 'none';
 interface Res { s: St; ms?: number; code?: number; body?: unknown }
@@ -425,19 +424,13 @@ ${!waiting && n < 3 ? `<button type="button" class="lk jump" data-act="jump" dat
     const envFile = `${b.path || 'apps/backend'}/.env`;
     const D = s.database;
     const dbCmd = s.docker !== false && D.service ? `docker compose up -d ${D.service}` : '';
-    const waits = !!D.blocksStart && !!dbCmd;
-    const waitMsg = `${esc(b.name)} waits for ${esc(D.name)} before it listens, so a stopped ${esc(D.name)} keeps it from starting.`;
     const run: [string, string] = ['Then start the frontend and backend from the project root:', `${pm} run dev`];
     let beFix = '';
     if (be.s === 'down') {
       const already = `<p class="note">Already running? Read the backend's error in that terminal.</p>`;
       beFix = jwt
         ? fix(`Nothing answers at ${code(host)}. With JWT auth the backend exits on start when ${code('JWT_SECRET')} is empty. Add one to ${code(envFile)}:`,
-          `echo "JWT_SECRET=$(openssl rand -hex 32)" >> ${envFile}`, waits ? [`${waitMsg} Start it:`, dbCmd] : null, run)
-        : waits
-          // The running backend keeps retrying and comes up by itself once the database is up
-          ? fix(`Nothing answers at ${code(host)}. ${waitMsg} Start ${esc(D.name)} first:`, dbCmd,
-            ['Then press Check again. If the backend has stopped, start the frontend and backend from the project root:', `${pm} run dev`])
+          `echo "JWT_SECRET=$(openssl rand -hex 32)" >> ${envFile}`, null, run)
         : fix(`Nothing answers at ${code(host)}. Start the frontend and backend together from the project root:`, `${pm} run dev`) + already;
     } else if (be.s === 'timeout') {
       beFix = fix(`${code('GET ' + healthPath)} took longer than the limit. The backend may still be starting: press Check again in a moment, or test it from a terminal:`, `curl -i ${api}${healthPath}`);
@@ -460,7 +453,7 @@ ${!waiting && n < 3 ? `<button type="button" class="lk jump" data-act="jump" dat
     const dbRole = ['Database', sqlite ? D.file || 'apps/backend/dev.db' : s.docker !== false && D.service ? 'docker compose' : null, sqlite ? 'no Docker' : D.port && `:${D.port}`, o && [o.name, o.version].filter(Boolean).join(' ')].filter(Boolean).join(' · ');
     const dbState = db.s === 'wait' ? (be.s === 'wait' ? 'Waiting for the backend' : `Checking through ${m('GET ' + probePath)}…`)
       : db.s === 'ok' ? `Connected · ${m(db.ms + ' ms')} through the backend`
-      : db.s === 'unknown' ? (waits && be.s === 'down' ? `Unknown · probably stopped, so ${esc(b.name)} can't start` : 'Unknown until the backend answers')
+      : db.s === 'unknown' ? 'Unknown until the backend answers'
       : db.s === 'down' ? `Not reachable · ${m('GET ' + probePath)} ${db.code ? `answered ${m(db.code)}` : 'got no answer'}`
       : STATE_TEXT[db.s];
     let dbFix = '';

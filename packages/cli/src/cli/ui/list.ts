@@ -5,7 +5,7 @@
 
 import type { TemplateMatch } from '../../core/template-registry.js';
 import { describeStack, labelFor } from '../../core/stack.js';
-import { supportsAuth } from '../../core/auth/jwt.js';
+import { templateSupportsAuth } from '../../core/auth/support.js';
 import { renderLayerLog } from './layer-log.js';
 import { pad, truncate, wrapCommand, wrapText } from './text.js';
 import type { Theme } from '../../utils/theme.js';
@@ -39,7 +39,7 @@ function dataLabel({ metadata }: TemplateMatch, dot: string): string {
 function notesFor({ metadata }: TemplateMatch): string[] {
   return [
     !metadata.supports.docker && 'no Docker',
-    supportsAuth(metadata.stack.backend) && 'JWT available',
+    templateSupportsAuth(metadata) && 'JWT available',
   ].filter((v): v is string => Boolean(v));
 }
 
@@ -105,7 +105,10 @@ export function renderTemplateList(input: TemplateListInput, theme: Theme, width
   out.push(
     '',
     `${theme.dim('Details:')} ${theme.accent(`create-fs-app info ${shortKey(first)}`)}`,
-    theme.dim('Create a project:'),
+    ...(official.length > 0 && !search
+      ? [`${theme.dim('Filter:')}  ${theme.accent('create-fs-app list <frontend, backend, database or ORM>')}`]
+      : []),
+theme.dim('Create a project:'),
     ...CREATE_EXAMPLES.map(cmd => `  ${theme.accent(fitCommand(cmd, width - 2))}`),
     `  ${theme.accent('npx create-fs-app my-app --template <uuid>')}  ${theme.dim('(contributed)')}`,
   );

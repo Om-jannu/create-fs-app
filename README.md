@@ -25,6 +25,7 @@
 - [Stack Flags](#stack-flags)
 - [Official Templates](#official-templates)
 - [JWT Authentication](#jwt-authentication)
+- [AGENTS.md for AI coding tools](#agentsmd-for-ai-coding-tools)
 - [Contributed and Custom Templates](#contributed-and-custom-templates)
 - [All CLI Options](#all-cli-options)
 - [Presets](#presets)
@@ -78,10 +79,10 @@ When you run the CLI in a terminal and a required value is missing (the project 
 | ORM / ODM | Prisma, Mongoose, Drizzle |
 | Package manager | npm, pnpm, yarn (default: the one you ran the CLI with) |
 | Extras | ESLint, Prettier, Docker (database compose file and app Dockerfiles, only if the template has Docker files), GitHub Actions CI, initialize git |
-| Auth | None or JWT (only for NestJS and Express) |
+| Auth | None or JWT (all four backends) |
 | Install dependencies | yes / no (default: no) |
 
-Every list only shows values that have an official template with your earlier answers. For example, Vue only offers Express, MongoDB only offers Mongoose, and SQLite only offers Drizzle. When only one value is left, the wizard picks it for you and says so.
+Every list only shows values that have an official template with your earlier answers. For example, MongoDB only offers Mongoose and SQLite only offers Drizzle. When only one value is left, the wizard picks it for you and says so.
 
 Each choice has a short hint next to it. Stack hints come from the template registry (for example `v16 · App Router` for Next.js, or `libSQL · no Docker` for SQLite); the package manager you ran the CLI with is marked `detected`.
 
@@ -92,8 +93,8 @@ The wizard ends with a **Review** step: the layer log of the project (each app a
   ├─ apps/frontend        Next.js 16     :3000  App Router · Tailwind CSS 4
   ├─ packages/*           eslint-config · typescript-config
   ├─ apps/backend         NestJS 12      :3001  Swagger · rate limit
-  ├─ apps/backend/prisma  Prisma 7              schema · migrations
-  └─ database             PostgreSQL 16  :5432  docker compose
+  ├─ apps/backend/prisma  Prisma 8              schema · migrations
+  └─ database             PostgreSQL 19  :5432  docker compose
 ```
 
 After you confirm, the CLI:
@@ -133,11 +134,12 @@ npx create-fs-app@latest my-app \
 | `--database` | `postgresql`, `mongodb`, `sqlite` |
 | `--orm` | `prisma`, `mongoose`, `drizzle` |
 | `--package-manager` | `npm`, `pnpm`, `yarn` |
-| `--auth` | `none`, `jwt` (`jwt` only with `nest.js` or `express`) |
+| `--auth` | `none`, `jwt` (`jwt` works with `nest.js`, `express`, `hono` and `fastify`) |
+| `--agents` | a comma-separated list of `claude`, `cursor`, `copilot`, `kiro`, or `all`, or `none` (see [AGENTS.md](#agentsmd-for-ai-coding-tools)) |
 
 Values are case-insensitive. Aliases: `nextjs` → `next.js`, `nestjs` → `nest.js`, `fastify-ts` → `fastify`, `postgres` → `postgresql`, `mongo` → `mongodb`.
 
-You do not need to pass a field that has only one possible value: `--frontend vue --database postgresql` picks Express and Prisma, and `--monorepo` is always `turborepo`.
+You do not need to pass a field that has only one possible value: `--database mongodb` picks Mongoose, and `--monorepo` is always `turborepo`.
 
 ### Missing or invalid values
 
@@ -157,9 +159,9 @@ You do not need to pass a field that has only one possible value: `--frontend vu
 - **A value without a template** exits with code 1 and names the values that fit:
 
   ```text
-  ✗ No template for Vue + NestJS
-    Vue works with: express
-    Try: --backend express
+  ✗ No template for Vue + Express + MongoDB + Prisma
+    Vue + Express + MongoDB works with: mongoose
+    Try: --orm mongoose
   ```
 
 The CLI never prompts when stdin or stdout is not a terminal, or when the `CI` environment variable is set.
@@ -168,30 +170,24 @@ The CLI never prompts when stdin or stdout is not a terminal, or when the `CI` e
 
 ## Official Templates
 
-Official templates live in [`templates/`](https://github.com/Om-jannu/create-fs-app/tree/master/templates) of this repository and are built and tested in CI on Node 22 and 24. Every template is a Turborepo with `apps/frontend`, `apps/backend` and shared `packages/{eslint-config,typescript-config}`, written in strict TypeScript with Tailwind CSS v4.
+There are **48 official stacks**: every combination of 3 frontends, 4 backends and 4 database and ORM pairs. Each is composed from the parts in [`templates/parts/`](https://github.com/Om-jannu/create-fs-app/tree/master/templates/parts) and listed in the registry. CI composes all 48 on Node 22 and 24, and runs a full install, build and test on the 12 original stacks. Every stack is a Turborepo with `apps/frontend`, `apps/backend` and shared `packages/{eslint-config,typescript-config}`, written in strict TypeScript with Tailwind CSS v4.
 
-| Template | Stack |
-|----------|-------|
-| `turborepo-nextjs-nestjs-postgresql-prisma` | Next.js 16 + NestJS 12 + PostgreSQL 16 + Prisma 7 |
-| `turborepo-nextjs-nestjs-mongodb-mongoose` | Next.js 16 + NestJS 12 + MongoDB 7 + Mongoose 9 |
-| `turborepo-nextjs-express-postgresql-prisma` | Next.js 16 + Express 5 + PostgreSQL 16 + Prisma 7 |
-| `turborepo-nextjs-express-mongodb-mongoose` | Next.js 16 + Express 5 + MongoDB 7 + Mongoose 9 |
-| `turborepo-nextjs-express-sqlite-drizzle` | Next.js 16 + Express 5 + SQLite (libSQL) + Drizzle (no Docker or database setup) |
-| `turborepo-nextjs-hono-postgresql-drizzle` | Next.js 16 + Hono 5 + PostgreSQL 16 + Drizzle |
-| `turborepo-nextjs-fastify-postgresql-prisma` | Next.js 16 + Fastify 5 + PostgreSQL 16 + Prisma 7 |
-| `turborepo-react-nestjs-postgresql-prisma` | React 19 (Vite) + NestJS 12 + PostgreSQL 16 + Prisma 7 |
-| `turborepo-react-nestjs-mongodb-mongoose` | React 19 (Vite) + NestJS 12 + MongoDB 7 + Mongoose 9 |
-| `turborepo-react-express-postgresql-prisma` | React 19 (Vite) + Express 5 + PostgreSQL 16 + Prisma 7 |
-| `turborepo-react-express-mongodb-mongoose` | React 19 (Vite) + Express 5 + MongoDB 7 + Mongoose 9 |
-| `turborepo-vue-express-postgresql-prisma` | Vue 3 (Vite) + Express 5 + PostgreSQL 16 + Prisma 7 |
+| Frontend | Backend | Database and ORM |
+|----------|---------|------------------|
+| Next.js 16 (App Router) | NestJS 12 | PostgreSQL 19 + Prisma 8 |
+| React 19 (Vite) | Express 5 | PostgreSQL 19 + Drizzle |
+| Vue 3 (Vite) | Hono 5 | MongoDB 9 + Mongoose 9 |
+| | Fastify 5 | SQLite (libSQL) + Drizzle |
 
-PostgreSQL and MongoDB templates include a `docker-compose.yml` for the database and a Dockerfile for each app (`apps/frontend`, `apps/backend`) that builds from the project root after you install dependencies (the image installs from your npm, pnpm or yarn lockfile). The SQLite template stores data in `apps/backend/dev.db` and applies its migrations on startup, so `npm run dev` works right away.
+3 × 4 × 4 = 48. The key of a stack is `turborepo-<frontend>-<backend>-<database>-<orm>`, for example `turborepo-vue-hono-sqlite-drizzle` or `turborepo-nextjs-nestjs-postgresql-prisma` (`nextjs` for Next.js, `nestjs` for NestJS). JWT auth (`--auth jwt`) is available on all four backends.
+
+PostgreSQL and MongoDB stacks include a `docker-compose.yml` for the database and a Dockerfile for each app (`apps/frontend`, `apps/backend`) that builds from the project root after you install dependencies (the image installs from your npm, pnpm or yarn lockfile). The SQLite stacks store data in `apps/backend/dev.db` and apply its migrations on startup, so `npm run dev` works right away.
 
 Every generated project includes Vitest tests for the frontend and the backend that need no running database; run them with `npm run test` (Turborepo runs `test` in each app).
 
 ```bash
-npx create-fs-app@latest list          # all official templates
-npx create-fs-app@latest list prisma   # keyword search
+npx create-fs-app@latest list          # all 48 official stacks, grouped by frontend
+npx create-fs-app@latest list prisma   # keyword search (frontend, backend, database or ORM)
 npx create-fs-app@latest info nextjs-hono-postgresql-drizzle   # details and the exact flags
 ```
 
@@ -199,14 +195,13 @@ npx create-fs-app@latest info nextjs-hono-postgresql-drizzle   # details and the
 
 ## JWT Authentication
 
-`--auth jwt` (or "JWT" in the wizard) adds login to NestJS and Express backends. It is not offered for Hono and Fastify.
-
-The generated code adds `POST /auth/login` and `GET /auth/me`. NestJS uses `@nestjs/jwt` with a guard; Express uses `jsonwebtoken` with a `requireAuth` middleware. There is no default secret and no "accept any password" shortcut:
+`--auth jwt` (or "JWT" in the wizard) adds login to the backend (NestJS, Express, Hono or Fastify). Auth is a part that is composed into the project like the backend and the data layer, so the behavior is the same for all four.
+The generated code adds `POST /auth/login` and `GET /auth/me`. NestJS uses `@nestjs/jwt` with a guard; Express and Fastify use `jsonwebtoken` with a `requireAuth` middleware or hook; Hono uses `hono/jwt`. There is no default secret and no "accept any password" shortcut:
 
 1. Set `JWT_SECRET` in `apps/backend/.env`, for example with `openssl rand -hex 32`. The backend refuses to start without it.
 2. Set `AUTH_USER_EMAIL`, then create the password hash and put it in `AUTH_USER_PASSWORD_HASH`:
    ```bash
-   cd apps/backend && npm run auth:hash-password -- 'your-password'
+   npm run auth:hash-password --workspace <name>-backend -- 'your-password'
    ```
 3. Log in and call the protected route:
    ```bash
@@ -215,7 +210,36 @@ The generated code adds `POST /auth/login` and `GET /auth/me`. NestJS uses `@nes
    curl -s http://localhost:3001/auth/me -H "Authorization: Bearer <access_token>"
    ```
 
-Wrong credentials get a 401. The password is checked with async scrypt from `node:crypto`, and tokens are signed and verified with HS256 only. When you add real user accounts, replace `verifyCredentials()` in `apps/backend/src/auth/credentials.ts` with a database lookup. The generated project's README has the same instructions.
+Wrong credentials get a 401, and `POST /auth/login` is rate limited to 5 attempts per 15 minutes per client IP (`AUTH_RATE_LIMIT_MAX`, `AUTH_RATE_LIMIT_WINDOW_MS`). The password is checked with async scrypt from `node:crypto`, and tokens are signed and verified with HS256 only. When you add real user accounts, replace `verifyCredentials()` in `apps/backend/src/auth/credentials.ts` with a database lookup. The generated project's README has the same instructions.
+
+---
+
+## AGENTS.md for AI coding tools
+
+Every project made from the official stacks has an `AGENTS.md` in its root. It follows the [AGENTS.md](https://agents.md) convention (plain markdown that coding agents read at the start of a session) and is short: about 100 lines, with no marketing. It is composed from the parts of your stack like the README, so it only describes what the project has:
+
+- the stack, and the commands in your package manager's form (`install`, `dev`, `build`, `test`, `check-types`, and `lint` and `format` only when you kept ESLint and Prettier), also per app
+- the database commands of the data part (Prisma migrate, Drizzle push or generate, or a note that SQLite and MongoDB need none), and how to start the database when the project has Docker
+- where things are: the routes, the `UserRepository` contract in `apps/backend/src/users/user.repository.ts`, the implementation in `apps/backend/src/data/`, the schema, the env files and the frontend entry
+- how to add a resource end to end (contract, data implementation, route, test with the in-memory repository in `apps/backend/test/support/`)
+- the testing rules (tests need no database; run the test script before finishing)
+- the files not to edit by hand (the lockfile, the generated Prisma client in `apps/backend/generated`, the welcome page in `apps/frontend/src/cfa-welcome/`)
+- with `--auth jwt`: the routes, the environment variables and how to create the password hash; with Docker: the Docker notes
+
+Several tools look for their own file name. `--agents` adds a small file for each tool you name, and each one only points to `AGENTS.md`, so the instructions live in one place:
+
+```bash
+npx create-fs-app@latest my-app --agents claude,cursor,copilot,kiro   # or: --agents all
+```
+
+| Value | File written | Format |
+|-------|--------------|--------|
+| `claude` | `CLAUDE.md` | `@AGENTS.md` (an import) and one sentence |
+| `cursor` | `.cursor/rules/project.mdc` | frontmatter with `alwaysApply: true`, and a pointer |
+| `copilot` | `.github/copilot-instructions.md` | a pointer, plain markdown |
+| `kiro` | `.kiro/steering/project.md` | frontmatter with `inclusion: always`, and a pointer |
+
+`--agents none`, or leaving the flag out, writes `AGENTS.md` only. Claude Code, Cursor, GitHub Copilot and Kiro also read `AGENTS.md` themselves (Claude Code only when the project has no `CLAUDE.md`), so the pointer files are optional. `--agents` is saved in presets, shown by `--dry-run`, and not applied to custom templates (`--template-url`). Contributed templates that are not composed from parts have no `AGENTS.md`, so they get no pointer files.
 
 ---
 
@@ -239,7 +263,7 @@ npx create-fs-app@latest my-app --template-url https://github.com/owner/repo
 npx create-fs-app@latest my-app --template-url https://github.com/owner/repo/tree/main/path/to/template
 ```
 
-The CLI downloads the repository as a tarball (no git needed). A URL without `/tree/<branch>` uses the repository's default branch. For custom templates the CLI only sets the root package name and `packageManager`, replaces `{{PROJECT_NAME}}`, applies the pnpm workspace settings for `--package-manager pnpm`, and adds CI with `--ci`. `--auth jwt`, `--no-eslint`, `--no-prettier` and `--no-docker` are not applied to custom templates (the CLI warns).
+The CLI downloads the repository as a tarball (no git needed). A URL without `/tree/<branch>` uses the repository's default branch. For custom templates the CLI only sets the root package name and `packageManager`, replaces `{{PROJECT_NAME}}`, applies the pnpm workspace settings for `--package-manager pnpm`, and adds CI with `--ci`. `--auth jwt`, `--agents`, `--no-eslint`, `--no-prettier` and `--no-docker` are not applied to custom templates (the CLI warns).
 
 > create-fs-app 2.x reads its templates from the old `create-fs-app-templates` repository. 3.x reads them from [`templates/`](https://github.com/Om-jannu/create-fs-app/tree/master/templates) of this repository.
 
@@ -254,7 +278,7 @@ Template source
   -t, --template <uuid>       Use a contributed template by UUID
   --template-url <url>        Use a custom template from a GitHub URL
   --preset <name>             Use a configuration preset
-  --local-templates <dir>     Use templates from a local directory that contains registry.json
+  --local-templates <dir>     Use templates from a local directory that contains registry.v4.json
 
 Stack
   --monorepo <tool>           turborepo
@@ -270,7 +294,8 @@ Project options
   --docker / --no-docker      Keep (default) or remove Docker files
   --welcome / --no-welcome    Welcome start page with live checks (default) or the template's plain page
   --ci / --no-ci              Add a GitHub Actions CI workflow (default: no)
-  --auth <strategy>           none | jwt (jwt: nest.js, express)
+  --auth <strategy>           none | jwt (jwt: nest.js, express, hono, fastify)
+  --agents <list>             Pointer files to AGENTS.md: claude, cursor, copilot, kiro, all, none (AGENTS.md is always written)
 
 Behavior
   --no-git                    Skip git initialization
@@ -289,8 +314,8 @@ Behavior
 When one of its checks fails (an unavailable option, an invalid name, a missing template, a failed download), the CLI prints what failed, why, and what to try, and exits with code 1 (set `DEBUG=1` for the stack trace):
 
 ```text
-✗ --auth jwt is not available for hono
-  JWT auth works with: nest.js, express
+✗ --auth jwt is not available for <key>
+  it is not composed from parts (source: parts)
   Try: --auth none
 ```
 
@@ -417,7 +442,7 @@ create-fs-app my-app \
   --local-templates /path/to/create-fs-app/templates
 ```
 
-`--local-templates` takes the folder that contains `registry.json` (`templates/` in this repo). The CLI then reads that registry and copies the template from your checkout, without network access.
+`--local-templates` takes the folder that contains `registry.v4.json` (`templates/` in this repo). The CLI then reads that registry and composes the stack from the parts in your checkout, without network access.
 
 ---
 

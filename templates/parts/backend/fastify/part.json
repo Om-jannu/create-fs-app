@@ -1,0 +1,45 @@
+{
+  "name": "fastify",
+  "slot": "backend",
+  "description": "Backend API",
+  "registry": {
+    "order": 4,
+    "name": "Fastify",
+    "package": "fastify",
+    "notes": [
+      "Zod",
+      "rate limit"
+    ],
+    "docs": null,
+    "routesFile": "apps/backend/src/routes/users.ts",
+    "features": [
+      "Fastify {version} — fast, low overhead",
+      "Rate limiting per client IP (@fastify/rate-limit)",
+      "Zod request validation"
+    ],
+    "health": "/health",
+    "probe": "/users",
+    "routes": [
+      [
+        "GET",
+        "/users"
+      ],
+      [
+        "GET",
+        "/users/:id"
+      ],
+      [
+        "POST",
+        "/users"
+      ],
+      [
+        "PATCH",
+        "/users/:id"
+      ],
+      [
+        "DELETE",
+        "/users/:id"
+      ]
+    ]
+  }
+}

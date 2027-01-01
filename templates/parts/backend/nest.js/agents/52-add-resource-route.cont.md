@@ -1,0 +1,1 @@
+3. Route: create `apps/backend/src/posts/` like `src/users/`: a module that provides the repository under its own token (`{ provide: POST_REPOSITORY, useValue: postRepository }` with `postRepository` from `../data`), a service, a controller and DTOs. Add `PostsModule` to the `imports` of `apps/backend/src/app.module.ts`.

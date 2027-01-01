@@ -3,10 +3,14 @@ name: Test
 permissions:
   contents: read
 
-# A pull request runs only what its changed files can break (.github/scripts/ci-plan.mjs).
-# A push to master, the weekly schedule and a manual run always run everything, so a change
-# in npm, Node or a dependency (like the vitest / npm 10 install crash) is caught within a
-# week even when nobody touched the templates.
+# A pull request runs only what its changed files can break, and a bounded set of stacks:
+# the stacks that include a changed part, or a pairwise set (every pair of parts, about 16
+# of the 48 stacks) when the engine, the base part or the registry changed. The rules and the
+# stack lists come from .github/scripts/ci-plan.mjs; no stack is listed in this file.
+# A push to master, the weekly schedule and a manual run run all 48 stacks (Node 22 and 24,
+# plain and JWT, Docker for every stack that has it), so a change in npm, Node or a
+# dependency (like the vitest / npm 10 install crash) is caught within a week even when
+# nobody touched the templates.
 on:
   pull_request:
     branches:
@@ -36,6 +40,10 @@ jobs:
       heavy: ${{ steps.plan.outputs.heavy }}
       templates: ${{ steps.plan.outputs.templates }}
       docker_templates: ${{ steps.plan.outputs.docker_templates }}
+      pnpm_template: ${{ steps.plan.outputs.pnpm_template }}
+      yarn_template: ${{ steps.plan.outputs.yarn_template }}
+      docker_pm_template: ${{ steps.plan.outputs.docker_pm_template }}
+      docker_auth_templates: ${{ steps.plan.outputs.docker_auth_templates }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -70,6 +78,9 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
+        with:
+          # registry-frozen.test.ts lists the v3.3.0 template folders with git ls-tree
+          fetch-tags: true
 
       - name: Setup pnpm (version from root package.json "packageManager")
         uses: pnpm/action-setup@v6
@@ -134,12 +145,14 @@ jobs:
   e2e:
     # Scaffold each official template with the built CLI, then install, build, test
     # and check the backend start entry (packages/cli/scripts/e2e-templates.mjs).
-    # The template list comes from templates/registry.json (.github/scripts/ci-plan.mjs).
+    # The stacks come from templates/registry.v4.json through .github/scripts/ci-plan.mjs:
+    # all 48 on master, the weekly run and manual runs (48 x 2 Node versions = 96 jobs),
+    # a bounded set on pull requests. --auth adds the JWT variant (all four backends support it).
     name: E2E ${{ matrix.template }} (Node ${{ matrix.node-version }})
     needs: changes
     if: needs.changes.outputs.templates != '[]'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -168,7 +181,7 @@ jobs:
         run: node packages/cli/scripts/e2e-templates.mjs --template ${{ matrix.template }} --auth
 
   e2e-pnpm:
-    name: E2E pnpm (turborepo-nextjs-nestjs-postgresql-prisma, Node 22)
+    name: E2E pnpm (${{ needs.changes.outputs.pnpm_template }}, Node 22)
     needs: changes
     if: needs.changes.outputs.heavy == 'true'
     runs-on: ubuntu-latest
@@ -193,10 +206,10 @@ jobs:
         run: pnpm --filter create-fs-app run build
 
       - name: Scaffold, install, build and test with pnpm
-        run: node packages/cli/scripts/e2e-templates.mjs --template turborepo-nextjs-nestjs-postgresql-prisma --pm pnpm
+        run: node packages/cli/scripts/e2e-templates.mjs --template ${{ needs.changes.outputs.pnpm_template }} --pm pnpm
 
   e2e-yarn:
-    name: E2E yarn (turborepo-react-express-postgresql-prisma, Node 22)
+    name: E2E yarn (${{ needs.changes.outputs.yarn_template }}, Node 22)
     needs: changes
     if: needs.changes.outputs.heavy == 'true'
     runs-on: ubuntu-latest
@@ -221,7 +234,7 @@ jobs:
         run: pnpm --filter create-fs-app run build
 
       - name: Scaffold, install, build and test with yarn (plain and JWT variants)
-        run: node packages/cli/scripts/e2e-templates.mjs --template turborepo-react-express-postgresql-prisma --pm yarn --auth
+        run: node packages/cli/scripts/e2e-templates.mjs --template ${{ needs.changes.outputs.yarn_template }} --pm yarn --auth
 
   windows:
     # Unit tests on Windows, then a real scaffold with npm install and git init
@@ -240,6 +253,9 @@ jobs:
 
       - name: Checkout code
         uses: actions/checkout@v7
+        with:
+          # registry-frozen.test.ts lists the v3.3.0 template folders with git ls-tree
+          fetch-tags: true
 
       - name: Setup pnpm (version from root package.json "packageManager")
         uses: pnpm/action-setup@v6
@@ -277,7 +293,8 @@ jobs:
   docker:
     # Build the frontend and backend images of each template that ships Docker
     # files, run them and check / and /health (packages/cli/scripts/e2e-docker.mjs).
-    # The template list comes from the registry (supports.docker), see .github/scripts/ci-plan.mjs.
+    # The stack list comes from the registry (supports.docker) through .github/scripts/ci-plan.mjs:
+    # every Docker stack (36 of 48) on master, a bounded set on pull requests.
     name: Docker ${{ matrix.docker-template }}
     needs: changes
     if: needs.changes.outputs.docker_templates != '[]'
@@ -310,7 +327,7 @@ jobs:
         run: node packages/cli/scripts/e2e-docker.mjs --template ${{ matrix.docker-template }} --start
 
   docker-pm:
-    name: Docker ${{ matrix.pm }} (turborepo-nextjs-nestjs-postgresql-prisma)
+    name: Docker ${{ matrix.pm }} (${{ needs.changes.outputs.docker_pm_template }})
     needs: changes
     if: needs.changes.outputs.heavy == 'true'
     runs-on: ubuntu-latest
@@ -339,7 +356,7 @@ jobs:
         run: pnpm --filter create-fs-app run build
 
       - name: Build and start the Docker images with ${{ matrix.pm }}
-        run: node packages/cli/scripts/e2e-docker.mjs --template turborepo-nextjs-nestjs-postgresql-prisma --pm ${{ matrix.pm }} --start
+        run: node packages/cli/scripts/e2e-docker.mjs --template ${{ needs.changes.outputs.docker_pm_template }} --pm ${{ matrix.pm }} --start
   docker-auth:
     # The backend image of an --auth jwt project, run with --env-file as the
     # template README says: /health and POST /auth/login must answer.
@@ -351,9 +368,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        auth-template:
-          - turborepo-react-express-postgresql-prisma
-          - turborepo-react-nestjs-mongodb-mongoose
+        auth-template: ${{ fromJSON(needs.changes.outputs.docker_auth_templates) }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -412,10 +427,34 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v7
 
+      - name: Setup pnpm (version from root package.json "packageManager")
+        uses: pnpm/action-setup@v6
+
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
           node-version: '22'
+          cache: 'pnpm'
 
-      - name: Validate registry.json
+      # The validator composes every stack from templates/parts with the built CLI (dist/core/compose.js)
+      - name: Install CLI dependencies
+        run: pnpm install --frozen-lockfile --filter create-fs-app...
+
+      - name: Build CLI
+        run: pnpm --filter create-fs-app run build
+
+      # registry.v4.json is generated from the parts: fails when it is stale
+      - name: Check registry.v4.json is up to date
+        run: node templates/scripts/build-registry.mjs --check
+      # registry.json (frozen v3 file) structurally, registry.v4.json against the parts.
+      # That registry.json still equals the frozen content, and old CLIs can use it: packages/cli/test/registry-frozen.test.ts
+      - name: Validate registries
         run: node templates/scripts/validate-registry.mjs
+      # README.md and AGENTS.md of every stack and variant (scaffolds with the built CLI, no installs)
+      - name: Check generated READMEs and AGENTS.md
+        run: |
+          node templates/scripts/check-readmes.mjs --self-test
+          pnpm --filter create-fs-app run check:readmes
+      # Unit tests of the CI planner: stack selection, pairwise coverage
+      - name: Test the CI planner
+        run: node --test '.github/scripts/*.test.mjs'

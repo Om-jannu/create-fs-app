@@ -3,12 +3,11 @@
   "repo": "Om-jannu/create-fs-app",
   "branch": "master",
   "site": "https://create-fs-app.vercel.app",
-  "description": "Create a full-stack TypeScript monorepo from one command: a frontend, a backend and a database, already connected.",
+  "description": "Create a full-stack TypeScript monorepo from one command: 48 stacks (Next.js, React or Vue with NestJS, Express, Hono or Fastify), optional JWT login and an AGENTS.md for coding agents.",
   "homepage": "https://create-fs-app.vercel.app",
   "topics": [
     "cli",
     "scaffolding",
-    "starter",
     "turborepo",
     "monorepo",
     "typescript",
@@ -24,6 +23,8 @@
     "drizzle",
     "mongoose",
     "docker",
-    "npm-package"
+    "jwt",
+    "agents-md",
+    "ai-agents"
   ]
 }

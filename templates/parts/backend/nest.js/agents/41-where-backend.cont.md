@@ -1,0 +1,4 @@
+- `apps/backend/src/main.ts`: starts the Nest application (global `ValidationPipe`, Swagger at `/api`)
+- `apps/backend/src/app.module.ts`: the root module: imports the feature modules and registers the global rate limit guard
+- `apps/backend/src/users`: the `users` feature module (controller, service, DTOs validated with class-validator, `users.tokens.ts` with the `USER_REPOSITORY` injection token)
+- `apps/backend/src/rate-limit.ts`: the rate limit and trusted-proxy settings

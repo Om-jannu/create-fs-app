@@ -10,7 +10,10 @@ import { Logger } from '../utils/logger.js';
 import { run } from '../utils/exec.js';
 import { downloadTemplate } from './download.js';
 import { getTemplateFromCache } from './template-cache.js';
-import { describeJwtAuth, generateJwtAuth, jwtFiles, supportsAuth } from './auth/jwt.js';
+import { randomUUID } from 'crypto';
+import { composeProject } from './compose.js';
+import { renderAgents, renderReadme } from './readme.js';
+import { agentPointerPaths, writeAgentPointers } from './agents.js';
 import { applyWelcome, supportsWelcome, welcomeEntry, welcomeFiles } from './welcome.js';
 
 /**
@@ -44,6 +47,18 @@ export async function cloneTemplate(
   targetDir: string,
   options: CloneOptions = {},
 ): Promise<CloneSource> {
+  if (template.parts) {
+    // The source is the shared parts folder; copy it aside, then compose the chosen parts into targetDir
+    const partsCopy = `${targetDir}.parts-${randomUUID()}`;
+    try {
+      const source = await cloneTemplate({ ...template, parts: undefined }, partsCopy, options);
+      await composeProject(partsCopy, template.parts, targetDir);
+      return source;
+    } finally {
+      await fs.rm(partsCopy, { recursive: true, force: true });
+    }
+  }
+
   const { url, localPath } = template;
 
   if (localPath) {
@@ -137,6 +152,8 @@ export async function customizeTemplate(
   // 3. ESLint / Prettier / Docker toggles (official and contributed only)
   if (!custom) {
     await applyToggles(targetDir, config);
+    // The README of a composed project has markers that depend on the toggles and the package manager
+    if (options.template?.parts) await renderReadme(targetDir, config, options.template);
   }
 
   // 4. GitHub Actions CI
@@ -144,20 +161,17 @@ export async function customizeTemplate(
     await generateCiWorkflow(targetDir, config);
   }
 
-  // 5. JWT auth (official and contributed only)
-  if (!custom && config.auth === 'jwt') {
-    const backend = config.stack?.backend;
-    if (!supportsAuth(backend)) {
-      throw new Error(`--auth jwt is not available for the ${backend ?? 'unknown'} backend`);
-    }
-    await generateJwtAuth(targetDir, backend, config.packageManager);
-  }
-
-  // 6. Welcome page (official and contributed only; after auth, so it lists the auth routes)
+  // 5. Welcome page (official and contributed only; the auth part is already composed, so it lists the auth routes)
   if (!custom && config.welcome && options.template) {
     await applyWelcome(targetDir, config, options.template);
   }
 
+  // 6. AGENTS.md (after the welcome page: it mentions the generated start page only when it is there) and the
+  //    pointer files of --agents
+  if (!custom && options.template?.parts) {
+    await renderAgents(targetDir, config, options.template);
+    await writeAgentPointers(targetDir, config.agents);
+  }
   // 7. pnpm needs "workspace:*" for local packages (templates ship npm-style "*")
   if (config.packageManager === 'pnpm') {
     await fixWorkspaceProtocol(targetDir);
@@ -192,11 +206,19 @@ export function describeCustomizations(config: ProjectConfig, kind: TemplateKind
 
   if (config.ci) actions.push('Generate .github/workflows/ci.yml');
 
-  const backend = config.stack?.backend;
-  if (!custom && config.auth === 'jwt' && supportsAuth(backend)) {
-    actions.push(...describeJwtAuth(backend));
+  if (!custom && config.auth === 'jwt') {
+    actions.push(
+      'Add JWT auth (auth part): POST /auth/login and GET /auth/me, 5 login attempts per 15 min per IP',
+      'Add auth env vars to .env.example: JWT_SECRET, AUTH_USER_EMAIL, AUTH_USER_PASSWORD_HASH, AUTH_RATE_LIMIT_MAX, AUTH_RATE_LIMIT_WINDOW_MS',
+      'Add the auth:hash-password script and an Authentication section to the README',
+    );
   }
 
+  if (!custom && template?.parts) {
+    actions.push(config.agents.length > 0
+      ? `Write AGENTS.md and one-line pointers to it for ${config.agents.join(', ')} (${agentPointerPaths(config.agents).join(', ')})`
+      : 'Write AGENTS.md (agent instructions; --agents adds pointer files for Claude Code, Cursor, Copilot, Kiro)');
+  }
   if (!custom && config.welcome && template && supportsWelcome(template)) {
     actions.push(`Use the welcome page as the start page (${welcomeEntry(template)}), which checks the frontend, backend and database`);
   }
@@ -220,9 +242,9 @@ export function plannedFileChanges(config: ProjectConfig, kind: TemplateKind, te
     if (!config.docker) removed.push(...DOCKER_FILES);
     if (!config.eslint) removed.push(...ESLINT_FILES);
     if (!config.prettier) removed.push(...PRETTIER_FILES);
-    const backend = config.stack?.backend;
-    if (config.auth === 'jwt' && supportsAuth(backend)) added.push(...jwtFiles(backend));
+    if (config.auth === 'jwt') added.push('apps/backend/src/auth/credentials.ts', 'apps/backend/scripts/hash-password.mjs');
     if (config.welcome && template && supportsWelcome(template)) added.push(...welcomeFiles(template));
+    if (template?.parts) added.push('AGENTS.md', ...agentPointerPaths(config.agents));
   }
   return { added, removed };
 }

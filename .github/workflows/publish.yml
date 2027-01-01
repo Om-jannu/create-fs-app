@@ -12,6 +12,8 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    # Created by the repo owner after the merge (RELEASING.md, "After the merge").
+    environment: npm
 
     # The published package lives in packages/cli of the monorepo.
     defaults:
@@ -102,13 +104,17 @@ jobs:
             --title "Release ${{ github.ref_name }}" \
             --notes-file release-notes.md
       - name: Summary
+        env:
+          TAG: ${{ github.ref_name }}
         run: |
-          echo "## 🎉 Published to npm!" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "**Version:** ${{ github.ref_name }}" >> $GITHUB_STEP_SUMMARY
-          echo "**Package:** [create-fs-app](https://www.npmjs.com/package/create-fs-app)" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "### Test it:" >> $GITHUB_STEP_SUMMARY
-          echo '```bash' >> $GITHUB_STEP_SUMMARY
-          echo "npx create-fs-app@latest my-app" >> $GITHUB_STEP_SUMMARY
-          echo '```' >> $GITHUB_STEP_SUMMARY
+          {
+            echo "## 🎉 Published to npm!"
+            echo ""
+            echo "**Version:** ${TAG}"
+            echo "**Package:** [create-fs-app](https://www.npmjs.com/package/create-fs-app)"
+            echo ""
+            echo "### Test it:"
+            echo '```bash'
+            echo "npx create-fs-app@latest my-app"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

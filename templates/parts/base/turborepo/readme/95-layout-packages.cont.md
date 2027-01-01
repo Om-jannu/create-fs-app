@@ -1,0 +1,2 @@
+- `packages/eslint-config`: shared ESLint configs
+- `packages/typescript-config`: shared TypeScript configs

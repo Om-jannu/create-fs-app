@@ -1,0 +1,36 @@
+{
+  "name": "mongodb-mongoose",
+  "slot": "data",
+  "description": "Database and ORM",
+  "capabilities": [
+    "docker"
+  ],
+  "registry": {
+    "order": 3,
+    "summary": "{database} {dbVersion} + Mongoose {version}",
+    "database": {
+      "name": "MongoDB"
+    },
+    "orm": {
+      "name": "Mongoose",
+      "package": "mongoose",
+      "path": "apps/backend/src/data",
+      "notes": [
+        "schemas",
+        "timestamps"
+      ]
+    },
+    "features": [
+      "Mongoose {version} ODM + schema models",
+      "MongoDB {dbVersion} via Docker Compose"
+    ],
+    "welcome": {
+      "schema": "apps/backend/src/data/index.ts",
+      "setup": null,
+      "database": {
+        "service": "mongo",
+        "env": "MONGODB_URI"
+      }
+    }
+  }
+}

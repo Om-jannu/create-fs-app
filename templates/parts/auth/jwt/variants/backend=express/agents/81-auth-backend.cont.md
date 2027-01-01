@@ -1,0 +1,1 @@
+- Auth code is in `apps/backend/src/auth`: `routes.ts` (the two routes and the login limiter), `jwt.ts` (`requireAuth` middleware). Protect a route by adding the `requireAuth` middleware from `apps/backend/src/auth/jwt.ts`.

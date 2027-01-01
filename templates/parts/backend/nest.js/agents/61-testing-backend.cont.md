@@ -1,0 +1,1 @@
+- Backend tests use `@nestjs/testing` and supertest: build a module, override the `USER_REPOSITORY` provider with the in-memory repository, and use the same `ValidationPipe` options as `src/main.ts` (see `apps/backend/test/users.test.ts`).

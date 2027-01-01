@@ -9,17 +9,31 @@
  *   --no-docker (only for templates with Docker files), --ci, --no-git,
  *   --install, --dry-run
  *
+ * Auth support comes from the registry (`auth` on each template), not from a list here.
+ *
  * Type-only imports: scripts/verify-commands.mjs runs this file under Node.
  */
 import type { BuiltCommand, CommandOptions, PackageManager } from './types';
 
 export const COMMAND_PREFIX = 'npx create-fs-app@latest';
 
-/**
- * Backends with JWT auth scaffolding. The registry does not carry this; keep
- * it in sync with AUTH_SUPPORT in packages/cli/src/core/auth/jwt.ts.
- */
-export const AUTH_BACKENDS: readonly string[] = ['nest.js', 'express'];
+/** What the auth helpers read from a registry entry (its `auth` list). */
+interface AuthCapable {
+  stack: { backend: string };
+  auth?: readonly string[];
+}
+/** True when the template lists jwt in its registry `auth` field. */
+export function templateSupportsAuth(template: AuthCapable): boolean {
+  return template.auth?.includes('jwt') ?? false;
+}
+/** Backends that have a template with JWT auth, in registry order. */
+export function authBackends(templates: readonly AuthCapable[]): string[] {
+  const backends: string[] = [];
+  for (const t of templates) {
+    if (templateSupportsAuth(t) && !backends.includes(t.stack.backend)) backends.push(t.stack.backend);
+  }
+  return backends;
+}
 
 /** npm is what npx detects, so it is the default and needs no flag. */
 export const PACKAGE_MANAGERS: readonly PackageManager[] = ['npm', 'pnpm', 'yarn'];
@@ -49,9 +63,6 @@ export function validateProjectName(name: string): { valid: boolean; error?: str
   return { valid: true };
 }
 
-export function supportsAuth(backend: string): boolean {
-  return AUTH_BACKENDS.includes(backend);
-}
 
 export function buildCommand(opts: CommandOptions): BuiltCommand {
   const { stack } = opts;
@@ -61,7 +72,7 @@ export function buildCommand(opts: CommandOptions): BuiltCommand {
     ['--database', stack.database],
     ['--orm', stack.orm],
   ];
-  if (opts.auth === 'jwt' && supportsAuth(stack.backend)) flags.push(['--auth', 'jwt']);
+  if (opts.auth === 'jwt' && opts.supportsAuth) flags.push(['--auth', 'jwt']);
   if (opts.packageManager && opts.packageManager !== 'npm') {
     flags.push(['--package-manager', opts.packageManager]);
   }

@@ -1,0 +1,1 @@
+2. Model and implementation: in `apps/backend/src/data/index.ts` define a Mongoose schema and model for the resource (no migration step), then export a `postRepository` that implements `PostRepository`, mapping MongoDB's duplicate key error (code 11000) to `ConflictError` and an invalid or unknown id to `NotFoundError` like `userRepository` does.

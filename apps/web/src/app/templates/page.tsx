@@ -6,7 +6,7 @@ import CopyButton from '@/components/CopyButton';
 import CoreColumn from '@/components/core/CoreColumn';
 import LogHeader from '@/components/core/LogHeader';
 import { COMMAND_PREFIX, buildCommand } from '@/lib/command';
-import { contributedCount, contributingUrl, getTemplates, templateSourceUrl, templatesUrl } from '@/lib/registry';
+import { contributedCount, contributingUrl, getTemplates, partsUrl, templatesUrl } from '@/lib/registry';
 import { SITE_NAME } from '@/lib/site';
 import { availableOptions, labelFor, layerRows, nodeRange } from '@/lib/stack';
 import type { Template } from '@/lib/types';
@@ -111,7 +111,7 @@ function TemplateCard({ template: t }: { template: Template }) {
             </div>
           </dl>
           <p className={styles.links}>
-            <a href={templateSourceUrl(t.key)}>Source on GitHub</a>
+            <a href={partsUrl}>Parts on GitHub</a>
           </p>
         </div>
       </div>
@@ -128,7 +128,8 @@ export default function TemplatesPage() {
           <div className={styles.intro}>
             <p>
               Each template is a Turborepo with <code>apps/frontend</code>, <code>apps/backend</code> and shared{' '}
-              <code>packages/*</code>, kept in the <a href={templatesUrl}>templates folder</a> of the repo. The CLI
+              <code>packages/*</code>, composed from the <a href={partsUrl}>parts</a> in the{' '}
+              <a href={templatesUrl}>templates folder</a> of the repo. The CLI
               and this site only offer these stacks. To change the package manager, auth or extras, use the{' '}
               <Link href="/builder">builder</Link>.
             </p>

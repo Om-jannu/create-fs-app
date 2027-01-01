@@ -1,0 +1,9 @@
+{
+  "tasks": {
+    "build": {
+      "env": [
+        "VITE_API_URL"
+      ]
+    }
+  }
+}

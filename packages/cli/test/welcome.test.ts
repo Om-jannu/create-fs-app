@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { afterEach, describe, expect, it } from 'vitest';
+import { composeProject } from '../src/core/compose.js';
 import { customizeTemplate, describeCustomizations, plannedFileChanges } from '../src/core/template-clone.js';
 import { FALLBACK_REGISTRY, createCustomTemplate, toTemplates, type RegisteredTemplate } from '../src/core/template-registry.js';
 import { buildWelcomeStack, supportsWelcome, welcomeEntry } from '../src/core/welcome.js';
@@ -27,10 +28,7 @@ async function scaffold(template: RegisteredTemplate, overrides: Partial<Project
   const root = makeTempDir('cfa-welcome-');
   dirs.push(root);
   const dir = path.join(root, 'demo');
-  fs.cpSync(path.join(TEMPLATES_DIR, 'templates', template.key), dir, {
-    recursive: true,
-    filter: src => !src.includes(`${path.sep}node_modules`),
-  });
+  await composeProject(path.join(TEMPLATES_DIR, 'parts'), template.parts!, dir);
   await customizeTemplate(dir, config(template, overrides), { kind: 'official', template });
   return dir;
 }
@@ -87,9 +85,9 @@ describe('welcome page', () => {
     expect(stack.backend.routes).toContainEqual(['GET', '/auth/me', 'needs token']);
   });
 
-  it('marks NestJS + MongoDB as waiting for the database, and SQLite as a file without Docker', () => {
+  it('lists NestJS + MongoDB without a blocking flag, and SQLite as a file without Docker', () => {
     expect(buildWelcomeStack(config(NEST_MONGO), NEST_MONGO)).toMatchObject({
-      database: { kind: 'mongodb', service: 'mongo', env: 'MONGODB_URI', blocksStart: true },
+      database: { kind: 'mongodb', service: 'mongo', env: 'MONGODB_URI' },
       orm: { setup: null },
     });
     expect(buildWelcomeStack(config(SQLITE), SQLITE)).toMatchObject({
@@ -128,6 +126,6 @@ describe('welcome page', () => {
     const cfg = config(NEST_PG);
     expect(describeCustomizations(cfg, 'official', NEST_PG).join('\n')).toContain('welcome page');
     expect(plannedFileChanges(cfg, 'official', NEST_PG).added).toContain('apps/frontend/src/cfa-welcome/stack.ts');
-    expect(plannedFileChanges({ ...cfg, welcome: false }, 'official', NEST_PG).added).toEqual([]);
+    expect(plannedFileChanges({ ...cfg, welcome: false }, 'official', NEST_PG).added).toEqual(['AGENTS.md']);
   });
 });

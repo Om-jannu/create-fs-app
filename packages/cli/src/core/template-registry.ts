@@ -1,7 +1,9 @@
 /**
- * Template Registry (format v3)
+ * Template Registry (format v4; v3 files parse too)
  *
- * The registry lives in templates/registry.json of the create-fs-app repo.
+ * The registry lives in templates/registry.v4.json of the create-fs-app repo (generated from
+ * the parts by templates/scripts/build-registry.mjs). templates/registry.json is the frozen
+ * v3 file that CLI 3.0 to 3.3 read.
  * Every entry carries a `stack` object; the CLI matches on it (see stack.ts),
  * never by parsing template keys.
  *
@@ -17,6 +19,7 @@ import { readFileSync } from 'fs';
 import path from 'path';
 import { z } from 'zod';
 import { StackSchema, type Stack } from '../types/index.js';
+import type { PartSelection } from './compose.js';
 
 // ── Schema ────────────────────────────────────────────────────────────────────
 
@@ -70,8 +73,6 @@ export const WelcomeSchema = z.object({
     service:     z.string().min(1).optional(),
     env:         z.string().min(1),
     file:        z.string().min(1).optional(),
-    /** The backend waits for the database before it listens (NestJS + Mongoose). */
-    blocksStart: z.boolean().optional(),
   }),
 });
 
@@ -88,6 +89,17 @@ export const RegistryEntrySchema = z.object({
   layers:      LayersSchema.optional(),
   /** Welcome page data (required for official entries by validate-registry). */
   welcome:     WelcomeSchema.optional(),
+  /**
+   * Where the project's files come from. "folder" (default): the whole template folder
+   * templates/<key>/. "parts": composed from templates/parts/ (core/compose.ts) using
+   * stack.frontend, stack.backend and stack.database + stack.orm.
+   */
+  source:      z.enum(['folder', 'parts']).default('folder'),
+  /**
+   * Auth strategies the parts engine can add to this stack (templates/parts/auth/<name>).
+   * validate-registry checks it against the auth part's requires.backend.
+   */
+  auth:        z.array(z.enum(['jwt'])).default([]),
 });
 
 export const ContributedEntrySchema = RegistryEntrySchema.extend({
@@ -95,7 +107,8 @@ export const ContributedEntrySchema = RegistryEntrySchema.extend({
 });
 
 export const RegistrySchema = z.object({
-  version:     z.literal(3),
+  // 4 is the current file (registry.v4.json); 3 is the frozen file old CLIs read.
+  version:     z.union([z.literal(3), z.literal(4)]),
   repoUrl:     z.string().url(),
   branch:      z.string().min(1),
   path:        z.string(),
@@ -110,7 +123,7 @@ export type TemplateLayer = z.infer<typeof LayerSchema>;
 export type TemplateLayers = z.infer<typeof LayersSchema>;
 export type TemplateWelcome = z.infer<typeof WelcomeSchema>;
 
-/** Registry bundled with the CLI (synced from templates/registry.json at build time). */
+/** Registry bundled with the CLI (v4, synced from templates/registry.v4.json at build time). */
 // Read as a file: a JSON module import prints an ExperimentalWarning on Node < 22.12.
 // tsconfig "include" lists src/**/*.json so tsc copies it to dist/core/.
 export const FALLBACK_REGISTRY: Registry = RegistrySchema.parse(
@@ -143,6 +156,18 @@ export interface TemplateMetadata {
   layers?: TemplateLayers;
   /** Welcome page data from the registry; without it the project keeps the template's start page. */
   welcome?: TemplateWelcome;
+  /**
+   * Set for templates composed from parts. `localPath` / `subfolder` then point at the
+   * parts folder (shared by every stack), not at a template folder.
+   */
+  parts?: PartSelection;
+  /** Auth strategies available for this template (registry `auth`). */
+  auth?: Array<'jwt'>;
+}
+
+/** The part chosen for each slot by a stack (frontend, backend, and database + ORM). */
+export function partsOf(stack: Stack): PartSelection {
+  return { base: stack.monorepo, frontend: stack.frontend, backend: stack.backend, data: `${stack.database}-${stack.orm}` };
 }
 
 /** A template from the registry: always has a key and a stack. */
@@ -178,7 +203,8 @@ export function toTemplates(
     entry: z.infer<typeof RegistryEntrySchema> & { contributor?: ContributorMetadata },
     kind: RegisteredTemplate['kind'],
   ): RegisteredTemplate {
-    const relative = entry.subfolder ?? `templates/${key}`;
+    const composed = entry.source === 'parts';
+    const relative = composed ? 'parts' : (entry.subfolder ?? `templates/${key}`);
     const base: RegisteredTemplate = {
       key,
       kind,
@@ -191,6 +217,8 @@ export function toTemplates(
       node:        entry.node,
       layers:      entry.layers,
       welcome:     entry.welcome,
+      parts:       composed ? partsOf(entry.stack) : undefined,
+      auth:        entry.auth,
     };
     if (options.localDir) {
       return { ...base, localPath: path.join(options.localDir, relative) };

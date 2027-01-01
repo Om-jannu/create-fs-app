@@ -1,0 +1,1 @@
+- Backend tests send requests with `app.inject()` on `buildApp()` from `apps/backend/src/app.ts`, after `vi.mock('../src/data')` (see `apps/backend/test/users.test.ts`).

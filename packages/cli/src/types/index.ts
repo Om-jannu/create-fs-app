@@ -23,6 +23,10 @@ export const AUTH_STRATEGIES = ['none', 'jwt'] as const;
 export const AuthStrategySchema = z.enum(AUTH_STRATEGIES);
 export type AuthStrategy = z.infer<typeof AuthStrategySchema>;
 
+/** Coding tools that get a pointer file to AGENTS.md (--agents). AGENTS.md itself is always written. */
+export const AGENT_TOOLS = ['claude', 'cursor', 'copilot', 'kiro'] as const;
+export const AgentToolSchema = z.enum(AGENT_TOOLS);
+export type AgentTool = z.infer<typeof AgentToolSchema>;
 /** Everything about a project except its name (also the shape of a preset). */
 export const ProjectOptionsSchema = z.object({
   /** Undefined for --template-url (custom) templates. */
@@ -33,6 +37,7 @@ export const ProjectOptionsSchema = z.object({
   prettier:       z.boolean().default(true),
   docker:         z.boolean().default(true),
   auth:           AuthStrategySchema.default('none'),
+  agents:         z.array(AgentToolSchema).default([]), // tool pointer files next to AGENTS.md (core/agents.ts)
   welcome:        z.boolean().default(true),    // <cfa-welcome> start page (core/welcome.ts)
   git:            z.boolean().default(true),    // git init + first commit
   install:        z.boolean().default(false),   // install dependencies after scaffolding

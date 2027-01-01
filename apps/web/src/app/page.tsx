@@ -307,8 +307,8 @@ export default async function HomePage() {
           <div className={styles.aside}>
             <h2 id="tray-title">{templates.length} templates. All five layers in each.</h2>
             <p className={styles.note}>
-              Every template is a maintained folder in the repo. The CLI and this site only offer stacks that have
-              one.
+              Every template is composed from shared parts (frontend, backend, data layer, auth), so each of the
+              combinations is the same code that is tested in CI. The CLI and this site only offer stacks that exist.
             </p>
             <p className={styles.more}>
               <Link href="/templates">All templates</Link>

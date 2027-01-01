@@ -1,0 +1,1 @@
+3. Route: create `apps/backend/src/routes/posts.ts` like `routes/users.ts` (an Express `Router`, zod schemas, calls to `postRepository` from `../data`), then mount it in `apps/backend/src/app.ts` next to `app.use('/users', userRouter)`.

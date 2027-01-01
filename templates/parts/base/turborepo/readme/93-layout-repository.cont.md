@@ -1,0 +1,1 @@
+- `apps/backend/src/users/user.repository.ts`: the `UserRepository` interface the routes use (`src/data` implements it)

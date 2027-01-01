@@ -1,0 +1,1 @@
+- Auth code is in `apps/backend/src/auth`: `index.ts` (the plugin with the two routes and the login limiter), `jwt.ts` (`requireAuth`). Protect a route with `{ preHandler: requireAuth }` from `apps/backend/src/auth/jwt.ts`.

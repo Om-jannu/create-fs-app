@@ -1,0 +1,14 @@
+{
+  "devDependencies": {
+    "@repo/typescript-config": "*",
+    "eslint": "^10.17.0",
+    "jsdom": "^31.3.0",
+    "tailwindcss": "^4",
+    "vitest": "~5.1.2"
+  },
+  "name": "frontend",
+  "private": true,
+  "scripts": {
+    "test": "vitest run"
+  }
+}

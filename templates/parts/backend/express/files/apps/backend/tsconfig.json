@@ -1,0 +1,15 @@
+{
+  "extends": "@repo/typescript-config/node.json",
+  "compilerOptions": {
+    // An app, not a library: no .d.ts files. With pnpm, declarations for the
+    // exported Express app and routers fail with TS2742 (types under node_modules/.pnpm)
+    "declaration": false,
+    "declarationMap": false,
+    "outDir": "./dist",
+    // The project root, so the build output is dist/src/... for every database part
+    // (Prisma writes its client to generated/, next to src/)
+    "rootDir": "./"
+  },
+  "include": ["src/**/*", "generated/**/*"],
+  "exclude": ["node_modules", "dist"]
+}

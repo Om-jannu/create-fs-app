@@ -1,0 +1,2 @@
+- `apps/backend/src/data`: the Drizzle client, the schema (`schema.ts`) and the `UserRepository` implementation
+- `apps/backend/drizzle`: the SQL migrations the backend applies on start

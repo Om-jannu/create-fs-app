@@ -1,0 +1,1 @@
+Backend requests go through [supertest](https://github.com/forwardemail/supertest) against the Nest application. `users.test.ts` builds a module with `UsersModule`, swaps the `USER_REPOSITORY` provider for the in-memory repository and uses the same `ValidationPipe` options as `src/main.ts`.

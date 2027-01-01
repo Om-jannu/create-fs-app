@@ -17,14 +17,14 @@ import { Fragment, useId, useState } from 'react';
 import CopyButton from '@/components/CopyButton';
 import CoreColumn from '@/components/core/CoreColumn';
 import LogHeader from '@/components/core/LogHeader';
-import { AUTH_BACKENDS, COMMAND_PREFIX, PACKAGE_MANAGERS, buildCommand, supportsAuth, validateProjectName } from '@/lib/command';
+import { COMMAND_PREFIX, PACKAGE_MANAGERS, authBackends, buildCommand, templateSupportsAuth, validateProjectName } from '@/lib/command';
 import { availableOptions, findTemplate, labelFor, layerRows, nodeRange, resolveStack } from '@/lib/stack';
 import type { AuthStrategy, PackageManager, PartialStack, Stack, StackField, Template } from '@/lib/types';
 import styles from './Builder.module.css';
 
 export type BuilderTemplate = Pick<
   Template,
-  'key' | 'description' | 'features' | 'stack' | 'supports' | 'node' | 'layers'
+  'key' | 'description' | 'features' | 'stack' | 'supports' | 'auth' | 'node' | 'layers'
 > & { sourceUrl: string };
 
 interface BuilderProps {
@@ -92,7 +92,7 @@ export default function Builder({ templates, initial }: BuilderProps) {
   const label = (field: StackField, value: string) => labelFor(templates, field, value);
 
   const template = findTemplate(templates, stack) ?? templates[0];
-  const authOk = supportsAuth(stack.backend);
+  const authOk = templateSupportsAuth(template);
   const effectiveAuth: AuthStrategy = authOk ? auth : 'none';
   const dockerOk = template.supports.docker;
   const effectiveDocker = dockerOk && extras.docker;
@@ -103,6 +103,7 @@ export default function Builder({ templates, initial }: BuilderProps) {
     name,
     stack,
     supportsDocker: dockerOk,
+    supportsAuth: authOk,
     auth: effectiveAuth,
     packageManager,
     eslint: extras.eslint,
@@ -146,7 +147,7 @@ export default function Builder({ templates, initial }: BuilderProps) {
   const authHintId = `${id}-auth-hint`;
   const pmHintId = `${id}-pm-hint`;
   const extrasHintId = `${id}-extras-hint`;
-  const authLabels = orList(AUTH_BACKENDS.map(b => label('backend', b)), 'and');
+  const authLabels = orList(authBackends(templates).map(b => label('backend', b)), 'and');
 
   const chip = (
     group: string,
@@ -355,7 +356,7 @@ export default function Builder({ templates, initial }: BuilderProps) {
             ))}
           </ul>
           <p className={styles.source}>
-            <a href={template.sourceUrl}>Template source on GitHub</a>
+            <a href={template.sourceUrl}>Parts on GitHub</a>
           </p>
         </div>
 

@@ -1,0 +1,36 @@
+{
+  "name": "postgresql-prisma",
+  "slot": "data",
+  "description": "Database and ORM",
+  "capabilities": [
+    "docker"
+  ],
+  "registry": {
+    "order": 1,
+    "summary": "{database} {dbVersion} + Prisma {version}",
+    "database": {
+      "name": "PostgreSQL"
+    },
+    "orm": {
+      "name": "Prisma",
+      "package": "prisma",
+      "path": "apps/backend/prisma",
+      "notes": [
+        "schema",
+        "migrations"
+      ]
+    },
+    "features": [
+      "Prisma {version} ORM + migrations",
+      "PostgreSQL {dbVersion} via Docker Compose"
+    ],
+    "welcome": {
+      "schema": "apps/backend/prisma/schema.prisma",
+      "setup": "prisma:migrate",
+      "database": {
+        "service": "postgres",
+        "env": "DATABASE_URL"
+      }
+    }
+  }
+}

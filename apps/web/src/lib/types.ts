@@ -1,5 +1,5 @@
 /**
- * Shapes of templates/registry.json (v3) and of the values the site derives
+ * Shapes of templates/registry.v4.json and of the values the site derives
  * from it. Types only: scripts/verify-commands.mjs runs the lib modules with
  * Node's type stripping, so nothing here may emit runtime code.
  */
@@ -42,6 +42,8 @@ export interface RegistryEntry {
   features: string[];
   stack: Stack;
   supports: TemplateSupports;
+  /** Auth strategies the template supports, e.g. ["jwt"]. */
+  auth?: string[];
   node?: string;
   layers?: TemplateLayers;
 }
@@ -80,6 +82,8 @@ export interface CommandOptions {
   stack: Pick<Stack, 'frontend' | 'backend' | 'database' | 'orm'>;
   /** The template's supports.docker; --no-docker is only emitted when true. */
   supportsDocker: boolean;
+  /** The template's auth list includes jwt; --auth jwt is only emitted when true. */
+  supportsAuth?: boolean;
   auth?: AuthStrategy;
   packageManager?: PackageManager;
   eslint?: boolean;

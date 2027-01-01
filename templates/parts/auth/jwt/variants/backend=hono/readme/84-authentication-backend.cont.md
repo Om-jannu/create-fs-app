@@ -1,0 +1,1 @@
+The login limit is set with its own `rateLimiter()` from `hono-rate-limiter` in `apps/backend/src/auth/index.ts`. Protect your own routes with the `requireAuth` middleware from `apps/backend/src/auth/jwt.ts`, for example `app.get('/private', requireAuth, handler)`.

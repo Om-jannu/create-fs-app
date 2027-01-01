@@ -1,0 +1,1 @@
+- Auth code is in `apps/backend/src/auth`: `auth.controller.ts` (the two routes and the login limit), `auth.service.ts`, `jwt-auth.guard.ts`. Protect a route with `@UseGuards(JwtAuthGuard)` from `apps/backend/src/auth/jwt-auth.guard.ts`.

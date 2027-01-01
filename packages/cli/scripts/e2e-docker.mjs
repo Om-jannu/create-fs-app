@@ -19,6 +19,9 @@
  *            AUTH_USER_PASSWORD_HASH, and POST /auth/login must return a token
  *   --out    write the results as JSON to this file
  *
+ * Keys come from templates/registry.v4.json (the 48 stacks), or from registry.json when the
+ * templates folder has no v4 file (CFA_E2E_TEMPLATES_DIR); CI uses v4 (.github/scripts/ci-plan.mjs).
+ *
  * Templates with supports.docker false are listed as "no Docker". Run
  * `pnpm --filter create-fs-app run build` first; Docker must be running.
  * Projects are created in temp dirs under os.tmpdir() (set TMPDIR to change it)
@@ -42,8 +45,6 @@ const cliEntry = path.join(cliRoot, 'dist/index.js');
 const APPS = ['frontend', 'backend'];
 const PACKAGE_MANAGERS = ['npm', 'pnpm', 'yarn'];
 const STACK_FIELDS = ['monorepo', 'frontend', 'backend', 'database', 'orm'];
-// Keep in sync with AUTH_SUPPORT in src/core/auth/jwt.ts.
-const AUTH_SUPPORT = ['nest.js', 'express'];
 const AUTH_EMAIL = 'e2e@example.com';
 const AUTH_PASSWORD = 'e2e-password';
 const STEP_TIMEOUT = 20 * 60 * 1000;
@@ -197,7 +198,7 @@ async function waitForOk(url) {
 async function runOne(key, entry, pm, auth, start, realHome) {
   const started = Date.now();
   const result = {
-    key, pm, auth: auth && AUTH_SUPPORT.includes(entry.stack.backend) ? 'jwt' : 'none',
+    key, pm, auth: auth && entry.auth?.includes('jwt') ? 'jwt' : 'none',
     node: process.version, docker: true, install: null,
     frontend: { build: null, seconds: null, size: null, start: null },
     backend: { build: null, seconds: null, size: null, start: null, login: null },
@@ -376,7 +377,7 @@ async function main() {
     console.error(`Error: Docker is not available (docker info failed).\n${tail(info.output, 10)}`);
     process.exit(1);
   }
-  const registry = JSON.parse(fs.readFileSync(path.join(templatesDir, 'registry.json'), 'utf-8'));
+  const registry = JSON.parse(fs.readFileSync(path.join(templatesDir, (fs.existsSync(path.join(templatesDir, 'registry.v4.json')) ? 'registry.v4.json' : 'registry.json')), 'utf-8'));
   const official = registry.official ?? {};
   const keys = args.all ? Object.keys(official) : args.templates;
   for (const key of keys) {

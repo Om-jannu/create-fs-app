@@ -59,13 +59,13 @@ function filesWithPlaceholders(dir: string): string[] {
 
 describe('create (built CLI, --local-templates)', () => {
   const cases = [
-    { backend: 'nest.js',  args: ['--frontend', 'next.js', '--backend', 'nest.js', '--database', 'postgresql'] },
-    { backend: 'express',  args: ['--frontend', 'react', '--backend', 'express', '--database', 'mongodb'] },
-    { backend: 'fastify',  args: ['--frontend', 'next.js', '--backend', 'fastify'] },
-    { backend: 'hono',     args: ['--frontend', 'next.js', '--backend', 'hono'] },
+    { backend: 'nest.js',  args: ['--frontend', 'next.js', '--backend', 'nest.js', '--database', 'postgresql', '--orm', 'prisma'], files: ['src/main.ts', 'src/users/users.tokens.ts', 'nest-cli.json', 'prisma/schema.prisma'] },
+    { backend: 'express',  args: ['--frontend', 'react', '--backend', 'express', '--database', 'mongodb'], files: ['src/index.ts', 'src/routes/users.ts'] },
+    { backend: 'fastify',  args: ['--frontend', 'next.js', '--backend', 'fastify', '--database', 'postgresql', '--orm', 'prisma'], files: ['src/index.ts', 'src/routes/users.ts', 'test/users.test.ts'] },
+    { backend: 'hono',     args: ['--frontend', 'next.js', '--backend', 'hono', '--database', 'postgresql', '--orm', 'drizzle'], files: ['src/index.ts', 'src/routes/users.ts', 'test/users.test.ts'] },
   ];
 
-  it.each(cases)('scaffolds an official $backend template', ({ args }) => {
+  it.each(cases)('scaffolds an official $backend template', ({ args, files }) => {
     const cwd = workDir();
     const res = cli(cwd, ['demo', ...args, ...LOCAL]);
     expect(res.code, res.output).toBe(0);
@@ -74,6 +74,10 @@ describe('create (built CLI, --local-templates)', () => {
     expect(readJson(path.join(root, 'package.json')).name).toBe('demo');
     expect(readJson(path.join(root, 'apps/frontend/package.json')).name).toBe('demo-frontend');
     expect(readJson(path.join(root, 'apps/backend/package.json')).name).toBe('demo-backend');
+    for (const file of ['src/data/index.ts', 'src/users/user.repository.ts', 'test/support/in-memory-user-repository.ts', ...files]) {
+      expect(fs.existsSync(path.join(root, 'apps/backend', file)), file).toBe(true);
+    }
+    expect(fs.existsSync(path.join(root, 'apps/backend/src/db'))).toBe(false);
     expect(filesWithPlaceholders(root)).toEqual([]);
     expect(fs.existsSync(path.join(root, '.git'))).toBe(false);
     expect(res.stdout).toContain('✓ Template copied from local templates');
@@ -83,7 +87,7 @@ describe('create (built CLI, --local-templates)', () => {
 
   it('--dry-run exits 0 and writes nothing', () => {
     const cwd = workDir();
-    const res = cli(cwd, ['demo', '--frontend', 'vue', '--backend', 'express', '--database', 'postgresql', '--dry-run', ...LOCAL]);
+    const res = cli(cwd, ['demo', '--frontend', 'vue', '--backend', 'express', '--database', 'postgresql', '--orm', 'prisma', '--dry-run', ...LOCAL]);
     expect(res.code, res.output).toBe(0);
     expect(res.stdout).toContain('Dry run');
     expect(res.stdout).toContain('turborepo-vue-express-postgresql-prisma');
@@ -95,9 +99,9 @@ describe('create (built CLI, --local-templates)', () => {
 
   it('exits 1 for an unavailable combination and names the available values', () => {
     const cwd = workDir();
-    const res = cli(cwd, ['demo', '--frontend', 'vue', '--backend', 'nest.js', ...LOCAL]);
+    const res = cli(cwd, ['demo', '--frontend', 'vue', '--backend', 'nest.js', '--database', 'mongodb', '--orm', 'prisma', ...LOCAL]);
     expect(res.code).toBe(1);
-    expect(res.stderr).toContain('✗ No template for Vue + NestJS\n  Vue works with: express\n  Try: --backend express');
+    expect(res.stderr).toContain('✗ No template for Vue + NestJS + MongoDB + Prisma\n  Vue + NestJS + MongoDB works with: mongoose\n  Try: --orm mongoose');
     expect(fs.readdirSync(cwd)).toEqual([]);
   });
 
@@ -119,29 +123,35 @@ describe('create (built CLI, --local-templates)', () => {
   });
 
   it.each([
-    { backend: 'nest.js', args: ['--frontend', 'next.js', '--backend', 'nest.js', '--database', 'postgresql'], files: ['src/auth/auth.module.ts', 'src/auth/jwt-auth.guard.ts'] },
-    { backend: 'express', args: ['--frontend', 'next.js', '--backend', 'express', '--database', 'sqlite'], files: ['src/auth/jwt.ts', 'src/routes/auth.ts'] },
-  ])('--auth jwt writes the $backend auth files', ({ args, files }) => {
+    { backend: 'nest.js', args: ['--database', 'postgresql', '--orm', 'prisma'], file: 'src/auth/auth.module.ts' },
+    { backend: 'express', args: ['--database', 'sqlite'], file: 'src/auth/index.ts' },
+    { backend: 'fastify', args: ['--database', 'postgresql', '--orm', 'prisma'], file: 'src/auth/index.ts' },
+    { backend: 'hono', args: ['--database', 'postgresql', '--orm', 'drizzle'], file: 'src/auth/index.ts' },
+  ])('--auth jwt composes the auth part for $backend', ({ backend: name, args, file }) => {
     const cwd = workDir();
-    const res = cli(cwd, ['demo', ...args, '--auth', 'jwt', ...LOCAL]);
+    const res = cli(cwd, ['demo', '--frontend', 'next.js', '--backend', name, ...args, '--auth', 'jwt', ...LOCAL]);
     expect(res.code, res.output).toBe(0);
     const backend = path.join(cwd, 'demo', 'apps', 'backend');
-    for (const file of ['src/auth/credentials.ts', 'scripts/hash-password.mjs', ...files]) {
-      expect(fs.existsSync(path.join(backend, file)), file).toBe(true);
+    for (const f of ['src/auth/credentials.ts', 'scripts/hash-password.mjs', file, 'test/auth.test.ts']) {
+      expect(fs.existsSync(path.join(backend, f)), f).toBe(true);
     }
+    expect(fs.readFileSync(path.join(backend, file), 'utf-8')).toContain('JWT');
     expect(fs.readFileSync(path.join(backend, '.env.example'), 'utf-8')).toMatch(/^JWT_SECRET=$/m);
+    expect(readJson(path.join(backend, 'package.json')).scripts['auth:hash-password']).toBe('node scripts/hash-password.mjs');
+    expect(fs.readFileSync(path.join(cwd, 'demo', 'README.md'), 'utf-8')).toContain('## Authentication');
+    expect(filesWithPlaceholders(path.join(cwd, 'demo'))).toEqual([]);
   });
-
-  it('--auth jwt exits 1 for a backend without JWT support', () => {
+  it('--auth jwt --dry-run lists the auth part and its files', () => {
     const cwd = workDir();
-    const res = cli(cwd, ['demo', '--frontend', 'next.js', '--backend', 'hono', '--auth', 'jwt', ...LOCAL]);
-    expect(res.code).toBe(1);
-    expect(res.stderr).toContain('✗ --auth jwt is not available for hono\n  JWT auth works with: nest.js, express\n  Try: --auth none');
+    const res = cli(cwd, ['demo', '--frontend', 'next.js', '--backend', 'hono', '--database', 'postgresql', '--orm', 'drizzle', '--auth', 'jwt', '--dry-run', ...LOCAL]);
+    expect(res.code, res.output).toBe(0);
+    expect(res.stdout).toContain('Add JWT auth (auth part)');
+    expect(res.stdout).toMatch(/apps\/backend\/\s+2 files/);
+    expect(fs.readdirSync(cwd)).toEqual([]);
   });
-
   it('warns about a removed flag and continues', () => {
     const cwd = workDir();
-    const res = cli(cwd, ['demo', '--frontend', 'next.js', '--backend', 'hono', '--styling', 'css', '--dry-run', ...LOCAL]);
+    const res = cli(cwd, ['demo', '--frontend', 'next.js', '--backend', 'hono', '--database', 'sqlite', '--styling', 'css', '--dry-run', ...LOCAL]);
     expect(res.code, res.output).toBe(0);
     expect(res.stderr).toContain('Warning: --styling is not available in v3 (all templates use Tailwind CSS); ignoring it.');
   });

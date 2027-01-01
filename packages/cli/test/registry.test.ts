@@ -10,13 +10,19 @@ import {
 } from '../src/core/template-registry.js';
 import { loadRegistry, registryCacheFile, registryUrl } from '../src/core/registry-fetch.js';
 import fallbackJson from '../src/core/registry.fallback.json' with { type: 'json' };
-import { makeTempDir, readRealRegistry, useTempHome } from './helpers.js';
+import { makeTempDir, readLegacyRegistry, readRealRegistry, useTempHome } from './helpers.js';
 
 const realRegistry = readRealRegistry() as Record<string, unknown> & { official: Record<string, Record<string, unknown>> };
 
 describe('RegistrySchema', () => {
-  it('accepts the real templates/registry.json', () => {
+  it('accepts the real templates/registry.v4.json', () => {
     const parsed = RegistrySchema.parse(realRegistry);
+    expect(parsed.version).toBe(4);
+    expect(Object.keys(parsed.official)).toHaveLength(48);
+  });
+
+  it('still accepts the frozen v3 templates/registry.json', () => {
+    const parsed = RegistrySchema.parse(readLegacyRegistry());
     expect(parsed.version).toBe(3);
     expect(Object.keys(parsed.official)).toHaveLength(12);
   });
@@ -76,7 +82,7 @@ describe('RegistrySchema', () => {
 });
 
 describe('bundled fallback', () => {
-  it('registry.fallback.json deep-equals templates/registry.json (run pnpm run sync-registry)', () => {
+  it('registry.fallback.json deep-equals templates/registry.v4.json (run pnpm run sync-registry)', () => {
     expect(fallbackJson).toEqual(realRegistry);
     expect(FALLBACK_REGISTRY).toEqual(RegistrySchema.parse(realRegistry));
   });
@@ -87,20 +93,34 @@ describe('toTemplates', () => {
     delete process.env.CFA_TEMPLATES_REF;
   });
 
-  it('builds the tarball subfolder from path + default subfolder', () => {
-    const t = toTemplates(FALLBACK_REGISTRY).official.find(x => x.key === 'turborepo-nextjs-hono-postgresql-drizzle')!;
+  it('points composed templates at the shared parts folder and picks their parts from the stack', () => {
+    const t = toTemplates(FALLBACK_REGISTRY).official.find(x => x.key === 'turborepo-nextjs-express-postgresql-prisma')!;
     expect(t.url).toBe('https://github.com/Om-jannu/create-fs-app');
     expect(t.branch).toBe('master');
-    expect(t.subfolder).toBe('templates/templates/turborepo-nextjs-hono-postgresql-drizzle');
+    expect(t.subfolder).toBe('templates/parts');
+    expect(t.parts).toEqual({ base: 'turborepo', frontend: 'next.js', backend: 'express', data: 'postgresql-prisma' });
     expect(t.localPath).toBeUndefined();
+  });
+
+  it('composes all 48 official stacks from parts', () => {
+    const official = toTemplates(FALLBACK_REGISTRY).official;
+    expect(official).toHaveLength(48);
+    expect(official.every(t => t.subfolder === 'templates/parts' && t.parts !== undefined)).toBe(true);
+  });
+  it('keeps the template folder for an entry without source "parts"', () => {
+    const key = 'turborepo-nextjs-hono-postgresql-drizzle';
+    const entry = { ...FALLBACK_REGISTRY.official[key]!, source: 'folder' as const };
+    const t = toTemplates({ ...FALLBACK_REGISTRY, official: { [key]: entry } }).official[0]!;
+    expect(t.subfolder).toBe('templates/templates/turborepo-nextjs-hono-postgresql-drizzle');
+    expect(t.parts).toBeUndefined();
   });
 
   it('CFA_TEMPLATES_REF overrides the branch and the registry URL', () => {
     process.env.CFA_TEMPLATES_REF = 'fix-v2';
     expect(toTemplates(FALLBACK_REGISTRY).official[0]!.branch).toBe('fix-v2');
-    expect(registryUrl()).toBe('https://raw.githubusercontent.com/Om-jannu/create-fs-app/fix-v2/templates/registry.json');
+    expect(registryUrl()).toBe('https://raw.githubusercontent.com/Om-jannu/create-fs-app/fix-v2/templates/registry.v4.json');
     delete process.env.CFA_TEMPLATES_REF;
-    expect(registryUrl()).toBe('https://raw.githubusercontent.com/Om-jannu/create-fs-app/master/templates/registry.json');
+    expect(registryUrl()).toBe('https://raw.githubusercontent.com/Om-jannu/create-fs-app/master/templates/registry.v4.json');
   });
 });
 
@@ -120,11 +140,11 @@ describe('loadRegistry', () => {
     setActiveRegistry(FALLBACK_REGISTRY);
   });
 
-  function writeLocalRegistry(dir: string, description: string): void {
-    const copy = structuredClone(realRegistry);
+  function writeLocalRegistry(dir: string, description: string, file = 'registry.v4.json', source = realRegistry): void {
+    const copy = structuredClone(source);
     for (const entry of Object.values(copy.official)) entry.description = description;
     fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(path.join(dir, 'registry.json'), JSON.stringify(copy));
+    fs.writeFileSync(path.join(dir, file), JSON.stringify(copy));
   }
 
   it('reads a local registry without the network and resolves local paths', async () => {
@@ -140,20 +160,40 @@ describe('loadRegistry', () => {
 
     setActiveRegistry(loaded.registry, { localDir: loaded.localDir });
     const t = getOfficialTemplates().find(x => x.key === 'turborepo-vue-express-postgresql-prisma')!;
-    expect(t.localPath).toBe(path.join(tmp, 'templates', 'turborepo-vue-express-postgresql-prisma'));
+    expect(t.localPath).toBe(path.join(tmp, 'parts'));
     expect(t.url).toBeUndefined();
   });
 
-  it('accepts a directory that contains templates/registry.json', async () => {
+  it('accepts a directory that contains templates/registry.v4.json', async () => {
     writeLocalRegistry(path.join(tmp, 'templates'), 'nested');
     const loaded = await loadRegistry({ localDir: tmp });
     expect(loaded.localDir).toBe(path.join(tmp, 'templates'));
   });
 
+  it('prefers registry.v4.json over registry.json in the same folder', async () => {
+    writeLocalRegistry(tmp, 'v3 file', 'registry.json', readLegacyRegistry() as typeof realRegistry);
+    writeLocalRegistry(tmp, 'v4 file');
+    const loaded = await loadRegistry({ localDir: tmp });
+    expect(loaded.registry.version).toBe(4);
+    expect(Object.values(loaded.registry.official)[0]!.description).toBe('v4 file');
+  });
+
+  it('still loads a folder that has only a v3 registry.json', async () => {
+    writeLocalRegistry(tmp, 'v3 only', 'registry.json', readLegacyRegistry() as typeof realRegistry);
+    const loaded = await loadRegistry({ localDir: tmp });
+    expect(loaded.registry.version).toBe(3);
+    expect(Object.keys(loaded.registry.official)).toHaveLength(12);
+  });
+
+  it('uses the v4 names for the URL and the cache file', () => {
+    expect(registryUrl('master')).toMatch(/\/templates\/registry\.v4\.json$/);
+    expect(path.basename(registryCacheFile())).toBe('registry-v4.json');
+  });
+
   it('fails clearly when the local registry is missing or invalid', async () => {
-    await expect(loadRegistry({ localDir: tmp })).rejects.toThrow(/No registry\.json in/);
+    await expect(loadRegistry({ localDir: tmp })).rejects.toThrow(/No registry\.v4\.json or registry\.json in/);
     fs.writeFileSync(path.join(tmp, 'registry.json'), JSON.stringify({ version: 2 }));
-    await expect(loadRegistry({ localDir: tmp })).rejects.toThrow(/not a valid v3 registry/);
+    await expect(loadRegistry({ localDir: tmp })).rejects.toThrow(/not a valid registry/);
   });
 
   it('fetches, caches, then serves from the fresh cache', async () => {
@@ -189,7 +229,7 @@ describe('loadRegistry', () => {
     expect((await loadRegistry()).source).toBe('stale-cache');
   });
 
-  it('ignores a remote registry that is not v3', async () => {
+  it('ignores a remote registry that is not v3 or v4', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ version: 2, official: {} }))));
     expect((await loadRegistry()).source).toBe('fallback');
   });

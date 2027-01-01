@@ -14,6 +14,9 @@
  *            `yarn` is used when `yarn --version` works in the project, else `corepack yarn`
  *   --out    write the results as JSON to this file
  *
+ * Keys come from templates/registry.v4.json (the 48 stacks), or from registry.json when the
+ * templates folder has no v4 file (CFA_E2E_TEMPLATES_DIR); CI uses v4 (.github/scripts/ci-plan.mjs).
+ *
  * Run `pnpm --filter create-fs-app run build` first. Projects are created in
  * temp dirs under os.tmpdir() (set TMPDIR to change it) and deleted afterwards.
  * Prints a markdown table (also appended to $GITHUB_STEP_SUMMARY in GitHub
@@ -27,11 +30,10 @@ import { fileURLToPath } from 'node:url';
 
 const cliRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const repoRoot = path.resolve(cliRoot, '../..');
-const templatesDir = path.join(repoRoot, 'templates');
+// CFA_E2E_TEMPLATES_DIR: a folder with registry.v4.json (or registry.json) and parts/ (used to test stacks that are not in the registry yet)
+const templatesDir = process.env.CFA_E2E_TEMPLATES_DIR ? path.resolve(process.env.CFA_E2E_TEMPLATES_DIR) : path.join(repoRoot, 'templates');
 const cliEntry = path.join(cliRoot, 'dist/index.js');
 
-// Keep in sync with AUTH_SUPPORT in src/core/auth/jwt.ts.
-const AUTH_SUPPORT = ['nest.js', 'express'];
 const PACKAGE_MANAGERS = ['npm', 'pnpm', 'yarn'];
 const STACK_FIELDS = ['monorepo', 'frontend', 'backend', 'database', 'orm'];
 const STEP_TIMEOUT = 20 * 60 * 1000;
@@ -229,7 +231,7 @@ async function main() {
     console.error(`Error: ${cliEntry} is missing. Run "pnpm --filter create-fs-app run build" first.`);
     process.exit(1);
   }
-  const registry = JSON.parse(fs.readFileSync(path.join(templatesDir, 'registry.json'), 'utf-8'));
+  const registry = JSON.parse(fs.readFileSync(path.join(templatesDir, (fs.existsSync(path.join(templatesDir, 'registry.v4.json')) ? 'registry.v4.json' : 'registry.json')), 'utf-8'));
   const official = registry.official ?? {};
   const keys = args.all ? Object.keys(official) : args.templates;
   for (const key of keys) {
@@ -239,7 +241,7 @@ async function main() {
   const realHome = os.homedir();
   const runs = keys.flatMap(key => {
     const variants = ['plain'];
-    if (args.auth && AUTH_SUPPORT.includes(official[key].stack.backend)) variants.push('jwt');
+    if (args.auth && official[key].auth?.includes('jwt')) variants.push('jwt');
     return variants.map(variant => ({ key, variant }));
   });
 

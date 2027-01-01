@@ -1,0 +1,2 @@
+- `apps/frontend/src/app/page.tsx`: the home page (Next.js App Router; `layout.tsx` is next to it)
+- `apps/frontend/.env.local.example`: `NEXT_PUBLIC_API_URL`, the backend URL (built into the bundle). Real values go in `apps/frontend/.env.local`, which git ignores.

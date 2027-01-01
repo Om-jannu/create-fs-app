@@ -1,0 +1,1 @@
+The login limit is set with its own `express-rate-limit` limiter in `apps/backend/src/auth/routes.ts`. Protect your own routes with the `requireAuth` middleware from `apps/backend/src/auth/jwt.ts`.

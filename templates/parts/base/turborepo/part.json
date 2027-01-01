@@ -1,0 +1,24 @@
+{
+  "name": "turborepo",
+  "slot": "base",
+  "description": "Turborepo monorepo: root config and shared packages",
+  "registry": {
+    "featuresFirst": [
+      "Turborepo monorepo"
+    ],
+    "featuresLast": [
+      "TypeScript strict — ESLint + Prettier"
+    ],
+    "supports": {
+      "eslint": true,
+      "prettier": true
+    },
+    "packages": {
+      "path": "packages/*",
+      "notes": [
+        "eslint-config",
+        "typescript-config"
+      ]
+    }
+  }
+}

@@ -37,8 +37,6 @@ coverage/
 temp/
 *.log
 
-# Running a template in place (inside templates/templates/*)
-templates/templates/*/apps/backend/generated/
 *.db
 *.db-journal
 
@@ -51,8 +49,8 @@ apps/web/.impeccable/decision/*
 # Secrets
 *.pem
 .npmrc
-# Template projects ship their own .npmrc; keep them tracked despite the rule above
-!/templates/templates/*/.npmrc
+# Parts ship an .npmrc into generated projects; keep them tracked despite the rule above
+!/templates/parts/**/.npmrc
 
 # IDE and editor
 .vscode/
@@ -65,3 +63,10 @@ apps/web/.impeccable/decision/*
 # OS
 .DS_Store
 Thumbs.db
+
+# Local working notes, agent task files and test logs (never part of the repo)
+.agents/
+.worktrees/
+design/
+# Personal design brief for the welcome page (the shipped page lives in packages/cli/welcome/)
+apps/web/.impeccable/surfaces/design-welcome-index-html.md

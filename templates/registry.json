@@ -1,7 +1,7 @@
 {
   "version": 3,
   "repoUrl": "https://github.com/Om-jannu/create-fs-app",
-  "branch": "master",
+  "branch": "v3.3.0",
   "path": "templates",
   "official": {
     "turborepo-nextjs-nestjs-postgresql-prisma": {

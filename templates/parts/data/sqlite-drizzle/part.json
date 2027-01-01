@@ -1,0 +1,38 @@
+{
+  "name": "sqlite-drizzle",
+  "slot": "data",
+  "description": "Database and ORM",
+  "capabilities": [],
+  "registry": {
+    "order": 4,
+    "summary": "SQLite (libSQL) + Drizzle ORM",
+    "database": {
+      "name": "SQLite",
+      "notes": [
+        "libSQL",
+        "apps/backend/dev.db"
+      ]
+    },
+    "orm": {
+      "name": "Drizzle",
+      "package": "drizzle-orm",
+      "path": "apps/backend/src/data",
+      "notes": [
+        "schema",
+        "migrations"
+      ]
+    },
+    "features": [
+      "Drizzle ORM with libSQL — migrations applied on startup",
+      "SQLite file database — no Docker or setup needed"
+    ],
+    "welcome": {
+      "schema": "apps/backend/src/data/schema.ts",
+      "setup": null,
+      "database": {
+        "env": "DATABASE_URL",
+        "file": "apps/backend/dev.db"
+      }
+    }
+  }
+}

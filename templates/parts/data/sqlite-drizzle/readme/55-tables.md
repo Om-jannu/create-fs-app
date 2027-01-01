@@ -1,0 +1,1 @@
+The backend applies the SQL migrations in `apps/backend/drizzle/` when it starts, so `apps/backend/dev.db` is created and up to date without a setup step. After changing `apps/backend/src/data/schema.ts`, run `{{run backend db:generate}}` and restart the backend.

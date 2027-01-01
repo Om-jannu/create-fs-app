@@ -1,0 +1,26 @@
+name: Check versions
+permissions:
+  contents: read
+# Lists what is behind the latest stable version (npm, GitHub Actions, Docker images, Node LTS).
+# Informational only: it needs the network, so it is never a required check and never fails the
+# workflow (continue-on-error). Read the log. Holds are in templates/scripts/check-versions.allow.json.
+on:
+  schedule:
+    - cron: '43 5 * * 1'
+  workflow_dispatch:
+jobs:
+  check-versions:
+    name: Versions behind latest stable
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Check versions
+        run: node templates/scripts/check-versions.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

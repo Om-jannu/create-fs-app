@@ -1,0 +1,23 @@
+{
+  "dependencies": {
+    "@prisma/orm-family-sql": "~8.0.1",
+    "@prisma/orm-framework": "~8.0.1",
+    "@prisma/orm-postgres": "~8.0.1",
+    "@prisma/orm-target-postgres": "~8.0.1",
+    "@prisma/orm-toolchain": "~8.0.1",
+    "pg": "^8.23.1",
+    "prisma": "^8.0.2",
+    "temporal-polyfill": "^1.0.9"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.23.1"
+  },
+  "scripts": {
+    "postinstall": "prisma contract emit",
+    "prisma:emit": "prisma contract emit",
+    "prisma:migrate": "prisma contract emit && prisma migration plan && prisma db migrate",
+    "prisma:migrate:prod": "prisma db migrate",
+    "prisma:push": "prisma contract emit && prisma db update",
+    "prisma:studio": "prisma studio"
+  }
+}

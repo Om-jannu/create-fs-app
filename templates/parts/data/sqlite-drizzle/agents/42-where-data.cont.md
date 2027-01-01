@@ -1,0 +1,4 @@
+- `apps/backend/src/data/index.ts`: the Drizzle client, the `UserRepository` implementation (`userRepository`) and `prepareDatabase()` (runs the migrations)
+- `apps/backend/src/data/schema.ts`: the database schema (Drizzle tables)
+- `apps/backend/drizzle`: the generated SQL migrations
+- `apps/backend/drizzle.config.ts`: the Drizzle Kit configuration

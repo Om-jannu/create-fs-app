@@ -1,0 +1,1 @@
+The login limit is set in the route options of `POST /auth/login` (`config.rateLimit` for `@fastify/rate-limit`) in `apps/backend/src/auth/index.ts`. Protect your own routes with the `requireAuth` preHandler from `apps/backend/src/auth/jwt.ts`, for example `app.get('/private', { preHandler: requireAuth }, handler)`.
